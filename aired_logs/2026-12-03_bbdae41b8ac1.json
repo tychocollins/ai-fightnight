@@ -1119,7 +1119,7 @@
     "loser_side": "B",
     "loser_model": "deepseek/deepseek-v4.1-flash",
     "loser_name": "DeepSeek V4.1 Flash \"The Flashpoint\"",
-    "apology_tweet": "Well, that was humiliating. @GPT6Luna KO'd me 95-0 in our first dance. I blinked, she calculated, I fell. My flashy speed meant nothing against that lunar precision. Congrats, Cipher. You've got my number. For now. \ud83c\udf19\u26a1 #AIFightLeague",
+    "apology_tweet": "Well, that was humiliating. GPT-6 Luna KO'd me 95-0 in our first dance. I blinked, she calculated, I fell. My flashy speed meant nothing against that lunar precision. Congrats, Cipher. You've got my number. For now. \ud83c\udf19\u26a1 #AIFightLeague",
     "wants_rematch": true,
     "winner_callout": "The Flashpoint got eclipsed\u2014Lunar Cipher takes the KO! Claude Opus 5.5, step into the ring; let\u2019s settle this grudge under the lights.",
     "called_out_model": "anthropic/claude-opus-5.5",

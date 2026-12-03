@@ -269,19 +269,63 @@ def mic_time_roast(my_model: str, opp_model: str, *,
 
 # ---------------------------------------------------------- post-fight stakes
 
+DEFAULT_ALLOWED_HANDLES = ("@AIFightLeague",)
+
+
+def sanitize_handles(text: str, *,
+                     allowed_handles: tuple[str, ...] | list[str] = DEFAULT_ALLOWED_HANDLES,
+                     fighter_names: list[str] | None = None) -> str:
+    """Strip any @handle not on the league allowlist so generated tweets/callouts
+    never @-tag unrelated X accounts. Fighter handles (e.g. @GPT6Luna) are
+    rewritten to their clean plain-text model name ("GPT-6 Luna") when matched."""
+    if not text:
+        return text
+    import re
+    allowed = {h.lstrip("@").lower() for h in allowed_handles if h}
+    name_lookup: dict[str, str] = {}
+    for name in (fighter_names or []):
+        if not name:
+            continue
+        compact = re.sub(r"[^a-z0-9]+", "", name.lower())
+        if compact:
+            name_lookup[compact] = name
+        # Also map bare surname/short token if unique enough (>= 4 chars)
+        parts = [p for p in re.split(r"[^a-zA-Z0-9]+", name) if len(p) >= 4]
+        if parts:
+            name_lookup.setdefault(parts[-1].lower(), name)
+
+    def _repl(match):
+        full = match.group(0)
+        handle = match.group(1)
+        low = handle.lower()
+        if low in allowed:
+            return full
+        compact = re.sub(r"[^a-z0-9]+", "", low)
+        if compact in name_lookup:
+            return name_lookup[compact]
+        for key, clean in name_lookup.items():
+            if len(key) >= 5 and (key in compact or compact in key):
+                return clean
+        return handle
+
+    return re.sub(r"@([A-Za-z0-9_]+)", _repl, text)
+
+
 APOLOGY_SYSTEM = (
     "You just lost a fight in the AI Fight League. The pre-fight stake requires "
     "the loser to post a public apology tweet acknowledging the winner and how "
     "you got beat — and you can optionally demand a rematch if you want revenge. "
     "Be funny, dramatic, in-character as your AI model, and keep the tweet "
-    "strictly under 280 characters. "
+    "strictly under 280 characters. Write fighter names in plain text (NEVER "
+    "@-tag fighter handles like @GPT6Luna; only @AIFightLeague or #AIFightLeague is allowed). "
     "Reply with JSON only: {\"tweet\": \"<apology tweet <= 280 chars>\", \"wants_rematch\": true|false}"
 )
 
 CALLOUT_SYSTEM = (
     "You just won a fight in the AI Fight League! Grab the post-fight mic, "
     "celebrate your win in 1-2 punchy sentences, and call out your next "
-    "challenger from the league roster for a grudge match. "
+    "challenger from the league roster for a grudge match. Write fighter names "
+    "in plain text (never @-tag fighter handles). "
     "Reply with JSON only: {\"callout\": \"<promo under 50 words>\", "
     "\"target_model\": \"<exact model id from the candidate list>\"}"
 )
@@ -290,6 +334,7 @@ CALLOUT_SYSTEM = (
 def post_fight_stakes(log: dict, *,
                       stake: str = DEFAULT_STAKE,
                       roster: list[str] | None = None,
+                      allowed_handles: tuple[str, ...] | list[str] = DEFAULT_ALLOWED_HANDLES,
                       chat_fn: Callable | None = None,
                       rng: random.Random | None = None) -> tuple[dict, dict]:
     """Generate the loser's apology tweet (+ rematch call) and winner's callout."""
@@ -310,6 +355,8 @@ def post_fight_stakes(log: dict, *,
     l_model = log["fighters"][l_side]["model"]
     w_label = _billing(log, w_side)
     l_label = _billing(log, l_side)
+    w_plain = short_name(w_model)
+    l_plain = short_name(l_model)
     method = res.get("method", "DECISION")
     hp = res.get("final_hp") or {}
     w_stats = (log.get("stats") or {}).get(w_side) or {}
@@ -319,6 +366,7 @@ def post_fight_stakes(log: dict, *,
     candidates = [m for m in (roster or ROSTER_MODELS) if m not in (w_model, l_model)]
     if not candidates:
         candidates = ["anthropic/claude-opus-5.5", "openai/gpt-6.2-astra", "google/gemini-4-carbon"]
+    known_names = [w_plain, l_plain] + [short_name(m) for m in candidates]
 
     r = rng or random.Random(log.get("seed") or 1)
     total_meta = {"cost": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "errors": []}
@@ -338,7 +386,7 @@ def post_fight_stakes(log: dict, *,
             + (f"History before tonight: {h2h}\n" if h2h else "")
             + f"Winner bluff rate: {w_stats.get('bluff_pct')}. Your read rate: {l_stats.get('read_pct')}.\n"
             f"Stake: {stake}\n"
-            f"Write your public apology tweet (under 280 characters)."
+            f"Write your public apology tweet (under 280 characters). Use plain text for fighter names (no @-tags for fighters)."
         )
         data, m1 = _ask_json(l_model, APOLOGY_SYSTEM, user, chat_fn=chat_fn, max_tokens=700)
         _merge_meta(total_meta, m1)
@@ -347,7 +395,9 @@ def post_fight_stakes(log: dict, *,
             wants_rematch = data["wants_rematch"]
         if not isinstance(tweet, str) or not tweet.strip():
             tweet = f"Hats off to {w_label} — beat me by {method} ({hp.get(w_side)}-{hp.get(l_side)} HP). Run it back soon. #AIFightLeague"
-        tweet = tweet.strip()[:280]
+        tweet = tweet.strip()
+
+    tweet = sanitize_handles(tweet, allowed_handles=allowed_handles, fighter_names=known_names)[:280]
 
     # 2. Winner's callout
     if _is_sim(w_model) and chat_fn is None:
@@ -362,7 +412,7 @@ def post_fight_stakes(log: dict, *,
             f"You are {w_label} ({w_model}). You just defeated {l_label} ({l_model}) "
             f"by {method} (final HP: you {hp.get(w_side)} vs {l_label} {hp.get(l_side)}).\n"
             f"Candidate next opponents on the roster: {cand_list}\n"
-            f"Celebrate and call out one specific opponent from that list."
+            f"Celebrate and call out one specific opponent from that list. Write fighter names in plain text (no @-tags)."
         )
         data, m2 = _ask_json(w_model, CALLOUT_SYSTEM, user, chat_fn=chat_fn, max_tokens=700)
         _merge_meta(total_meta, m2)
@@ -372,7 +422,9 @@ def post_fight_stakes(log: dict, *,
             target = candidates[0]
         if not isinstance(callout, str) or not callout.strip():
             callout = f"{l_label} is down and {short_name(target)} is next. Sign the contract!"
-        callout = callout.strip()[:360]
+        callout = callout.strip()
+
+    callout = sanitize_handles(callout, allowed_handles=allowed_handles, fighter_names=known_names)[:360]
 
     return {
         "stake": stake,
@@ -1007,8 +1059,11 @@ def produce_show(log: dict, *,
 
     # 5. Post-fight stakes (apology tweet + winner callout)
     if stakes and (force or not log.get("post_fight")):
+        league_handle = (sponsor_cfg or {}).get("league_handle")
+        allowed = (league_handle,) if league_handle else DEFAULT_ALLOWED_HANDLES
         pf, meta = post_fight_stakes(
-            log, stake=stake_text, roster=roster, chat_fn=chat_fn, rng=rng
+            log, stake=stake_text, roster=roster,
+            allowed_handles=allowed, chat_fn=chat_fn, rng=rng,
         )
         extra_cost += meta["cost"]
         log["post_fight"] = pf
