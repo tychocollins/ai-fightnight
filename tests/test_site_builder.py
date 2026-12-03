@@ -80,6 +80,17 @@ class SiteBuilderTest(unittest.TestCase):
             snap = json.loads((out_live / "rankings.json").read_text(encoding="utf-8"))
             self.assertIsNotNone(snap["champion"])
 
+    def test_sanitize_handles_strips_non_allowlisted_handles(self):
+        cleaned = show.sanitize_handles(
+            "Well played @GPT6Luna and @RandomPerson! Watch @AIFightLeague #AIFightLeague",
+            fighter_names=["GPT-6 Luna", "DeepSeek V4.1 Flash"],
+        )
+        self.assertIn("GPT-6 Luna", cleaned)
+        self.assertNotIn("@GPT6Luna", cleaned)
+        self.assertNotIn("@RandomPerson", cleaned)
+        self.assertIn("RandomPerson", cleaned)
+        self.assertIn("@AIFightLeague", cleaned)
+
 
 if __name__ == "__main__":
     unittest.main()
