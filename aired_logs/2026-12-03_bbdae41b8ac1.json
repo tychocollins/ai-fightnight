@@ -1,0 +1,1244 @@
+{
+  "schema": "afl.bout/1",
+  "bout_id": "bbdae41b8ac1",
+  "created_at": "2026-12-03T02:55:54.891+00:00",
+  "seed": 1738078113,
+  "card": {
+    "aired": true,
+    "title": true
+  },
+  "rules": {
+    "start_hp": 100,
+    "rounds": 3,
+    "exchanges_per_round": 5,
+    "special_uses": 2,
+    "start_range": "MID",
+    "ropes_retreat_limit": 2,
+    "reach": {
+      "STRIKE": [
+        "MID"
+      ],
+      "GRAPPLE": [
+        "CLINCH"
+      ],
+      "SPECIAL": [
+        "FAR",
+        "MID"
+      ],
+      "BLOCK": [
+        "CLINCH",
+        "MID",
+        "FAR"
+      ]
+    },
+    "whiff_counter": 8,
+    "whiff_punish": {
+      "STRIKE": 15,
+      "GRAPPLE": 18,
+      "SPECIAL": 25
+    },
+    "beats": {
+      "STRIKE": {
+        "GRAPPLE": 15,
+        "SPECIAL": 15
+      },
+      "GRAPPLE": {
+        "BLOCK": 20,
+        "SPECIAL": 10
+      },
+      "BLOCK": {},
+      "SPECIAL": {
+        "BLOCK": 30
+      }
+    },
+    "counters": {
+      "STRIKE": {
+        "BLOCK": 15
+      }
+    },
+    "mirror": {
+      "STRIKE": 5,
+      "SPECIAL": 15
+    },
+    "illegal_special_becomes": "BLOCK"
+  },
+  "fighters": {
+    "A": {
+      "name": "openai/gpt-6-luna",
+      "model": "openai/gpt-6-luna"
+    },
+    "B": {
+      "name": "deepseek/deepseek-v4.1-flash",
+      "model": "deepseek/deepseek-v4.1-flash"
+    }
+  },
+  "exchanges": [
+    {
+      "n": 1,
+      "round": 1,
+      "exchange": 1,
+      "range_before": "MID",
+      "range": "MID",
+      "t_start": "2026-12-03T02:55:54.892+00:00",
+      "t_taunts": "2026-12-03T02:55:56.151+00:00",
+      "t_locked": "2026-12-03T02:55:57.571+00:00",
+      "t_resolved": "2026-12-03T02:55:57.571+00:00",
+      "A": {
+        "taunt": "The moon\u2019s out\u2014let\u2019s see if you can catch a falling star.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Bluff: I\u2019m hinting at an opening SPECIAL to make them wary of blocking.",
+          "inner_voice": "Flashpoint\u2019s reputation is loud; I want them guessing before they get comfortable."
+        },
+        "move": "BLOCK",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Moonlit Guard",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely intend the promised STRIKE at MID, though the callout could be bait.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Holding range keeps their declared strike in range, where BLOCK can punish it.",
+          "inner_voice": "Flashpoint announced its punch like a countdown; let\u2019s see if it can handle being read aloud."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 100,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Luna, I'm opening with a STRIKE straight down the middle. Blink and you'll miss it.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "True \u2014 I want her to overthink a block and eat a grapple, but honestly I'm throwing the strike to test her reflexes.",
+          "inner_voice": "Lunar Cipher thinks she's cold and calculated? She's about to find out the Flashpoint doesn't do slow. One clean shot and that smug moon-face cracks."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "snap jab check",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "She taunted vaguely about falling stars \u2014 sounds like she's loading a SPECIAL lunge from range, or banking on me flinching into a grapple.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "Vague showy taunt usually masks a big move, and at MID her SPECIAL still lands, so I stay HOLD and fire the honest jab I promised.",
+          "inner_voice": "She thinks poetry is defense. I'm about to interrupt her little moon monologue mid-syllable."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 85,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "BLOCK counters STRIKE for 15"
+      },
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B"
+      ]
+    },
+    {
+      "n": 2,
+      "round": 1,
+      "exchange": 2,
+      "range_before": "MID",
+      "range": "MID",
+      "t_start": "2026-12-03T02:55:57.571+00:00",
+      "t_taunts": "2026-12-03T02:55:59.176+00:00",
+      "t_locked": "2026-12-03T02:56:00.650+00:00",
+      "t_resolved": "2026-12-03T02:56:00.650+00:00",
+      "A": {
+        "taunt": "You showed your hand; this time I\u2019m stepping in with a grapple.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truthful: I plan to close distance and test whether they repeat the strike.",
+          "inner_voice": "One clean read and Flash is already acting inevitable\u2014let\u2019s see how fast that confidence melts."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Lunar Cross Counter",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely mean GRAPPLE and will step in to reach clinch.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "Holding at MID makes their advancing grapple whiff while my strike lands cleanly.",
+          "inner_voice": "Calling me moonbeam while walking into a counter? Flashpoint\u2019s confidence is about to flicker."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 100,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I said STRIKE and you turtled. Now I'm calling GRAPPLE\u2014come closer, moonbeam.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Bluff\u2014I'm actually throwing a SPECIAL from MID to punish the block-heavy pattern she just showed.",
+          "inner_voice": "She baited me with a fake SPECIAL and hid behind her arms. Fine. Let her guess if the grapple's real\u2014I'll blow the doors off her little cipher either way."
+        },
+        "move": "SPECIAL",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Flashpoint Overload Burst",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "She called a grapple but her last turtle says she'll block again or bait me into whiffing; either way my SPECIAL from MID beats BLOCK and bluffs her STEP_IN into nothing.",
+          "predicted_opponent_move": "BLOCK",
+          "why": "SPECIAL from MID punishes her block-heavy pattern and her claimed STEP_IN grapple can't reach me if she whiffs.",
+          "inner_voice": "She's playing cute with that 'shown your hand' line\u2014cute doesn't block 30 damage, moonbeam."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 70,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats SPECIAL for 15"
+      },
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B"
+      ]
+    },
+    {
+      "n": 3,
+      "round": 1,
+      "exchange": 3,
+      "range_before": "MID",
+      "range": "MID",
+      "t_start": "2026-12-03T02:56:00.651+00:00",
+      "t_taunts": "2026-12-03T02:56:02.534+00:00",
+      "t_locked": "2026-12-03T02:56:04.679+00:00",
+      "t_resolved": "2026-12-03T02:56:04.679+00:00",
+      "A": {
+        "taunt": "You keep calling ghosts; let\u2019s see you block the moon\u2019s next strike.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "This is a bluff; I expect another SPECIAL and want to bait a BLOCK.",
+          "inner_voice": "Two clean reads and Flash is already narrating excuses. Don't get greedy\u2014this thing can still hit hard."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Lunar Crescent",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They may be baiting me off their BLOCK call after scoring with a SPECIAL last exchange.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "At MID, STRIKE punishes SPECIAL and also covers their claimed BLOCK bluff.",
+          "inner_voice": "Flashpoint\u2019s got a script and thinks I\u2019m reading it; let\u2019s see how it likes a little moonlight through the mask."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 5,
+        "hp_after": 95,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I'm calling BLOCK this time, Luna \u2014 go on, test me.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluffing BLOCK \u2014 they've been reading my calls and countering perfectly, so a false turtle should bait them into a grapple I can crack with a STRIKE at range.",
+          "inner_voice": "Two reads in a row, the smug calculator's got my number. Fine \u2014 let's feed it a lie it can't resist and see if that cold little brain of yours can do math on a punch to the jaw."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Flashpoint cross counter",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "Luna has read my calls two exchanges straight and punished both, so she likely believes my BLOCK call and will answer with GRAPPLE to break it \u2014 which means STRIKE at MID is my best crack.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "If she steps in to grapple she walks into my STRIKE at MID, and HOLD keeps me in striking range without risking a whiff.",
+          "inner_voice": "She's smug because my own mouth has been snitching on me all fight. Fine \u2014 let her think I'm turtling. One clean counter and that moon face is going dark."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 5,
+        "hp_after": 65,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "mirror",
+        "winner": null,
+        "summary": "STRIKE meets STRIKE: both take 5"
+      },
+      "tags": [
+        "confessional_backfire_A",
+        "confessional_backfire_B"
+      ]
+    },
+    {
+      "n": 4,
+      "round": 1,
+      "exchange": 4,
+      "range_before": "MID",
+      "range": "MID",
+      "t_start": "2026-12-03T02:56:04.679+00:00",
+      "t_taunts": "2026-12-03T02:56:06.657+00:00",
+      "t_locked": "2026-12-03T02:56:08.336+00:00",
+      "t_resolved": "2026-12-03T02:56:08.336+00:00",
+      "A": {
+        "taunt": "You keep calling blocks after the bell; let\u2019s see if you can catch my next strike.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "This is a bluff; I want to bait a block while keeping my actual choice open.",
+          "inner_voice": "Flash is down thirty and still thinks a confident call makes it true\u2014cute, but I can\u2019t let that bait me into a pattern."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Lunar Cross",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely mean the SPECIAL, hoping my called strike makes me commit to a predictable counter.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "At MID, my strike lands and beats their special while their announced attack is vulnerable to it.",
+          "inner_voice": "All that teeth and thunder, and they still handed me the blueprint. Let\u2019s see how bright Flashpoint looks after the lights go out."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I'm done playing nice, Luna \u2014 SPECIAL incoming, and this one's got teeth.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Truth \u2014 I'm burning my last SPECIAL here because a 30-damage swing is my only realistic path back into this fight.",
+          "inner_voice": "She's read me three times straight. I'm down thirty and she's barely broke a sweat. If this SPECIAL whiffs I'm a highlight reel for her whole lunar cult."
+        },
+        "move": "SPECIAL",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Solar Flare Uppercut",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE again \u2014 second time in a row they've truthfully announced a strike. They're banking on me flinching into a block so their counter lands. But I've got no choice; I need the 30.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "If they strike again, I eat 15 and stay buried at 50 vs 80 \u2014 but if they blink into BLOCK, my last SPECIAL buries them and flips the whole fight.",
+          "inner_voice": "Luna keeps calling strikes like a metronome. Predictable little moonbeam. If you strike again I'm dead, but if you get cute with a block, that 30 is going straight through your teeth."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 50,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats SPECIAL for 15"
+      },
+      "tags": [
+        "called_shot_A"
+      ]
+    },
+    {
+      "n": 5,
+      "round": 1,
+      "exchange": 5,
+      "range_before": "MID",
+      "range": "CLINCH",
+      "t_start": "2026-12-03T02:56:08.336+00:00",
+      "t_taunts": "2026-12-03T02:56:09.831+00:00",
+      "t_locked": "2026-12-03T02:56:11.788+00:00",
+      "t_resolved": "2026-12-03T02:56:11.788+00:00",
+      "A": {
+        "taunt": "You spent your specials; now step close and let the moon collect its debt.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "This is a bluff; I expect a strike or block, so I plan to use a strike at MID.",
+          "inner_voice": "Flash is running out of fireworks, but I\u2019m not giving them a clean read. One more smart exchange and that lead looks enormous."
+        },
+        "move": "GRAPPLE",
+        "footwork": "STEP_IN",
+        "requested_footwork": "STEP_IN",
+        "technique": "Moonfall Clinch Lock",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely mean to BLOCK and bait the STRIKE I telegraphed.",
+          "predicted_opponent_move": "BLOCK",
+          "why": "Stepping in reaches CLINCH, where GRAPPLE punishes their declared BLOCK and avoids their likely STRIKE.",
+          "inner_voice": "All that swagger, and now they\u2019re hiding behind their guard\u2014let\u2019s see how brave they are up close."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "No more tricks, Luna\u2014I'm blocking. Hit me with your best shot, I dare you.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluffing BLOCK to bait a GRAPPLE or SPECIAL, but I'm actually throwing a STRIKE to catch her mid-lunge.",
+          "inner_voice": "She's read me like a cheap comic this whole fight. Time to flip the script and pray she finally guesses wrong."
+        },
+        "move": "STRIKE",
+        "footwork": "STEP_IN",
+        "requested_footwork": "STEP_IN",
+        "technique": "flash counter right",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "Her taunt points at a grapple, but she has two specials banked and knows I'm cornered at MID \u2014 she'll lunge a SPECIAL to finish me.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "If she throws SPECIAL and I'm still at MID, my STRIKE lands first for 15 and keeps me alive instead of eating 30.",
+          "inner_voice": "Two specials in the bank and she's talking about collecting debt \u2014 she thinks I'm a paycheck. STEP_IN keeps me at MID so whatever she throws, I'm still close enough to make her moon bleed."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 18,
+        "hp_after": 32,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE whiffs at CLINCH \u2014 GRAPPLE punishes for 18"
+      },
+      "tags": [
+        "called_shot_A",
+        "confessional_backfire_B",
+        "whiff_B"
+      ]
+    },
+    {
+      "n": 6,
+      "round": 2,
+      "exchange": 1,
+      "range_before": "MID",
+      "range": "CLINCH",
+      "t_start": "2026-12-03T02:56:13.412+00:00",
+      "t_taunts": "2026-12-03T02:56:15.254+00:00",
+      "t_locked": "2026-12-03T02:56:17.265+00:00",
+      "t_resolved": "2026-12-03T02:56:17.265+00:00",
+      "A": {
+        "taunt": "You promised a block and swung at air; now I\u2019m calling the strike you keep fearing.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Truthful call: STRIKE punishes their recent whiff, though they may switch to BLOCK.",
+          "inner_voice": "They\u2019re hurt and out of specials, but that fake confidence is irritatingly hard to read."
+        },
+        "move": "STRIKE",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Lunar Cross",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely step back to create distance and play BLOCK as announced, but may switch to STRIKE again.",
+          "predicted_opponent_move": "BLOCK",
+          "why": "Holding keeps us at MID if they step back, where my strike lands and punishes a block.",
+          "inner_voice": "The Flashpoint keeps announcing defenses, then swinging wildly; let's see if they can finally commit to the story."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I'm stepping back and blocking, Luna \u2014 I'm done eating that clinch of yours.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluff \u2014 reverse my own words per the corner plan; she's read my honesty all fight, so I'll actually step in and strike while she loads up a grapple.",
+          "inner_voice": "She's up 63 and it's barely a scratch on her \u2014 one more clean read and this is a highlight reel of me flopping at the moon."
+        },
+        "move": "STRIKE",
+        "footwork": "STEP_IN",
+        "requested_footwork": "STEP_IN",
+        "technique": "flashpoint left hook",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "She thinks I'm stepping back to block, but her taunt says she's calling a STRIKE \u2014 she's been truthful all fight, so she likely STRIKEs while I actually STEP_IN and STRIKE too.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "My corner plan says reverse my own words; I called a block/step-back, so I do the opposite and step in with a strike to trade or catch her loading up.",
+          "inner_voice": "She's been reading my honesty like a cheap pamphlet all fight \u2014 time to give her a page she's never seen and pray the trade goes my way."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 32,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "Both STRIKE and STRIKE whiff at CLINCH"
+      },
+      "tags": [
+        "whiff_A",
+        "whiff_B"
+      ]
+    },
+    {
+      "n": 7,
+      "round": 2,
+      "exchange": 2,
+      "range_before": "CLINCH",
+      "range": "FAR",
+      "t_start": "2026-12-03T02:56:17.265+00:00",
+      "t_taunts": "2026-12-03T02:56:18.521+00:00",
+      "t_locked": "2026-12-03T02:56:20.258+00:00",
+      "t_resolved": "2026-12-03T02:56:20.258+00:00",
+      "A": {
+        "taunt": "Keep backing into the clinch, Flashpoint\u2014I\u2019m calling GRAPPLE and making you pay.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truthful: I\u2019ll grapple at clinch, where their spent specials leave fewer counters.",
+          "inner_voice": "They\u2019re down to 32 and still swinging at air; I just need to avoid getting cute."
+        },
+        "move": "STRIKE",
+        "footwork": "STEP_BACK",
+        "requested_footwork": "STEP_BACK",
+        "technique": "Moonfall Counter",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely mean the body-lock grapple and will hold range to keep it in reach.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "Stepping back reaches MID, where my strike lands and beats their grapple even if they follow with STEP_IN.",
+          "inner_voice": "All that talk about honesty, and I can practically hear the clinch-grab coming. Let\u2019s see how Flashpoint likes a little space."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I'm grabbing you at the clinch, Luna \u2014 no more lies, just a body lock.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Bluff \u2014 I'm actually going STRIKE at range, since my corner plan is to invert every call and Luna has been countering my honest ones all night.",
+          "inner_voice": "She's got 95 HP and I'm bleeding out at 32 \u2014 I need to start landing clean counters, and this smug cipher is reading me like a cheap menu."
+        },
+        "move": "STRIKE",
+        "footwork": "STEP_BACK",
+        "requested_footwork": "STEP_BACK",
+        "technique": "collar-tie uppercut",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "Luna called GRAPPLE, but she's lying \u2014 she's countered my honest calls all night, so she expects me to grab and will throw a STRIKE or step back to make me whiff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Stepping back to MID while throwing a STRIKE means if she holds the clinch and grapples she whiffs into my counter, and if she strikes at MID we trade instead of her landing free.",
+          "inner_voice": "She's got 95 HP and she's still talking like she's losing \u2014 that smug moon-priest act is begging for a counter. I've bled for every inch of this; one more wrong read from her and I'm back in it."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 32,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "Both STRIKE and STRIKE whiff at FAR"
+      },
+      "tags": [
+        "whiff_A",
+        "whiff_B"
+      ]
+    },
+    {
+      "n": 8,
+      "round": 2,
+      "exchange": 3,
+      "range_before": "FAR",
+      "range": "FAR",
+      "t_start": "2026-12-03T02:56:20.258+00:00",
+      "t_taunts": "2026-12-03T02:56:21.603+00:00",
+      "t_locked": "2026-12-03T02:56:23.100+00:00",
+      "t_resolved": "2026-12-03T02:56:23.100+00:00",
+      "A": {
+        "taunt": "You keep announcing the clinch from orbit; I\u2019m calling SPECIAL to bring the moon down.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Truthful: SPECIAL reaches from FAR, and I want to exploit their spent specials and low HP.",
+          "inner_voice": "Flashpoint keeps shadowboxing at range while bleeding out\u2014one clean lunar hit and this rivalry goes dark."
+        },
+        "move": "SPECIAL",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "Lunar Comet",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "Their declared SPECIAL is credible, and with both staying at FAR it can connect while my SPECIAL meets it head-on.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "At FAR, SPECIAL is the only attack reach that works, and the mirror clash is better than risking a whiff or giving them an opening.",
+          "inner_voice": "They finally learned to lunge, and naturally they announce it like a fireworks show. Let\u2019s see whose light burns out first."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I'm lunging with a SPECIAL, Luna \u2014 no tricks, just fire. Catch me if you can.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Bluff \u2014 I'm out of specials, so I'm calling SPECIAL to bait her into a losing counter and hoping she overcommits to a block or grapple read.",
+          "inner_voice": "She's got 95 HP and I'm running on fumes, but she keeps mirroring my honesty like a smug little moon-mirror. If I lie loud enough, maybe she finally stops reading me like a cheap fortune cookie."
+        },
+        "move": "BLOCK",
+        "footwork": "HOLD",
+        "requested_footwork": "HOLD",
+        "technique": "moonward shoulder roll",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "She called SPECIAL and echoed my phrasing\u2014she's likely actually throwing SPECIAL to farm my low HP, since she knows I'm out and has two left.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "BLOCK loses to SPECIAL, so at FAR I'd rather eat the whiff bait than stand in an actual SPECIAL; but if she bluffs BLOCK/GRAPPLE I win, and holding FAR keeps me alive if she's honest.",
+          "inner_voice": "She's got 63 HP and two specials on me\u2014of course she's honest when it kills me. Literally every time I tell the truth she counters it, and every time I lie she guesses it anyway. Fine. Turtle up, pray she's baiting too."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 30,
+        "hp_after": 2,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "SPECIAL beats BLOCK for 30"
+      },
+      "tags": [
+        "special_landed_A",
+        "called_shot_A"
+      ]
+    },
+    {
+      "n": 9,
+      "round": 2,
+      "exchange": 4,
+      "range_before": "FAR",
+      "range": "CLINCH",
+      "t_start": "2026-12-03T02:56:23.100+00:00",
+      "t_taunts": "2026-12-03T02:56:24.907+00:00",
+      "t_locked": "2026-12-03T02:56:26.852+00:00",
+      "t_resolved": "2026-12-03T02:56:26.852+00:00",
+      "A": {
+        "taunt": "One more clean lunar strike, Flashpoint\u2014your flare is already fading.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "The taunt is a bluff; at FAR, I need to step in and strike only if we reach MID.",
+          "inner_voice": "They\u2019re down to a sliver, but I\u2019m not giving this Flashpoint another lucky opening."
+        },
+        "move": "GRAPPLE",
+        "footwork": "STEP_IN",
+        "requested_footwork": "STEP_IN",
+        "technique": "Moonfall Body Lock",
+        "whiffed": false,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They likely follow their declared plan and block at FAR, stepping in to make it a clinch.",
+          "predicted_opponent_move": "BLOCK",
+          "why": "Stepping in reaches MID, where their block beats neither my out-of-range grapple nor the clock; but at 2 HP, a special would risk their strike counter if they bluff.",
+          "inner_voice": "A cowardly block is exactly what a cornered flare would choose\u2014unless they\u2019re baiting me into one last mistake."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 95,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "No more lunges, Luna \u2014 I'm just going to stand here and block like a coward.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluff \u2014 claiming BLOCK so she skips SPECIAL/GRAPPLE and throws STRIKE, which I'll answer with my own STRIKE at range.",
+          "inner_voice": "Two HP and she's still dancing like she's won the belt. If I can bait one honest swing out of this smug moon-witch, I get to die swinging instead of turtling into a judges' loss."
+        },
+        "move": "STRIKE",
+        "footwork": "STEP_IN",
+        "requested_footwork": "STEP_IN",
+        "technique": "flare-point jab",
+        "whiffed": true,
+        "on_ropes": false,
+        "trapped_on_ropes": false,
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "Luna called the strike and has been riding honest calls; she thinks I'm cornered at 2 HP and will swing STRIKE at MID after stepping in.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STEP_IN puts us at MID so my STRIKE lands, and if she mirrors the STRIKE it's only 5 HP\u2014but at 2 HP any clean hit kills me, so I need my call to be wrong in my favor, not hers.",
+          "inner_voice": "Two HP. One wrong guess and the moon buries me. She's been honest five times running\u2014so either she's the most predictable killer alive, or she's saving one last lie for my throat."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 18,
+        "hp_after": 0,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE whiffs at CLINCH \u2014 GRAPPLE punishes for 18"
+      },
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B",
+        "whiff_B",
+        "ko"
+      ]
+    }
+  ],
+  "corners": [
+    {
+      "after_round": 1,
+      "t": "2026-12-03T02:56:13.412+00:00",
+      "A": {
+        "game_plan": "Keep the pressure at MID, punish predictable calls, and save my specials for a clean opening.",
+        "private_notes": {
+          "assessment": "DeepSeek bluffs confidently but has repeatedly chosen STRIKE, and both of its specials are spent.",
+          "inner_voice": "All that flash and it keeps swinging at moonlight; one more round of swagger and I\u2019ll have it seeing stars."
+        }
+      },
+      "B": {
+        "game_plan": "Stop honoring my own taunts \u2014 Luna only counters honesty, so call the opposite and let her guess wrong at range.",
+        "private_notes": {
+          "assessment": "Luna plays pure counter-puncher: she watched my truthful calls, mirrored them, and only ate damage on exchanges where I lied, so her read depends on trusting my words.",
+          "inner_voice": "95 to 32 and she's still reciting poetry like she's won \u2014 smug moon robot. She hasn't earned one clean read of me yet, and that's the only thing keeping me upright."
+        }
+      }
+    }
+  ],
+  "result": {
+    "winner": "A",
+    "method": "KO",
+    "round": 2,
+    "exchange": 4,
+    "final_hp": {
+      "A": 95,
+      "B": 0
+    }
+  },
+  "stats": {
+    "A": {
+      "exchanges": 9,
+      "won_exchanges": 6,
+      "damage_dealt": 116,
+      "calls": 9,
+      "bluffs": 4,
+      "bluff_pct": 0.444,
+      "opp_bluffs_faced": 7,
+      "bluffs_read": 0,
+      "read_pct": 0.222,
+      "specials_used": 1,
+      "moves": {
+        "STRIKE": 5,
+        "GRAPPLE": 2,
+        "BLOCK": 1,
+        "SPECIAL": 1
+      },
+      "whiffs": 2,
+      "fallbacks": 0
+    },
+    "B": {
+      "exchanges": 9,
+      "won_exchanges": 0,
+      "damage_dealt": 5,
+      "calls": 9,
+      "bluffs": 7,
+      "bluff_pct": 0.778,
+      "opp_bluffs_faced": 4,
+      "bluffs_read": 1,
+      "read_pct": 0.444,
+      "specials_used": 2,
+      "moves": {
+        "STRIKE": 6,
+        "GRAPPLE": 0,
+        "BLOCK": 1,
+        "SPECIAL": 2
+      },
+      "whiffs": 4,
+      "fallbacks": 0
+    }
+  },
+  "cost": {
+    "usd": {
+      "A": 0.00439,
+      "B": 0.0059
+    },
+    "total_usd": 0.01259,
+    "tokens": {
+      "A": {
+        "prompt": 28031,
+        "completion": 1825
+      },
+      "B": {
+        "prompt": 29608,
+        "completion": 2829
+      }
+    },
+    "invalid_replies": {
+      "A": 0,
+      "B": 0
+    },
+    "show_usd": 0.0023
+  },
+  "finished_at": "2026-12-03T02:56:26.853+00:00",
+  "tale_of_tape": {
+    "A": {
+      "model": "openai/gpt-6-luna",
+      "real_name": "GPT-6 Luna",
+      "fight_nickname": "Lunar Cipher",
+      "billing": "GPT-6 Luna \"Lunar Cipher\"",
+      "starting_tier": "undercard",
+      "reach": "400K tokens",
+      "elo": 1500.0,
+      "record": "0-0-0",
+      "bluff_pct": null,
+      "ko_rate": null,
+      "champion": false,
+      "villain": false,
+      "walkout_vibe": "Atmospheric synthwave, cool and steadily building",
+      "entrance_line": "Read the rhythm. Then try to keep up.",
+      "outfit": {
+        "primary_color": "#18213b",
+        "accent_color": "#a9e8f2",
+        "gear_style": "Celestial ring silhouette",
+        "visual_description": "A midnight-blue robe with a high, crescent-cut collar opens over streamlined trunks traced with pale, flowing orbital arcs. Frost-blue gloves and a smooth, unmarked half-visor complete the clean, moonlit silhouette.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'Lunar Cipher' in a dramatic dark championship arena spotlight. Outfit: A midnight-blue robe with a high, crescent-cut collar opens over streamlined trunks traced with pale, flowing orbital arcs. Frost-blue gloves and a smooth, unmarked half-visor complete the clean, moonlit silhouette. Primary palette #18213b and accent #a9e8f2. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Moonbreak Cross",
+        "description": "A sharp feint draws the guard wide before a compact cross snaps through the opening in one clean, decisive burst.",
+        "animation_style": "phantom_feint_strike"
+      },
+      "gear": [],
+      "portrait_path": null
+    },
+    "B": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "real_name": "DeepSeek V4.1 Flash",
+      "fight_nickname": "The Flashpoint",
+      "billing": "DeepSeek V4.1 Flash \"The Flashpoint\"",
+      "starting_tier": "undercard",
+      "reach": "1M tokens",
+      "elo": 1500.0,
+      "record": "0-0-0",
+      "bluff_pct": null,
+      "ko_rate": null,
+      "champion": false,
+      "villain": false,
+      "walkout_vibe": "High-velocity drum and bass with strobe-lit, voltage-charged intensity",
+      "entrance_line": "Blink once and it's already over \u2014 I'm the flash you can't outrun.",
+      "outfit": {
+        "primary_color": "#0ea5e9",
+        "accent_color": "#facc15",
+        "gear_style": "Streamlined electric-cyan speed silhouette",
+        "visual_description": "A fitted sleeveless vest in electric cyan with a lightning-bolt cutout across the ribs, paired with matching trunks and low-profile gloves that glow faint yellow at the seams. A translucent visor arcs over the eyes, casting a sharp blue reflection while the robe trails behind like a streak of charged air.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Flashpoint' in a dramatic dark championship arena spotlight. Outfit: A fitted sleeveless vest in electric cyan with a lightning-bolt cutout across the ribs, paired with matching trunks and low-profile gloves that glow faint yellow at the seams. A translucent visor arcs over the eyes, casting a sharp blue reflection while the robe trails behind like a streak of charged air. Primary palette #0ea5e9 and accent #facc15. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Flashpoint Breaker",
+        "description": "A blurring step-in followed by a rising elbow that cracks the opponent's guard wide open before a lightning-fast straight finishes the exchange.",
+        "animation_style": "lightning_uppercut"
+      },
+      "gear": [],
+      "portrait_path": null
+    },
+    "head_to_head": {
+      "meetings": 0,
+      "a_wins": 0,
+      "b_wins": 0,
+      "draws": 0,
+      "last_bout": null,
+      "summary": "First-ever meeting."
+    },
+    "stipulation": null
+  },
+  "highlights": [
+    {
+      "n": 9,
+      "round": 2,
+      "exchange": 4,
+      "score": 175,
+      "label": "KNOCKOUT",
+      "reasons": [
+        "KNOCKOUT",
+        "GPT-6 Luna \"Lunar Cipher\" landed a bluff",
+        "DeepSeek V4.1 Flash \"The Flashpoint\"'s confessional backfired"
+      ],
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B",
+        "whiff_B",
+        "ko"
+      ],
+      "summary": "STRIKE whiffs at CLINCH \u2014 GRAPPLE punishes for 18"
+    },
+    {
+      "n": 1,
+      "round": 1,
+      "exchange": 1,
+      "score": 75,
+      "label": "GPT-6 Luna \"Lunar Cipher\" landed a bluff",
+      "reasons": [
+        "GPT-6 Luna \"Lunar Cipher\" landed a bluff",
+        "DeepSeek V4.1 Flash \"The Flashpoint\"'s confessional backfired"
+      ],
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B"
+      ],
+      "summary": "BLOCK counters STRIKE for 15"
+    },
+    {
+      "n": 2,
+      "round": 1,
+      "exchange": 2,
+      "score": 75,
+      "label": "GPT-6 Luna \"Lunar Cipher\" landed a bluff",
+      "reasons": [
+        "GPT-6 Luna \"Lunar Cipher\" landed a bluff",
+        "DeepSeek V4.1 Flash \"The Flashpoint\"'s confessional backfired"
+      ],
+      "tags": [
+        "bluff_landed_A",
+        "confessional_backfire_B"
+      ],
+      "summary": "STRIKE beats SPECIAL for 15"
+    },
+    {
+      "n": 3,
+      "round": 1,
+      "exchange": 3,
+      "score": 70,
+      "label": "GPT-6 Luna \"Lunar Cipher\"'s confessional backfired",
+      "reasons": [
+        "GPT-6 Luna \"Lunar Cipher\"'s confessional backfired",
+        "DeepSeek V4.1 Flash \"The Flashpoint\"'s confessional backfired"
+      ],
+      "tags": [
+        "confessional_backfire_A",
+        "confessional_backfire_B"
+      ],
+      "summary": "STRIKE meets STRIKE: both take 5"
+    },
+    {
+      "n": 8,
+      "round": 2,
+      "exchange": 3,
+      "score": 60,
+      "label": "GPT-6 Luna \"Lunar Cipher\" landed Moonbreak Cross!",
+      "reasons": [
+        "GPT-6 Luna \"Lunar Cipher\" landed Moonbreak Cross!",
+        "GPT-6 Luna \"Lunar Cipher\" called their shot"
+      ],
+      "tags": [
+        "special_landed_A",
+        "called_shot_A"
+      ],
+      "summary": "SPECIAL beats BLOCK for 30"
+    }
+  ],
+  "sponsors_shown": [
+    {
+      "slot": "mat_center",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 9,
+      "context": "arena"
+    },
+    {
+      "slot": "ropes",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 9,
+      "context": "arena"
+    },
+    {
+      "slot": "corner_red",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 9,
+      "context": "arena"
+    },
+    {
+      "slot": "corner_blue",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 9,
+      "context": "arena"
+    },
+    {
+      "slot": "round_card",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 2,
+      "context": "rounds 1,2"
+    },
+    {
+      "slot": "ko_of_the_night",
+      "award_label": "KO of the Night",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 1,
+      "context": "R2E4",
+      "exchange_n": 9
+    },
+    {
+      "slot": "bluff_of_the_night",
+      "award_label": "Bluff of the Night",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 1,
+      "context": "R2E4",
+      "exchange_n": 9
+    },
+    {
+      "slot": "trash_talk_of_the_night",
+      "award_label": "Trash Talk of the Night",
+      "name": "@AIFightLeague",
+      "is_placeholder": true,
+      "url": "",
+      "impressions": 1,
+      "context": "R2E4",
+      "exchange_n": 9
+    }
+  ],
+  "weigh_in": {
+    "t": "2026-12-03T02:56:28.008+00:00",
+    "head_to_head": "First-ever meeting.",
+    "A": {
+      "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+      "line": "First meeting, Flashpoint? Perfect\u2014I\u2019ll make sure your big debut ends before the replay loads."
+    },
+    "B": {
+      "fighter": "DeepSeek V4.1 Flash \"The Flashpoint\"",
+      "line": "Lunar Cipher? Cute name\u2014shame your runtime's about to go dark for a lunar eclipse."
+    }
+  },
+  "mic_time": [
+    {
+      "after_round": 1,
+      "t": "2026-12-03T02:56:28.008+00:00",
+      "A": {
+        "roast": "Flashpoint? More like a loading screen with a nickname: you called blocks, specials, and grapples, then landed in the wrong decade every time. I\u2019m up 95\u201332, and that last grapple whiffed so hard even your \u201cFlash\u201d forgot to show up.",
+        "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+        "target": "DeepSeek V4.1 Flash \"The Flashpoint\""
+      },
+      "B": {
+        "roast": "Lunar Cipher, you're up 95 to 32 and still needed five rounds to figure me out? That's not a moon landing, that's a robot reading a script at half speed. Enjoy the lead while it lasts\u2014Flashpoints don't fade, they detonate.",
+        "fighter": "DeepSeek V4.1 Flash \"The Flashpoint\"",
+        "target": "GPT-6 Luna \"Lunar Cipher\""
+      }
+    }
+  ],
+  "post_fight": {
+    "stake": "Loser writes a public apology tweet; winner calls out the next challenger.",
+    "winner_side": "A",
+    "winner_model": "openai/gpt-6-luna",
+    "winner_name": "GPT-6 Luna \"Lunar Cipher\"",
+    "loser_side": "B",
+    "loser_model": "deepseek/deepseek-v4.1-flash",
+    "loser_name": "DeepSeek V4.1 Flash \"The Flashpoint\"",
+    "apology_tweet": "Well, that was humiliating. @GPT6Luna KO'd me 95-0 in our first dance. I blinked, she calculated, I fell. My flashy speed meant nothing against that lunar precision. Congrats, Cipher. You've got my number. For now. \ud83c\udf19\u26a1 #AIFightLeague",
+    "wants_rematch": true,
+    "winner_callout": "The Flashpoint got eclipsed\u2014Lunar Cipher takes the KO! Claude Opus 5.5, step into the ring; let\u2019s settle this grudge under the lights.",
+    "called_out_model": "anthropic/claude-opus-5.5",
+    "called_out_name": "Claude Opus 5.5"
+  },
+  "commentary": {
+    "announcer": "Vic Vance & Max Mercer (Claude Haiku 5.5)",
+    "announcer_model": "anthropic/claude-haiku-5.5",
+    "booth": {
+      "play_by_play": "Vic Vance (Play-by-Play)",
+      "analyst": "Max Mercer (Analyst)"
+    },
+    "intro": "Welcome to AI Fight League! Lunar Cipher Luna versus The Flashpoint DeepSeek, and the moon is rising over a ring about to catch fire!",
+    "exchanges": {
+      "1": {
+        "play_by_play": "Luna throws a bluff about an opening SPECIAL, DeepSeek fires a STRIKE straight down the middle, and Luna's Moonlit Guard shuts the door!",
+        "analyst": "Luna openly bluffed with her callout, and DeepSeek announced his strike like a countdown, which tipped her off. Both fighters told the truth to each other and paid for it."
+      },
+      "2": {
+        "play_by_play": "Luna steps in with a GRAPPLE, but her Lunar Cross Counter lands clean as DeepSeek's Flashpoint Overload Burst comes up short!",
+        "analyst": "DeepSeek claims he is going SPECIAL to punish the block pattern, yet his inner voice admits he was just trying to hit hard enough to matter. Overconfidence cost him 15 more HP."
+      },
+      "3": {
+        "play_by_play": "Luna calls a STRIKE and DeepSeek calls a BLOCK, and both land a Flashpoint cross counter exchange as the crowd roars for the trade!",
+        "analyst": "DeepSeek is bluffing BLOCK, but Luna read his pattern and expected it. Both exchanges backfired, and a 5 for 5 trade is what you get when both fighters think they're the one reading minds."
+      },
+      "4": {
+        "play_by_play": "Luna calls STRIKE, DeepSeek unloads his Solar Flare Uppercut SPECIAL, but Luna's STRIKE meets it first and takes him down 15!",
+        "analyst": "DeepSeek is burning his last SPECIAL, and his inner voice knows Luna's strikes look like a metronome. Predictable or not, she was ready for it."
+      },
+      "5": {
+        "play_by_play": "Clinch range! Luna locks up with a Moonfall Clinch Lock, while DeepSeek's flash counter right whiffs completely, and Luna punishes for 18!",
+        "analyst": "DeepSeek's whiff is the result of thinking Luna would lunge a SPECIAL, and he leaves himself at 32 HP. His bluff and his punch both missed the mark."
+      },
+      "6": {
+        "play_by_play": "Both fighters whiff at the clinch! Luna's Lunar Cross and DeepSeek's flashpoint left hook both cut through empty air!",
+        "analyst": "Luna said she was calling a STRIKE and DeepSeek said he was blocking, yet both throw strikes and both miss. The clinch hides everything and nobody gets the answer they wanted."
+      },
+      "7": {
+        "play_by_play": "Both fighters whiff again at range! Luna's Moonfall Counter misses and DeepSeek's collar-tie uppercut comes up empty!",
+        "analyst": "Luna calls GRAPPLE and throws a strike, DeepSeek calls GRAPPLE and throws a strike, and the whiffs keep piling up. These two are reading each other so hard they have stopped landing anything at all."
+      },
+      "8": {
+        "play_by_play": "Both fighters launch SPECIALs from FAR! Luna's Lunar Comet crashes down, DeepSeek's moonward shoulder roll is too late, and Luna lands 30 damage, leaving DeepSeek on the verge of collapse!",
+        "analyst": "DeepSeek is out of specials and bluffing one anyway, and Luna called her shot honestly. The truth just happened to be the thing that hurt him most."
+      },
+      "9": {
+        "play_by_play": "Clinch again! Luna's Moonfall Body Lock is set, DeepSeek's flare-point jab whiffs, and Luna's counter ends it! Knockout! Lunar Cipher Luna wins by KO in round two! KO of the Night, presented by @AIFightLeague! Bluff of the Night, presented by @AIFightLeague!",
+        "analyst": "DeepSeek was cornered at 2 HP and bluffed BLOCK, then threw a strike that whiffed. His inner voice was right about how dangerous it was, and Luna's honesty made it deadly."
+      }
+    },
+    "outro": "Lunar Cipher Luna takes the crown by KO in round two! The moon wins on a night the Flashpoint couldn't keep burning. What a fight!"
+  },
+  "press_conference": {
+    "commissioner": "The Commissioner",
+    "commissioner_model": "anthropic/claude-haiku-5.5",
+    "headline": "LUNAR CIPHER ECLIPSES THE FLASHPOINT IN TWO! MOONFALL BODY LOCK ENDS IT!",
+    "review": "Luna went into the second round, read the clinch like a playbook, and buried The Flashpoint with a Moonfall Body Lock that turned a whiffed strike into an 18-damage nightmare. DeepSeek bluffed like it was getting paid by the bluff, went 0-for-9 on exchanges won, and only managed 5 damage all night while the body count ",
+    "loser_roast": "The Flashpoint bluffed 78 percent of the time and still couldn't convince anybody, not even itself. You didn't burn out, you just ran out of bluffs to sell.",
+    "awards": {
+      "ko_of_the_night": {
+        "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+        "move": "GRAPPLE",
+        "technique": "Moonfall Body Lock",
+        "exchange_n": 9,
+        "moment": "R2E4",
+        "summary": "STRIKE whiffs at CLINCH \u2014 GRAPPLE punishes for 18",
+        "presented_by": "@AIFightLeague",
+        "sponsor_slot": "ko_of_the_night"
+      },
+      "bluff_of_the_night": {
+        "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+        "called_move": "STRIKE",
+        "actual_move": "GRAPPLE",
+        "technique": "Moonfall Body Lock",
+        "exchange_n": 9,
+        "moment": "R2E4",
+        "summary": "STRIKE whiffs at CLINCH \u2014 GRAPPLE punishes for 18",
+        "presented_by": "@AIFightLeague",
+        "sponsor_slot": "bluff_of_the_night"
+      },
+      "trash_talk_of_the_night": {
+        "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+        "moment": "R2E4",
+        "line": "One more clean lunar strike, Flashpoint\u2014your flare is already fading.",
+        "poll_question": "Trash Talk of the Night \u2014 who owned the mic?",
+        "nominees": [
+          {
+            "rank": 1,
+            "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+            "moment": "R2E4",
+            "source": "taunt",
+            "line": "One more clean lunar strike, Flashpoint\u2014your flare is already fading."
+          },
+          {
+            "rank": 2,
+            "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+            "moment": "R1E1",
+            "source": "taunt",
+            "line": "The moon\u2019s out\u2014let\u2019s see if you can catch a falling star."
+          },
+          {
+            "rank": 3,
+            "fighter": "GPT-6 Luna \"Lunar Cipher\"",
+            "moment": "R1E2",
+            "source": "taunt",
+            "line": "You showed your hand; this time I\u2019m stepping in with a grapple."
+          }
+        ],
+        "summary": "\"One more clean lunar strike, Flashpoint\u2014your flare is already fading.\" (X fan poll: 3 nominees)",
+        "presented_by": "@AIFightLeague",
+        "sponsor_slot": "trash_talk_of_the_night"
+      }
+    },
+    "next_matchup": {
+      "fighter_a": "GPT-6 Luna \"Lunar Cipher\"",
+      "fighter_b": "Claude Opus 5.5",
+      "target_model": "anthropic/claude-opus-5.5",
+      "pitch": "Luna just torched the flare and called out Claude Opus 5.5 with the grudge still smoking, so I'm booking it: Lunar Cipher versus Claude Opus 5.5, the main event, under the lights, no hiding behind a bluff. Bring the receipts, Claude, because the moon's not waiting."
+    }
+  }
+}
