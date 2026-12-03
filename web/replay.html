@@ -1939,10 +1939,21 @@
       }
 
       function fighterRole(side) {
+        const f = bout && bout.fighters && bout.fighters[side];
         const t = bout && bout.tale_of_tape && bout.tale_of_tape[side];
+        const ring = shortName(f && f.name);
+        const realModel = displayModelName((t && t.real_name) || (f && (f.model || f.name)));
         const nick = t && t.fight_nickname ? `"${t.fight_nickname}"` : '';
-        const role = (t && t.champion) ? 'Champion' : (t && t.villain) ? 'Villain' : (side === 'A' ? 'Corner A' : '#1 Contender');
-        return nick ? `${nick} · ${role}` : role;
+        const role = (t && t.champion) ? 'Champion'
+          : (t && t.villain) ? 'Villain'
+          : (t && (t.rank === 1 || (t.bouts > 0 && side === 'B'))) ? '#1 Contender'
+          : (t && t.bouts > 0) ? 'Contender'
+          : 'Debut';
+        const parts = [];
+        if (realModel && realModel.toLowerCase() !== ring.toLowerCase()) parts.push(realModel);
+        if (nick) parts.push(nick);
+        parts.push(role);
+        return parts.join(' · ');
       }
 
       function specialName(side) {
@@ -2782,8 +2793,8 @@
         $('fighter-a').innerHTML = renderFighterSvg(stA);
         $('fighter-b').innerHTML = renderFighterSvg(stB);
 
-        $('ppv-name-a').textContent = displayModelName(log.fighters.A.name);
-        $('ppv-name-b').textContent = displayModelName(log.fighters.B.name);
+        $('ppv-name-a').textContent = shortName(log.fighters.A.name);
+        $('ppv-name-b').textContent = shortName(log.fighters.B.name);
         $('ppv-sub-a').textContent = fighterRole('A');
         $('ppv-sub-b').textContent = fighterRole('B');
         $('ppv-bar-a').style.background = stA.body;
