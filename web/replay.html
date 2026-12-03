@@ -2747,7 +2747,6 @@
         // Bout info details (moved out of header)
         const fbA = (stats.A && stats.A.fallbacks) || 0;
         const fbB = (stats.B && stats.B.fallbacks) || 0;
-        const cost = (bout.cost && bout.cost.total_usd) || 0;
         const rootPrefix = window.__AFL_ROOT__ || '';
         const rawHref = window.__AFL_LOG_HREF__ || '';
         if (rootPrefix) {
@@ -2760,7 +2759,6 @@
           <span>Bout ID: <strong>${esc(bout.bout_id || '—')}</strong></span>
           <span>Date: <strong>${esc((bout.created_at || '').slice(0, 10) || '—')}</strong></span>
           <span>Exchanges: <strong>${(bout.exchanges || []).length}</strong></span>
-          <span>Cost: <strong>$${cost.toFixed(4)}</strong></span>
           <span>Fallbacks: <strong>${fbA} / ${fbB}</strong></span>
           ${rawHref ? `<span>Raw Log: <a href="${esc(rawHref)}" download style="color:var(--gold);font-weight:700;">Download JSON</a></span>` : ''}
         `;
