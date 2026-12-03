@@ -25,7 +25,7 @@ import random
 import sys
 from pathlib import Path
 
-from . import balance, rankings, replay, roster as roster_mod, rules as rules_mod, show
+from . import balance, rankings, replay, roster as roster_mod, rules as rules_mod, show, sponsors as sponsors_mod
 from .bout import run_bout, save_log
 from .fighters import LLMFighter, SimFighter
 from .pricing import estimate_table
@@ -90,6 +90,21 @@ def _print_show_recap(log):
                   f"\"{pf['winner_callout']}\"")
         if pf.get("apology_tweet"):
             print(f"  Apology tweet ({pf.get('loser_name')}): \"{pf['apology_tweet']}\"")
+    pc = log.get("press_conference") or {}
+    if pc.get("review"):
+        print("\n--- POST-FIGHT PRESS CONFERENCE (THE COMMISSIONER) ---")
+        print(f"  {pc.get('headline', '')}")
+        print(f"  \"{pc['review']}\"")
+        if pc.get("loser_roast"):
+            print(f"  Roast: \"{pc['loser_roast']}\"")
+        for k, label in (("ko_of_the_night", "KO of the Night"),
+                         ("bluff_of_the_night", "Bluff of the Night")):
+            aw = (pc.get("awards") or {}).get(k)
+            if aw:
+                print(f"  {label} (presented by {aw['presented_by']}): {aw['fighter']} ({aw['moment']})")
+        nxt = pc.get("next_matchup") or {}
+        if nxt.get("pitch"):
+            print(f"  Next matchup: \"{nxt['pitch']}\"")
     comm = log.get("commentary") or {}
     if comm.get("outro"):
         print(f"\n--- BROADCAST BOOTH ({comm.get('announcer', 'AI')}) ---")
@@ -108,6 +123,7 @@ def cmd_bout(args):
                    card=card, on_event=None if args.quiet else play_by_play)
 
     roster_data = roster_mod.load_roster(args.roster) if args.roster else None
+    sponsor_cfg = sponsors_mod.load_sponsor_config(args.sponsors)
     db = rankings.connect(args.db) if args.db else None
     if args.show or args.commentator:
         comm = args.commentator or ("sim" if args.sim else "anthropic/claude-haiku-5.5")
@@ -116,19 +132,22 @@ def cmd_bout(args):
             mic_time=True,
             stakes=True,
             weigh_in=True,
+            press_conference=True,
             stake_text=args.stake,
             commentator=comm,
             roster_data=roster_data,
+            sponsor_cfg=sponsor_cfg,
             db=db,
         )
         if not args.quiet:
             _print_show_recap(log)
     else:
         log["highlights"] = show.score_highlights(log)
+        log["sponsors_shown"] = sponsors_mod.compute_sponsors_shown(log, sponsor_cfg)
 
     path = save_log(log, args.out)
     if args.replay_out:
-        rpath = replay.write_replay(log, args.replay_out)
+        rpath = replay.write_replay(log, args.replay_out, sponsors_path=args.sponsors)
         print(f"Replay: {rpath}")
     if db is not None:
         print(rankings.record_bout(db, log, aired=args.aired, title=args.title,
@@ -220,9 +239,11 @@ def cmd_produce(args):
         mic_time=not args.no_mic_time,
         stakes=not args.no_stakes,
         weigh_in=not args.no_weigh_in,
+        press_conference=not args.no_press_conference,
         stake_text=args.stake,
         commentator=args.commentator,
         roster_data=roster_data,
+        sponsors_path=args.sponsors,
         db=db,
         force=args.force,
     )
@@ -231,7 +252,7 @@ def cmd_produce(args):
     dest.write_text(json.dumps(log, indent=2), encoding="utf-8")
     _print_show_recap(log)
     if args.replay_out:
-        rpath = replay.write_replay(log, args.replay_out)
+        rpath = replay.write_replay(log, args.replay_out, sponsors_path=args.sponsors)
         print(f"Replay: {rpath}")
     print(f"\nUpdated {dest} (show cost ${extra:.4f}).")
 
@@ -247,7 +268,7 @@ def cmd_replay(args):
             log["fighters"]["A"]["model"], log["fighters"]["B"]["model"], roster=roster_data
         )
     out = Path(args.out) if args.out else src.with_suffix(".html")
-    rpath = replay.write_replay(log, out)
+    rpath = replay.write_replay(log, out, sponsors_path=args.sponsors)
     print(f"Wrote broadcast replay to {rpath}")
 
 
@@ -332,9 +353,13 @@ def print_standings(db, rehearsals=False):
 def cmd_standings(args):
     db = rankings.connect(args.db)
     print_standings(db, args.rehearsals)
+    snap = rankings.export_json(db) if (args.json or args.html) else None
     if args.json:
-        Path(args.json).write_text(json.dumps(rankings.export_json(db), indent=2))
+        Path(args.json).write_text(json.dumps(snap, indent=2))
         print(f"Wrote {args.json}")
+    if args.html:
+        hpath = replay.write_rankings_page(snap, args.html, sponsors_path=args.sponsors)
+        print(f"Wrote rankings page to {hpath}")
 
 
 def main(argv=None):
@@ -360,8 +385,10 @@ def main(argv=None):
             s.add_argument("--db", help="record into this rankings db, e.g. league.db")
             s.add_argument("--roster", default="roster.json",
                            help="fighter identity roster JSON (default: roster.json)")
+            s.add_argument("--sponsors", default="sponsors.json",
+                           help="arena sponsor config JSON (default: sponsors.json)")
             s.add_argument("--show", action="store_true",
-                           help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, and two-person booth")
+                           help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, two-person booth, and press conference")
             s.add_argument("--commentator", default=None,
                            help="commentator model id (or 'sim'); implies --show")
             s.add_argument("--stake", default=show.DEFAULT_STAKE,
@@ -397,10 +424,11 @@ def main(argv=None):
     wi.add_argument("--stipulation", choices=sorted(rules_mod.STIPULATIONS), default=None)
     wi.add_argument("--sim", action="store_true")
 
-    pr = sub.add_parser("produce", help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, and booth commentary to an existing bout log")
+    pr = sub.add_parser("produce", help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, booth commentary, and press conference to an existing bout log")
     pr.add_argument("log", help="path to an afl.bout/1 JSON log")
     pr.add_argument("--out", help="output JSON path (default: overwrite input)")
     pr.add_argument("--roster", default="roster.json")
+    pr.add_argument("--sponsors", default="sponsors.json")
     pr.add_argument("--db", default="league.db")
     pr.add_argument("--commentator", default="sim",
                     help="OpenRouter model id for broadcast booth, or 'sim'")
@@ -408,12 +436,14 @@ def main(argv=None):
     pr.add_argument("--no-mic-time", action="store_true")
     pr.add_argument("--no-stakes", action="store_true")
     pr.add_argument("--no-weigh-in", action="store_true")
+    pr.add_argument("--no-press-conference", action="store_true")
     pr.add_argument("--force", action="store_true", help="regenerate existing show sections")
     pr.add_argument("--replay-out", help="also write standalone broadcast replay HTML")
 
     rp = sub.add_parser("replay", help="render a standalone broadcast replay HTML page for a bout log")
     rp.add_argument("log", help="path to an afl.bout/1 JSON log")
     rp.add_argument("--roster", default="roster.json")
+    rp.add_argument("--sponsors", default="sponsors.json")
     rp.add_argument("--out", help="output HTML path (default: <log>.html)")
 
     r = sub.add_parser("record", help="add bout logs to the rankings db")
@@ -424,6 +454,8 @@ def main(argv=None):
     st = sub.add_parser("standings")
     st.add_argument("--db", default="league.db")
     st.add_argument("--json", help="write a snapshot for the website")
+    st.add_argument("--html", help="write standalone rankings HTML page")
+    st.add_argument("--sponsors", default="sponsors.json")
     st.add_argument("--rehearsals", action="store_true",
                     help="include rehearsal bouts in bluff/read stats")
     nk = sub.add_parser("nicknames", help="assign nicknames from behavior")

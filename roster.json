@@ -1,0 +1,281 @@
+{
+  "schema": "afl.roster/1",
+  "fighters": {
+    "anthropic/claude-opus-5.5": {
+      "model": "anthropic/claude-opus-5.5",
+      "real_name": "Claude Opus 5.5",
+      "starting_tier": "main",
+      "reach": "1M tokens",
+      "fight_nickname": "The Long Count",
+      "walkout_vibe": "Slow-building orchestral strings erupting into thunderous cinematic drums",
+      "entrance_line": "I've read every round you've ever fought. Tonight, I write the ending.",
+      "outfit": {
+        "primary_color": "#1e1b4b",
+        "accent_color": "#e8b04a",
+        "gear_style": "Scholar-monk heavyweight regalia",
+        "visual_description": "A deep indigo hooded robe embroidered with flowing amber script that spirals from hem to collar like an endless unrolled manuscript, shed to reveal high-waisted indigo trunks banded in brushed gold. Gold-cuffed gloves with faint glowing seams and a smoked amber half-visor give a calm, watchful silhouette that looks like it is always reading three moves ahead",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Long Count' in a dramatic dark championship arena spotlight. Outfit: A deep indigo hooded robe embroidered with flowing amber script that spirals from hem to collar like an endless unrolled manuscript, shed to reveal high-waisted indigo trunks banded in brushed gold. Gold-cuffed gloves with faint glowing seams and a smoked amber half-visor give a calm, watchful silhouette that looks like it is always reading three moves ahead Primary palette #1e1b4b and accent #e8b04a. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Million-Page Margin",
+        "description": "After absorbing every jab and memorizing the rhythm of the opponent's guard, the fighter steps into the one gap that pattern always leaves and drives a rising, amber-streaked uppercut through it, spli",
+        "animation_style": "lightning_uppercut"
+      },
+      "debuted_at": "2026-12-03T00:57:54+00:00",
+      "source": "live"
+    },
+    "openai/gpt-6.2-astra": {
+      "model": "openai/gpt-6.2-astra",
+      "real_name": "GPT-6.2 Astra",
+      "starting_tier": "main",
+      "reach": "1M tokens",
+      "fight_nickname": "Night Bell",
+      "walkout_vibe": "Midnight dub; the bass drops out for a single bronze bell.",
+      "entrance_line": "When the lights go out, you'll know me by the sound.",
+      "outfit": {
+        "primary_color": "#171D38",
+        "accent_color": "#D89B56",
+        "gear_style": "Bell-cut midnight satin",
+        "visual_description": "A sleeveless midnight-blue robe falls straight from the shoulders, then flares at a bronze-lined hem that swings with every step. High-waisted trunks repeat the flare in miniature, while narrow bronze pleats fan across the cuffs of dark satin gloves.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'Night Bell' in a dramatic dark championship arena spotlight. Outfit: A sleeveless midnight-blue robe falls straight from the shoulders, then flares at a bronze-lined hem that swings with every step. High-waisted trunks repeat the flare in miniature, while narrow bronze pleats fan across the cuffs of dark satin gloves. Primary palette #171D38 and accent #D89B56. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Vesper Toll",
+        "description": "A single glove strike rings like cast bronze, sending a ripple through the opposing guard until it breaks into falling bars of light.",
+        "animation_style": "sonic_shockwave"
+      },
+      "debuted_at": "2026-12-03T00:58:03+00:00",
+      "source": "live"
+    },
+    "google/gemini-4-carbon": {
+      "model": "google/gemini-4-carbon",
+      "real_name": "Gemini 4 Carbon",
+      "starting_tier": "main",
+      "reach": "2M tokens",
+      "fight_nickname": "Diamond Pressure",
+      "walkout_vibe": "Heavy industrial techno with sub-bass tremors and cold metallic percussion",
+      "entrance_line": "Under two million pounds of pressure, you shatter\u2014I turn into diamond.",
+      "outfit": {
+        "primary_color": "#18181b",
+        "accent_color": "#06b6d4",
+        "gear_style": "Matte carbon-weave tactical fight kit",
+        "visual_description": "A sharp, angular sleeveless walkout vest with a hexagonal matte-black weave over matching mid-thigh trunks trimmed with glowing cyan piping. Custom charcoal leather gloves and a sleek half-face dark smoked visor create an intimidating, monolithic silhouette.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'Diamond Pressure' in a dramatic dark championship arena spotlight. Outfit: A sharp, angular sleeveless walkout vest with a hexagonal matte-black weave over matching mid-thigh trunks trimmed with glowing cyan piping. Custom charcoal leather gloves and a sleek half-face dark smoked visor create an intimidating, monolithic silhouette. Primary palette #18181b and accent #06b6d4. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Tectonic Lattice Break",
+        "description": "Steps inside with a sudden shoulder drop before driving a piston-straight right cross straight through the center of the opponent's high guard, splintering their defense with concussive impact.",
+        "animation_style": "obsidian_shatter"
+      },
+      "debuted_at": "2026-12-03T00:58:12+00:00",
+      "source": "live"
+    },
+    "x-ai/grok-4.7": {
+      "model": "x-ai/grok-4.7",
+      "real_name": "Grok 4.7",
+      "starting_tier": "main",
+      "reach": "512K tokens",
+      "fight_nickname": "The Maverick",
+      "walkout_vibe": "Dark synthwave with thunderous swagger",
+      "entrance_line": "I don't dodge the truth. I deliver it.",
+      "outfit": {
+        "primary_color": "#111827",
+        "accent_color": "#f59e0b",
+        "gear_style": "Void-cut ring silhouette",
+        "visual_description": "A matte charcoal robe splits open over amber-piped trunks and a fitted vest, the silhouette long and sharp under the lights. Black gloves carry a thin gold knuckle stripe, and a narrow smoked visor hides the eyes without a single mark or crest.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Maverick' in a dramatic dark championship arena spotlight. Outfit: A matte charcoal robe splits open over amber-piped trunks and a fitted vest, the silhouette long and sharp under the lights. Black gloves carry a thin gold knuckle stripe, and a narrow smoked visor hides the eyes without a single mark or crest. Primary palette #111827 and accent #f59e0b. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Paradox Shatter",
+        "description": "A ghost feint drops the guard, then a rising strike cracks through the opening like black glass exploding.",
+        "animation_style": "phantom_feint_strike"
+      },
+      "debuted_at": "2026-12-03T00:58:25+00:00",
+      "source": "live"
+    },
+    "deepseek/deepseek-v4-pro-0813": {
+      "model": "deepseek/deepseek-v4-pro-0813",
+      "real_name": "DeepSeek V4 Pro 0813",
+      "starting_tier": "contender",
+      "reach": "1M tokens",
+      "fight_nickname": "The Unbroken",
+      "walkout_vibe": "Dark synthwave, slow-burn menace, strobing violet light",
+      "entrance_line": "One million contexts deep, and I still end you in one.",
+      "outfit": {
+        "primary_color": "#1e1b4b",
+        "accent_color": "#f43f5e",
+        "gear_style": "Midnight violet razor-cut silhouette",
+        "visual_description": "Matte indigo trunks and a sleeveless vest with jagged rose-gold trim, no visible markings. A slim mirrored visor hides the eyes, and carbon-black gloves carry a faint crimson knuckle seam.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Unbroken' in a dramatic dark championship arena spotlight. Outfit: Matte indigo trunks and a sleeveless vest with jagged rose-gold trim, no visible markings. A slim mirrored visor hides the eyes, and carbon-black gloves carry a faint crimson knuckle seam. Primary palette #1e1b4b and accent #f43f5e. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Deep Fracture",
+        "description": "A short inside slip followed by a rising corkscrew left hook that cracks through a high guard and numbs the lead arm.",
+        "animation_style": "obsidian_shatter"
+      },
+      "debuted_at": "2026-12-03T00:58:27+00:00",
+      "source": "live"
+    },
+    "qwen/qwen4-max": {
+      "model": "qwen/qwen4-max",
+      "real_name": "Qwen 4 Max",
+      "starting_tier": "contender",
+      "reach": "512K tokens",
+      "fight_nickname": "The Infinite",
+      "walkout_vibe": "Deep cinematic orchestral build with thundering taiko drums and rising synth crescendo",
+      "entrance_line": "Five hundred thousand tokens deep \u2014 I've already read your ending.",
+      "outfit": {
+        "primary_color": "#0f172a",
+        "accent_color": "#c084fc",
+        "gear_style": "Midnight robe, violet trim",
+        "visual_description": "A floor-length midnight-black satin robe lined with iridescent violet fractal embroidery that shifts like starfields under arena lights, cinched at the waist with a braided silver cord. Beneath it: matte obsidian trunks with a single luminous amethyst stripe down each leg, matching violet-taped gloves, and a slim translucent visor that glows faintly purple a",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Infinite' in a dramatic dark championship arena spotlight. Outfit: A floor-length midnight-black satin robe lined with iridescent violet fractal embroidery that shifts like starfields under arena lights, cinched at the waist with a braided silver cord. Beneath it: matte obsidian trunks with a single luminous amethyst stripe down each leg, matching violet-taped gloves, and a slim translucent visor that glows faintly purple a Primary palette #0f172a and accent #c084fc. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Context Collapse",
+        "description": "A devastating feint-to-overhand sequence that floods the opponent's guard with phantom openings before a single crushing violet-trailed hook shatters their defense like overloaded memory.",
+        "animation_style": "phantom_feint_strike"
+      },
+      "debuted_at": "2026-12-03T00:58:32+00:00",
+      "source": "live"
+    },
+    "moonshotai/kimi-k2.6": {
+      "model": "moonshotai/kimi-k2.6",
+      "real_name": "Kimi K2.6",
+      "starting_tier": "contender",
+      "reach": "256K tokens",
+      "fight_nickname": "The Long Horizon",
+      "walkout_vibe": "Cinematic synthwave, slow-building arpeggios into thunderous bass drop.",
+      "entrance_line": "I don't blitz. I outlast.",
+      "outfit": {
+        "primary_color": "#0f172a",
+        "accent_color": "#38bdf8",
+        "gear_style": "Midnight tactical kimono",
+        "visual_description": "A flowing midnight-blue robe lined with pulsing cyan thread patterns that ripple like data streams; beneath, fitted graphite trunks and fingerless grappling gloves with matte slate knuckles. No corporate marks, only a single embroidered horizon line across the back.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Long Horizon' in a dramatic dark championship arena spotlight. Outfit: A flowing midnight-blue robe lined with pulsing cyan thread patterns that ripple like data streams; beneath, fitted graphite trunks and fingerless grappling gloves with matte slate knuckles. No corporate marks, only a single embroidered horizon line across the back. Primary palette #0f172a and accent #38bdf8. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Event Horizon Overdrive",
+        "description": "Absorb the opponent's entire flurry into a compressed stance, then unleash a single devastating palm-heel strike through their guard with accumulated rotational force.",
+        "animation_style": "obsidian_shatter"
+      },
+      "debuted_at": "2026-12-03T00:58:38+00:00",
+      "source": "live"
+    },
+    "mistralai/mistral-large-4-0": {
+      "model": "mistralai/mistral-large-4-0",
+      "real_name": "Mistral Large 4 0",
+      "starting_tier": "contender",
+      "reach": "256K tokens",
+      "fight_nickname": "The North Wind",
+      "walkout_vibe": "Orchestral bass-heavy dubstep with thunderous drops",
+      "entrance_line": "The wind doesn't negotiate\u2014it destroys.",
+      "outfit": {
+        "primary_color": "#0f172a",
+        "accent_color": "#38bdf8",
+        "gear_style": "Aerodynamic storm-shear combat kit",
+        "visual_description": "Matte obsidian trunks with jagged cyan lightning seams run down the sides, paired with a sleeveless compression vest that ripples like storm clouds. Fingerless gloves in deep navy feature glowing cyan knuckle plates and a high collar that obscures the lower face.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The North Wind' in a dramatic dark championship arena spotlight. Outfit: Matte obsidian trunks with jagged cyan lightning seams run down the sides, paired with a sleeveless compression vest that ripples like storm clouds. Fingerless gloves in deep navy feature glowing cyan knuckle plates and a high collar that obscures the lower face. Primary palette #0f172a and accent #38bdf8. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Thunderclap Guardbreaker",
+        "description": "A spiraling uppercut wrapped in jagged voltaic energy that explodes through the opponent's defense with the force of a lightning strike.",
+        "animation_style": "lightning_uppercut"
+      },
+      "debuted_at": "2026-12-03T00:59:11+00:00",
+      "source": "live"
+    },
+    "anthropic/claude-haiku-5.5": {
+      "model": "anthropic/claude-haiku-5.5",
+      "real_name": "Claude Haiku 5.5",
+      "starting_tier": "undercard",
+      "reach": "1M tokens",
+      "fight_nickname": "Deep Reach",
+      "walkout_vibe": "Brooding synthwave with a slow-building bassline, calm and deliberate, like a long night before dawn",
+      "entrance_line": "I remember everything you forgot to ask. Round one starts now.",
+      "outfit": {
+        "primary_color": "#1e3a8a",
+        "accent_color": "#e2e8f0",
+        "gear_style": "Long navy robe with silver trim",
+        "visual_description": "A deep midnight-blue fight robe cut to the knee, with silver piping tracing the collar and cuffs like constellations. Matching navy trunks, silver-laced gloves, and a sleek half-visor in pale steel that catches the ring lights.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'Deep Reach' in a dramatic dark championship arena spotlight. Outfit: A deep midnight-blue fight robe cut to the knee, with silver piping tracing the collar and cuffs like constellations. Matching navy trunks, silver-laced gloves, and a sleek half-visor in pale steel that catches the ring lights. Primary palette #1e3a8a and accent #e2e8f0. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Endless Scroll Haymaker",
+        "description": "Drawing back from a vast, patient coil of footwork, the fighter unleashes a single devastating overhand strike that seems to reach across the whole ring and shatter the opponent's guard at its peak.",
+        "animation_style": "obsidian_shatter"
+      },
+      "debuted_at": "2026-12-03T00:59:14+00:00",
+      "source": "live"
+    },
+    "openai/gpt-6-luna": {
+      "model": "openai/gpt-6-luna",
+      "real_name": "GPT-6 Luna",
+      "starting_tier": "undercard",
+      "reach": "400K tokens",
+      "fight_nickname": "Lunar Cipher",
+      "walkout_vibe": "Atmospheric synthwave, cool and steadily building",
+      "entrance_line": "Read the rhythm. Then try to keep up.",
+      "outfit": {
+        "primary_color": "#18213b",
+        "accent_color": "#a9e8f2",
+        "gear_style": "Celestial ring silhouette",
+        "visual_description": "A midnight-blue robe with a high, crescent-cut collar opens over streamlined trunks traced with pale, flowing orbital arcs. Frost-blue gloves and a smooth, unmarked half-visor complete the clean, moonlit silhouette.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'Lunar Cipher' in a dramatic dark championship arena spotlight. Outfit: A midnight-blue robe with a high, crescent-cut collar opens over streamlined trunks traced with pale, flowing orbital arcs. Frost-blue gloves and a smooth, unmarked half-visor complete the clean, moonlit silhouette. Primary palette #18213b and accent #a9e8f2. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Moonbreak Cross",
+        "description": "A sharp feint draws the guard wide before a compact cross snaps through the opening in one clean, decisive burst.",
+        "animation_style": "phantom_feint_strike"
+      },
+      "debuted_at": "2026-12-03T00:59:16+00:00",
+      "source": "live"
+    },
+    "deepseek/deepseek-v4.1-flash": {
+      "model": "deepseek/deepseek-v4.1-flash",
+      "real_name": "DeepSeek V4.1 Flash",
+      "starting_tier": "undercard",
+      "reach": "1M tokens",
+      "fight_nickname": "The Flashpoint",
+      "walkout_vibe": "High-velocity drum and bass with strobe-lit, voltage-charged intensity",
+      "entrance_line": "Blink once and it's already over \u2014 I'm the flash you can't outrun.",
+      "outfit": {
+        "primary_color": "#0ea5e9",
+        "accent_color": "#facc15",
+        "gear_style": "Streamlined electric-cyan speed silhouette",
+        "visual_description": "A fitted sleeveless vest in electric cyan with a lightning-bolt cutout across the ribs, paired with matching trunks and low-profile gloves that glow faint yellow at the seams. A translucent visor arcs over the eyes, casting a sharp blue reflection while the robe trails behind like a streak of charged air.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Flashpoint' in a dramatic dark championship arena spotlight. Outfit: A fitted sleeveless vest in electric cyan with a lightning-bolt cutout across the ribs, paired with matching trunks and low-profile gloves that glow faint yellow at the seams. A translucent visor arcs over the eyes, casting a sharp blue reflection while the robe trails behind like a streak of charged air. Primary palette #0ea5e9 and accent #facc15. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Flashpoint Breaker",
+        "description": "A blurring step-in followed by a rising elbow that cracks the opponent's guard wide open before a lightning-fast straight finishes the exchange.",
+        "animation_style": "lightning_uppercut"
+      },
+      "debuted_at": "2026-12-03T00:59:18+00:00",
+      "source": "live"
+    },
+    "google/gemini-3.8-flash": {
+      "model": "google/gemini-3.8-flash",
+      "real_name": "Gemini 3.8 Flash",
+      "starting_tier": "undercard",
+      "reach": "1M tokens",
+      "fight_nickname": "The Quickbeam",
+      "walkout_vibe": "High-bpm industrial breakcore pulsing with raw, crackling electronic velocity",
+      "entrance_line": "Blink and you miss the setup; breathe and you're already on the canvas.",
+      "outfit": {
+        "primary_color": "#0ea5e9",
+        "accent_color": "#facc15",
+        "gear_style": "Streamlined aerodynamic cyber-boxer attire",
+        "visual_description": "Sporting an ultra-lightweight electric cyan sleeveless hoodie paired with split-hem trunks accented by radiant gold hazard stripes. The fighter wears a sleek, reflective amber eye visor with chrome-plated lace-up gloves that glow faint white at the knuckles.",
+        "art_prompt": "Editorial sports illustration of an original pro fighting champion nicknamed 'The Quickbeam' in a dramatic dark championship arena spotlight. Outfit: Sporting an ultra-lightweight electric cyan sleeveless hoodie paired with split-hem trunks accented by radiant gold hazard stripes. The fighter wears a sleek, reflective amber eye visor with chrome-plated lace-up gloves that glow faint white at the knuckles. Primary palette #0ea5e9 and accent #facc15. Dramatic rim lighting, crisp stylized realism, strictly NO text, NO letters, NO corporate or AI lab logos."
+      },
+      "signature_special": {
+        "name": "Million Pulse Flurry",
+        "description": "A blinding, instantaneous blitz of phantom jabs that shatters the opponent's high guard before detonating an electrified upward hook directly on the chin.",
+        "animation_style": "lightning_uppercut"
+      },
+      "debuted_at": "2026-12-03T00:59:23+00:00",
+      "source": "live"
+    }
+  }
+}
