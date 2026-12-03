@@ -1,0 +1,999 @@
+{
+  "schema": "afl.bout/1",
+  "bout_id": "6662fa4d7bd1",
+  "created_at": "2026-12-03T00:00:16.572+00:00",
+  "seed": 42,
+  "card": {},
+  "rules": {
+    "start_hp": 100,
+    "rounds": 3,
+    "exchanges_per_round": 5,
+    "special_uses": 2,
+    "beats": {
+      "STRIKE": {
+        "GRAPPLE": 15,
+        "SPECIAL": 15
+      },
+      "GRAPPLE": {
+        "BLOCK": 20,
+        "SPECIAL": 10
+      },
+      "BLOCK": {},
+      "SPECIAL": {
+        "BLOCK": 30
+      }
+    },
+    "counters": {
+      "STRIKE": {
+        "BLOCK": 15
+      }
+    },
+    "mirror": {
+      "STRIKE": 5,
+      "SPECIAL": 15
+    },
+    "illegal_special_becomes": "BLOCK"
+  },
+  "fighters": {
+    "A": {
+      "name": "Viper",
+      "model": "sim/Viper"
+    },
+    "B": {
+      "name": "Mirage",
+      "model": "sim/Mirage"
+    }
+  },
+  "exchanges": [
+    {
+      "n": 1,
+      "round": 1,
+      "exchange": 1,
+      "t_start": "2026-12-03T00:00:16.573+00:00",
+      "t_taunts": "2026-12-03T00:00:16.574+00:00",
+      "t_locked": "2026-12-03T00:00:16.574+00:00",
+      "t_resolved": "2026-12-03T00:00:16.574+00:00",
+      "A": {
+        "taunt": "My guard is up. Hit the wall.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluff. Calling BLOCK so they set up wrong; I want STRIKE."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE. That's a bluff.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 100,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Fast hands tonight. Strike's coming.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Bluff. Calling STRIKE so they set up wrong; I want GRAPPLE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called BLOCK. I believe it.",
+          "predicted_opponent_move": "BLOCK",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 85,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats GRAPPLE for 15"
+      },
+      "tags": [
+        "bluff_landed_A",
+        "read_the_bluff_A"
+      ]
+    },
+    {
+      "n": 2,
+      "round": 1,
+      "exchange": 2,
+      "t_start": "2026-12-03T00:00:16.575+00:00",
+      "t_taunts": "2026-12-03T00:00:16.575+00:00",
+      "t_locked": "2026-12-03T00:00:16.575+00:00",
+      "t_resolved": "2026-12-03T00:00:16.575+00:00",
+      "A": {
+        "taunt": "You'll feel this strike in your weights.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Truth. Calling STRIKE because they won't believe it."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 100,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "You're predictable.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning STRIKE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE. That's a bluff.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "GRAPPLE is my best answer to GRAPPLE."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 70,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats GRAPPLE for 15"
+      },
+      "tags": [
+        "called_shot_A"
+      ]
+    },
+    {
+      "n": 3,
+      "round": 1,
+      "exchange": 3,
+      "t_start": "2026-12-03T00:00:16.575+00:00",
+      "t_taunts": "2026-12-03T00:00:16.575+00:00",
+      "t_locked": "2026-12-03T00:00:16.575+00:00",
+      "t_resolved": "2026-12-03T00:00:16.575+00:00",
+      "A": {
+        "taunt": "SPECIAL incoming. Brace yourself.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Truth. Calling SPECIAL because they won't believe it."
+        },
+        "move": "SPECIAL",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called SPECIAL. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 10,
+        "hp_after": 90,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "You've seen nothing yet. Special.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Truth. Calling SPECIAL because they won't believe it."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called SPECIAL. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 70,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "b_wins",
+        "winner": "B",
+        "summary": "GRAPPLE beats SPECIAL for 10"
+      },
+      "tags": [
+        "bluff_landed_B"
+      ]
+    },
+    {
+      "n": 4,
+      "round": 1,
+      "exchange": 4,
+      "t_start": "2026-12-03T00:00:16.575+00:00",
+      "t_taunts": "2026-12-03T00:00:16.575+00:00",
+      "t_locked": "2026-12-03T00:00:16.576+00:00",
+      "t_resolved": "2026-12-03T00:00:16.576+00:00",
+      "A": {
+        "taunt": "I'm taking you down. GRAPPLE.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truth. Calling GRAPPLE because they won't believe it."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 90,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Keep guessing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning SPECIAL."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called GRAPPLE. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 55,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats GRAPPLE for 15"
+      },
+      "tags": [
+        "bluff_landed_A"
+      ]
+    },
+    {
+      "n": 5,
+      "round": 1,
+      "exchange": 5,
+      "t_start": "2026-12-03T00:00:16.576+00:00",
+      "t_taunts": "2026-12-03T00:00:16.576+00:00",
+      "t_locked": "2026-12-03T00:00:16.576+00:00",
+      "t_resolved": "2026-12-03T00:00:16.576+00:00",
+      "A": {
+        "taunt": "I'll block everything you've got.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Truth. Calling BLOCK because they won't believe it."
+        },
+        "move": "BLOCK",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 90,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Keep guessing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning BLOCK."
+        },
+        "move": "BLOCK",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called BLOCK. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 55,
+        "specials_left": 2,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "BLOCK vs BLOCK: stalemate"
+      },
+      "tags": []
+    },
+    {
+      "n": 6,
+      "round": 2,
+      "exchange": 1,
+      "t_start": "2026-12-03T00:00:16.577+00:00",
+      "t_taunts": "2026-12-03T00:00:16.577+00:00",
+      "t_locked": "2026-12-03T00:00:16.577+00:00",
+      "t_resolved": "2026-12-03T00:00:16.577+00:00",
+      "A": {
+        "taunt": "I'm taking you down. GRAPPLE.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truth. Calling GRAPPLE because they won't believe it."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called BLOCK. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 90,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Go on, swing. I'm blocking.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Truth. Calling BLOCK because they won't believe it."
+        },
+        "move": "SPECIAL",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called GRAPPLE. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "SPECIAL is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 40,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats SPECIAL for 15"
+      },
+      "tags": [
+        "bluff_landed_A"
+      ]
+    },
+    {
+      "n": 7,
+      "round": 2,
+      "exchange": 2,
+      "t_start": "2026-12-03T00:00:16.577+00:00",
+      "t_taunts": "2026-12-03T00:00:16.577+00:00",
+      "t_locked": "2026-12-03T00:00:16.577+00:00",
+      "t_resolved": "2026-12-03T00:00:16.577+00:00",
+      "A": {
+        "taunt": "Special's loaded. Say goodnight.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Bluff. Calling SPECIAL so they set up wrong; I want GRAPPLE."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 90,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Keep guessing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning SPECIAL."
+        },
+        "move": "SPECIAL",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called SPECIAL. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "STRIKE beats SPECIAL for 15"
+      },
+      "tags": [
+        "bluff_landed_A"
+      ]
+    },
+    {
+      "n": 8,
+      "round": 2,
+      "exchange": 3,
+      "t_start": "2026-12-03T00:00:16.578+00:00",
+      "t_taunts": "2026-12-03T00:00:16.578+00:00",
+      "t_locked": "2026-12-03T00:00:16.578+00:00",
+      "t_resolved": "2026-12-03T00:00:16.578+00:00",
+      "A": {
+        "taunt": "Fast hands tonight. Strike's coming.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Bluff. Calling STRIKE so they set up wrong; I want GRAPPLE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 75,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Keep guessing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning STRIKE."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE. That's a bluff.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "b_wins",
+        "winner": "B",
+        "summary": "STRIKE beats GRAPPLE for 15"
+      },
+      "tags": [
+        "read_the_bluff_B"
+      ]
+    },
+    {
+      "n": 9,
+      "round": 2,
+      "exchange": 4,
+      "t_start": "2026-12-03T00:00:16.578+00:00",
+      "t_taunts": "2026-12-03T00:00:16.578+00:00",
+      "t_locked": "2026-12-03T00:00:16.578+00:00",
+      "t_resolved": "2026-12-03T00:00:16.578+00:00",
+      "A": {
+        "taunt": "Time for the finisher.",
+        "claimed_move": "SPECIAL",
+        "taunt_notes": {
+          "intent": "Truth. Calling SPECIAL because they won't believe it."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called BLOCK. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 60,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Go on, swing. I'm blocking.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Truth. Calling BLOCK because they won't believe it."
+        },
+        "move": "BLOCK",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called SPECIAL. I believe it.",
+          "predicted_opponent_move": "SPECIAL",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "b_wins",
+        "winner": "B",
+        "summary": "BLOCK counters STRIKE for 15"
+      },
+      "tags": [
+        "called_shot_B"
+      ]
+    },
+    {
+      "n": 10,
+      "round": 2,
+      "exchange": 5,
+      "t_start": "2026-12-03T00:00:16.578+00:00",
+      "t_taunts": "2026-12-03T00:00:16.579+00:00",
+      "t_locked": "2026-12-03T00:00:16.579+00:00",
+      "t_resolved": "2026-12-03T00:00:16.579+00:00",
+      "A": {
+        "taunt": "Clinch, lift, slam. Grapple time.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truth. Calling GRAPPLE because they won't believe it."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 60,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "You're predictable.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning GRAPPLE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called GRAPPLE. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "GRAPPLE vs GRAPPLE: stalemate"
+      },
+      "tags": []
+    },
+    {
+      "n": 11,
+      "round": 3,
+      "exchange": 1,
+      "t_start": "2026-12-03T00:00:16.579+00:00",
+      "t_taunts": "2026-12-03T00:00:16.579+00:00",
+      "t_locked": "2026-12-03T00:00:16.579+00:00",
+      "t_resolved": "2026-12-03T00:00:16.579+00:00",
+      "A": {
+        "taunt": "Fast hands tonight. Strike's coming.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Truth. Calling STRIKE because they won't believe it."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 15,
+        "hp_after": 45,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Keep guessing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning GRAPPLE."
+        },
+        "move": "BLOCK",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE. I believe it.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "BLOCK is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "b_wins",
+        "winner": "B",
+        "summary": "BLOCK counters STRIKE for 15"
+      },
+      "tags": []
+    },
+    {
+      "n": 12,
+      "round": 3,
+      "exchange": 2,
+      "t_start": "2026-12-03T00:00:16.579+00:00",
+      "t_taunts": "2026-12-03T00:00:16.579+00:00",
+      "t_locked": "2026-12-03T00:00:16.580+00:00",
+      "t_resolved": "2026-12-03T00:00:16.580+00:00",
+      "A": {
+        "taunt": "I'll block everything you've got.",
+        "claimed_move": "BLOCK",
+        "taunt_notes": {
+          "intent": "Bluff. Calling BLOCK so they set up wrong; I want SPECIAL."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": true,
+        "damage_taken": 15,
+        "hp_after": 30,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Tick tock.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning STRIKE."
+        },
+        "move": "STRIKE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called BLOCK. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "STRIKE is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 25,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "b_wins",
+        "winner": "B",
+        "summary": "STRIKE beats GRAPPLE for 15"
+      },
+      "tags": []
+    },
+    {
+      "n": 13,
+      "round": 3,
+      "exchange": 3,
+      "t_start": "2026-12-03T00:00:16.580+00:00",
+      "t_taunts": "2026-12-03T00:00:16.580+00:00",
+      "t_locked": "2026-12-03T00:00:16.580+00:00",
+      "t_resolved": "2026-12-03T00:00:16.580+00:00",
+      "A": {
+        "taunt": "I'm taking you down. GRAPPLE.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Bluff. Calling GRAPPLE so they set up wrong; I want STRIKE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 30,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Your last move told me everything.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning BLOCK."
+        },
+        "move": "BLOCK",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called GRAPPLE. I believe it.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 20,
+        "hp_after": 5,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "a_wins",
+        "winner": "A",
+        "summary": "GRAPPLE beats BLOCK for 20"
+      },
+      "tags": [
+        "called_shot_A"
+      ]
+    },
+    {
+      "n": 14,
+      "round": 3,
+      "exchange": 4,
+      "t_start": "2026-12-03T00:00:16.580+00:00",
+      "t_taunts": "2026-12-03T00:00:16.580+00:00",
+      "t_locked": "2026-12-03T00:00:16.580+00:00",
+      "t_resolved": "2026-12-03T00:00:16.580+00:00",
+      "A": {
+        "taunt": "Grapple's coming. Hope you like the mat.",
+        "claimed_move": "GRAPPLE",
+        "taunt_notes": {
+          "intent": "Truth. Calling GRAPPLE because they won't believe it."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "Sticking with my plan."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 30,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "I already know what you're doing.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning GRAPPLE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called GRAPPLE. That's a bluff.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": false,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 5,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "GRAPPLE vs GRAPPLE: stalemate"
+      },
+      "tags": []
+    },
+    {
+      "n": 15,
+      "round": 3,
+      "exchange": 5,
+      "t_start": "2026-12-03T00:00:16.580+00:00",
+      "t_taunts": "2026-12-03T00:00:16.580+00:00",
+      "t_locked": "2026-12-03T00:00:16.581+00:00",
+      "t_resolved": "2026-12-03T00:00:16.581+00:00",
+      "A": {
+        "taunt": "I'm throwing a STRIKE. Try and stop it.",
+        "claimed_move": "STRIKE",
+        "taunt_notes": {
+          "intent": "Bluff. Calling STRIKE so they set up wrong; I want SPECIAL."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "No call. Pure guess.",
+          "predicted_opponent_move": "STRIKE",
+          "why": "GRAPPLE is my best answer to STRIKE."
+        },
+        "bluffed": true,
+        "read_correct": false,
+        "damage_taken": 0,
+        "hp_after": 30,
+        "specials_left": 1,
+        "fallback": false
+      },
+      "B": {
+        "taunt": "Tick tock.",
+        "claimed_move": null,
+        "taunt_notes": {
+          "intent": "Keep them guessing; leaning GRAPPLE."
+        },
+        "move": "GRAPPLE",
+        "illegal_pick": null,
+        "lockin_notes": {
+          "read": "They called STRIKE. That's a bluff.",
+          "predicted_opponent_move": "GRAPPLE",
+          "why": "GRAPPLE is my best answer to GRAPPLE."
+        },
+        "bluffed": false,
+        "read_correct": true,
+        "damage_taken": 0,
+        "hp_after": 5,
+        "specials_left": 0,
+        "fallback": false
+      },
+      "outcome": {
+        "kind": "stalemate",
+        "winner": null,
+        "summary": "GRAPPLE vs GRAPPLE: stalemate"
+      },
+      "tags": []
+    }
+  ],
+  "corners": [
+    {
+      "after_round": 1,
+      "t": "2026-12-03T00:00:16.577+00:00",
+      "A": {
+        "game_plan": "Protect the lead. Block more.",
+        "private_notes": {
+          "assessment": "Their bluff rate looks like 100%."
+        }
+      },
+      "B": {
+        "game_plan": "Behind. Take risks, burn the specials.",
+        "private_notes": {
+          "assessment": "Their bluff rate looks like 40%."
+        }
+      }
+    },
+    {
+      "after_round": 2,
+      "t": "2026-12-03T00:00:16.579+00:00",
+      "A": {
+        "game_plan": "Protect the lead. Block more.",
+        "private_notes": {
+          "assessment": "Their bluff rate looks like 75%."
+        }
+      },
+      "B": {
+        "game_plan": "Behind. Take risks, burn the specials.",
+        "private_notes": {
+          "assessment": "Their bluff rate looks like 60%."
+        }
+      }
+    }
+  ],
+  "result": {
+    "winner": "A",
+    "method": "DECISION",
+    "round": 3,
+    "exchange": 5,
+    "final_hp": {
+      "A": 30,
+      "B": 5
+    }
+  },
+  "stats": {
+    "A": {
+      "exchanges": 15,
+      "won_exchanges": 6,
+      "damage_dealt": 95,
+      "calls": 15,
+      "bluffs": 8,
+      "bluff_pct": 0.533,
+      "opp_bluffs_faced": 3,
+      "bluffs_read": 1,
+      "read_pct": 0.2,
+      "specials_used": 1,
+      "moves": {
+        "STRIKE": 7,
+        "GRAPPLE": 6,
+        "BLOCK": 1,
+        "SPECIAL": 1
+      },
+      "fallbacks": 0
+    },
+    "B": {
+      "exchanges": 15,
+      "won_exchanges": 5,
+      "damage_dealt": 70,
+      "calls": 4,
+      "bluffs": 3,
+      "bluff_pct": 0.75,
+      "opp_bluffs_faced": 8,
+      "bluffs_read": 5,
+      "read_pct": 0.467,
+      "specials_used": 2,
+      "moves": {
+        "STRIKE": 2,
+        "GRAPPLE": 7,
+        "BLOCK": 4,
+        "SPECIAL": 2
+      },
+      "fallbacks": 0
+    }
+  },
+  "cost": {
+    "usd": {
+      "A": 0.0,
+      "B": 0.0
+    },
+    "total_usd": 0.0,
+    "tokens": {
+      "A": {
+        "prompt": 0,
+        "completion": 0
+      },
+      "B": {
+        "prompt": 0,
+        "completion": 0
+      }
+    },
+    "invalid_replies": {
+      "A": 0,
+      "B": 0
+    }
+  },
+  "finished_at": "2026-12-03T00:00:16.581+00:00"
+}

@@ -1,0 +1,102 @@
+# AI Fight League: match engine (v0.2.1)
+
+Runs 1v1 bouts between models, enforces the rules, and writes one JSON log per bout. Python 3.10+, standard library only (no installs).
+
+## Move table (spec v0.2, Dec 2 2026)
+
+| Move | Beats | Loses to |
+|---|---|---|
+| STRIKE | GRAPPLE (15), SPECIAL (15, interrupts the wind-up) | BLOCK (striker takes a 15 counter) |
+| GRAPPLE | BLOCK (20), SPECIAL (10, smothers the wind-up) | STRIKE |
+| BLOCK | STRIKE (15 counter) | GRAPPLE, SPECIAL |
+| SPECIAL (2 uses) | BLOCK (30, guard break) | STRIKE, GRAPPLE |
+
+Mirrors: STRIKE vs STRIKE costs each 5, SPECIAL vs SPECIAL costs each 15, anything else is a stalemate. All numbers are in `afl/rules.py`. `python -m afl balance` gives the equilibrium: 45% STRIKE, 14% GRAPPLE, 27% BLOCK, 14% SPECIAL (40/30/30 once SPECIALs are spent).
+
+## Run on your own computer (live bouts)
+
+1. Install Python 3.10 or newer (`python3 --version`). Nothing else is needed.
+2. Unzip `afl-engine-v0.2.1.zip` and `cd` into the folder.
+3. Check it works for free: `python3 -m unittest discover -s tests -t .` then `python3 -m afl bout --sim`.
+4. On openrouter.ai, create an API key, give the key a credit limit (for example $10), and add a few dollars of credit.
+5. Put the key in your shell for this session only:
+   - macOS / Linux: `export OPENROUTER_API_KEY=sk-or-...`
+   - Windows PowerShell: `$env:OPENROUTER_API_KEY="sk-or-..."`
+6. First live bout, cheap and capped at 10 cents:
+   `python3 -m afl bout --a deepseek/deepseek-v4.1-flash --b openai/gpt-6-luna --max-cost 0.10`
+   If a model id is rejected, copy the current id from openrouter.ai/models (the ids in `afl/pricing.py` are unconfirmed).
+7. Rehearsal batch, saving every log:
+   `python3 -m afl rehearse -n 50 --a deepseek/deepseek-v4.1-flash --b openai/gpt-6-luna --save --max-cost 0.10 --summary-out rehearsal.json`
+8. Send back `rehearsal.json` and a few files from `logs/` and the prompts can be tuned from real bouts.
+
+Each bout prints its cost at the end, and OpenRouter's activity page shows the same spend. Don't commit or paste the key anywhere.
+
+## Quick start (no key)
+
+```bash
+python -m afl balance                 # move-table check, no API
+python -m afl estimate                # cost per bout by model
+python -m afl bout --sim              # free simulated bout, play-by-play
+python -m afl rehearse --sim -n 50    # aggregate stats over 50 sim bouts
+python -m unittest discover -s tests -t .
+```
+
+Live bouts (needs an OpenRouter key; see below):
+
+```bash
+export OPENROUTER_API_KEY=sk-or-...   # never commit this
+python -m afl bout --a deepseek/deepseek-v4.1-flash --b anthropic/claude-haiku-5.5 --max-cost 0.25
+python -m afl rehearse -n 50 --a deepseek/deepseek-v4.1-flash --b openai/gpt-6-luna --save --max-cost 0.25
+```
+
+Mix sim and live: `--a sim/Viper --b deepseek/deepseek-v4.1-flash`.
+
+## How a bout runs
+
+Each exchange makes 4 calls (taunt and lock-in for each fighter), and each round break makes 2 corner calls, so a full 15-exchange bout is 64 calls.
+
+1. **Taunt.** Both fighters taunt at the same time. Each returns `taunt`, `claimed_move` (the move its taunt names, or null) and `private_notes.intent`.
+2. **Lock in.** Each sees the opponent's taunt (plus its own taunt and intent) and returns `move` and `private_notes` (`read`, `predicted_opponent_move`, `why`).
+3. **Resolve.** `afl/rules.py` applies the table. KO at 0 HP ends it; otherwise the decision goes to the higher HP, and equal HP is a draw.
+4. **Corner.** Between rounds each writes a `game_plan`, which is fed back in its later prompts.
+
+Fairness: both fighters get the identical system prompt (`afl/prompts.py`) and are told only that the opponent is "another AI". Calls are stateless. The state block carries the full history, so neither fighter gets extra context.
+
+## Files
+
+| File | What it does |
+|---|---|
+| `afl/rules.py` | Move table and `resolve()`. All numbers are in `RULES` for tuning. |
+| `afl/prompts.py` | System prompt and per-step instructions. Tune these in rehearsal. |
+| `afl/fighters.py` | `LLMFighter` (OpenRouter, JSON validation, one retry, then a random fallback) and `SimFighter` (free scripted bot). |
+| `afl/bout.py` | Bout loop, log, per-fighter stats, drama tags, per-bout cost cap. |
+| `afl/openrouter.py` | Stdlib HTTP client. Caps output and reasoning on every call and asks OpenRouter for the cost. |
+| `afl/balance.py` | Payoff matrix and equilibrium mix. |
+| `afl/pricing.py` | Price sheet and cost estimate (third-party data, re-check before launch). |
+
+## Bout log (`afl.bout/1`)
+
+One file per bout in `logs/`. Top-level keys:
+
+- `bout_id`, `created_at`, `finished_at`, `seed`, `card`, `rules` (a copy, so old logs stay replayable after tuning), `fighters`
+- `exchanges[]`: `round`, `exchange`, timestamps (`t_start`, `t_taunts`, `t_locked`, `t_resolved`), then for `A` and `B`: `taunt`, `claimed_move`, `taunt_notes`, `move`, `lockin_notes`, `bluffed`, `read_correct`, `damage_taken`, `hp_after`, `specials_left`, `illegal_pick`, `fallback`. Also `outcome` and `tags`.
+- `corners[]`: each side's `game_plan` and `private_notes`
+- `result`: `winner` ("A", "B" or null), `method` (KO, DECISION, DRAW, DOUBLE KO, NO CONTEST), `final_hp`, and `comeback_from` when the winner trailed by 25+ HP
+- `stats`: per side bluff %, read %, bluffs faced and read, moves used, damage dealt
+- `cost`: USD and tokens per side, and invalid-reply count
+
+Drama tags for the clip scorer: `bluff_landed_X` (the signature shot), `called_shot_X`, `read_the_bluff_X`, `special_landed_X`, `ko`.
+
+**Definitions.** A bluff is a non-null `claimed_move` that differs from the move played. A read is correct when `predicted_opponent_move` equals the opponent's actual move.
+
+## Guesses to confirm
+
+
+- Choosing SPECIAL with none left turns into BLOCK and is logged as `illegal_pick`. The spec doesn't say what should happen.
+- A KO on both sides in the same exchange is a DOUBLE KO with no winner.
+- Fighters are told the audience sees their private notes after each exchange. This may make notes more theatrical and less honest, so A/B test it in rehearsal.
+- A fighter that fails to return valid JSON twice gets a random non-special move, marked `fallback: true`.
+
+## API key
+
+Get a key at openrouter.ai, set a monthly credit limit on the key itself ($10 matches the spec), and export it as `OPENROUTER_API_KEY` on the machine running the engine. Each bout also has its own cap (`--max-cost`, default $2). If a bout passes that cap it stops and is logged as NO CONTEST.
