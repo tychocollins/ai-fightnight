@@ -42,6 +42,10 @@ on:
         description: "Optional RNG seed (leave empty for random)"
         type: string
         default: ""
+      show:
+        description: "Enable show mode: mic-time roasts, stakes, AI commentator, and replay.html"
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -74,6 +78,7 @@ jobs:
           AIRED: ${{ inputs.aired }}
           TITLE: ${{ inputs.title }}
           SEED: ${{ inputs.seed }}
+          SHOW: ${{ inputs.show }}
         run: |
           set -euo pipefail
 
@@ -98,6 +103,9 @@ jobs:
             fi
             if [[ "$TITLE" == "true" ]]; then
               cmd+=(--title)
+            fi
+            if [[ "${SHOW:-true}" == "true" ]]; then
+              cmd+=(--show --replay-out logs/replay.html)
             fi
           else
             cmd+=(-n "$REHEARSE_N" --save --summary-out logs/rehearsal.json)
@@ -141,6 +149,19 @@ jobs:
                   inv_counts = f'{inv["A"]}/{inv["B"]}'
                   cost = f'${log["cost"]["total_usd"]:.4f}'
                   lines.append(f"| `{Path(p).name}` | `{fa}` | `{fb}` | {r['method']} ({winner}) | {hp} | {fb_counts} | {inv_counts} | {cost} |")
+              if len(bout_logs) == 1:
+                  log = json.loads(Path(bout_logs[0]).read_text())
+                  pf = log.get("post_fight") or {}
+                  if pf.get("apology_tweet") or pf.get("winner_callout"):
+                      lines.append("\n### Post-Fight Stakes\n")
+                      if pf.get("winner_callout"):
+                          lines.append(f'- **Winner Callout ({pf.get("winner_name")} -> {pf.get("called_out_name")})**: "{pf["winner_callout"]}"')
+                      if pf.get("apology_tweet"):
+                          lines.append(f'- **Apology Tweet ({pf.get("loser_name")})**: "{pf["apology_tweet"]}"')
+                  if log.get("mic_time"):
+                      lines.append("\n### Mic Time Roasts\n")
+                      for m in log["mic_time"]:
+                          lines.append(f'- **After R{m["after_round"]}** — **{m["A"]["fighter"]}**: "{m["A"]["roast"]}" | **{m["B"]["fighter"]}**: "{m["B"]["roast"]}"')
           else:
               lines.append("No bout logs were produced.")
 
