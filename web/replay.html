@@ -2248,13 +2248,10 @@
         if (!el || !text) return;
         const pos = side === 'A' ? 'left' : 'right';
         el.className = `fighter-bubble ${pos} ${kind} show`;
-        el.innerHTML = `
-          <div class="fb-eyebrow">
-            <span>${esc(eyebrow)}</span>
-            ${bluffTag ? `<span class="fb-bluff-tag">${esc(bluffTag)}</span>` : ''}
-          </div>
-          <div class="fb-text">${esc(text)}</div>
-        `;
+        const headHtml = (eyebrow || bluffTag)
+          ? `<div class="fb-eyebrow">${eyebrow ? `<span>${esc(eyebrow)}</span>` : ''}${bluffTag ? `<span class="fb-bluff-tag">${esc(bluffTag)}</span>` : ''}</div>`
+          : '';
+        el.innerHTML = `${headHtml}<div class="fb-text">${esc(text)}</div>`;
         if (kind === 'speech') {
           $('stage').dataset[side === 'A' ? 'talkA' : 'talkB'] = '1';
         }
@@ -2407,8 +2404,8 @@
 
         if (step.type === 'weighin') {
           const wi = bout.weigh_in;
-          setFighterBubble('A', 'speech', `${nameA} · Weigh-In`, `"${wi.A.line}"`);
-          setFighterBubble('B', 'speech', `${nameB} · Weigh-In`, `"${wi.B.line}"`);
+          setFighterBubble('A', 'speech', '', `"${wi.A.line}"`);
+          setFighterBubble('B', 'speech', '', `"${wi.B.line}"`);
           setLowerThird('taunt', 'Thursday Weigh-In', 'nose-to-nose face-off', `<div class="lt-body">Fighters trade face-off lines under the lights.</div>`);
           setClipCaption('taunt', 'Thursday Weigh-In', `"${wi.A.line}"`);
           $('arc-ticker').textContent = `WEIGH-IN: ${wi.A.line}`;
@@ -2419,8 +2416,8 @@
           $('arc-ticker').textContent = `ROUND ${step.round} — FIGHT!`;
         } else if (step.type === 'taunt') {
           const ex = step.ex;
-          setFighterBubble('A', 'speech', `${nameA} says`, `"${ex.A.taunt}"`);
-          setFighterBubble('B', 'speech', `${nameB} says`, `"${ex.B.taunt}"`);
+          setFighterBubble('A', 'speech', '', `"${ex.A.taunt}"`);
+          setFighterBubble('B', 'speech', '', `"${ex.B.taunt}"`);
           const leadSide = ex.A.bluffed ? 'A' : (ex.B.bluffed ? 'B' : 'A');
           const leadName = leadSide === 'A' ? nameA : nameB;
           setClipCaption('taunt', `${leadName}, on the mic`, `"${ex[leadSide].taunt}"`);
@@ -2556,8 +2553,8 @@
           }
         } else if (step.type === 'mic') {
           const m = step.mic;
-          setFighterBubble('A', 'speech', `${nameA} · Mic Time`, `"${m.A.roast}"`);
-          setFighterBubble('B', 'speech', `${nameB} · Mic Time`, `"${m.B.roast}"`);
+          setFighterBubble('A', 'speech', '', `"${m.A.roast}"`);
+          setFighterBubble('B', 'speech', '', `"${m.B.roast}"`);
           setLowerThird('call', 'Mic Time', `After Round ${step.round} · gloves down, mics hot`, `<div class="lt-body">Between-round roasts live from center ring!</div>`);
           setClipCaption('taunt', `${nameB} on the mic`, `"${m.B.roast}"`);
           $('arc-ticker').textContent = `MIC TIME: ${m.A.roast}`;
