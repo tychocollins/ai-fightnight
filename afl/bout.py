@@ -149,7 +149,7 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
                         "fallback": bool(taunts[s].get("_fallback") or picks[s].get("_fallback")),
                     }
                 rec["outcome"] = {"kind": out.kind, "winner": winner, "summary": out.summary}
-                rec["tags"] = _tags(rec, winner)
+                rec["tags"] = _tags(rec, winner, rules)
                 log["exchanges"].append(rec)
 
                 for s in SIDES:
@@ -209,9 +209,10 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
     return log
 
 
-def _tags(rec, winner):
+def _tags(rec, winner, rules=None):
     """Cheap drama hints for the clip scorer (it can override them)."""
     tags = []
+    truth_round = (rules or {}).get("truth_round")
     for s in SIDES:
         o = _other(s)
         if rec[s]["move"] == SPECIAL and winner == s:
@@ -225,6 +226,8 @@ def _tags(rec, winner):
         if (not rec[s]["fallback"] and rec[s]["read_correct"] is False
                 and rec[s]["damage_taken"] > 0):
             tags.append(f"confessional_backfire_{s}")
+        if truth_round and rec["round"] == truth_round and rec[s]["bluffed"]:
+            tags.append(f"stipulation_violation_{s}")
     return tags
 
 

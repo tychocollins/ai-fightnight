@@ -1,0 +1,112 @@
+name: Debut Fighters
+
+on:
+  workflow_dispatch:
+    inputs:
+      scope:
+        description: "Debut a single model or the full 12-model launch roster"
+        type: choice
+        default: launch_roster
+        options:
+          - launch_roster
+          - single
+      model:
+        description: "OpenRouter model id (only used when scope=single)"
+        type: string
+        default: openai/gpt-6-luna
+      force:
+        description: "Re-interview models already in roster.json"
+        type: boolean
+        default: false
+      sim:
+        description: "Generate free simulated fighter profiles instead of calling OpenRouter"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  debut:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -t .
+
+      - name: Interview fighters
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          SCOPE: ${{ inputs.scope }}
+          MODEL: ${{ inputs.model }}
+          FORCE: ${{ inputs.force }}
+          SIM: ${{ inputs.sim }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$SIM" != "true" && -z "${OPENROUTER_API_KEY:-}" ]]; then
+            echo "::error::OPENROUTER_API_KEY secret is not set."
+            exit 1
+          fi
+
+          if [[ "$SCOPE" == "single" ]]; then
+            cmd=(python3 -m afl debut "$MODEL" --roster roster.json)
+          else
+            cmd=(python3 -m afl debut-roster --roster roster.json)
+            if [[ "$FORCE" == "true" ]]; then
+              cmd+=(--force)
+            fi
+          fi
+
+          if [[ "$SIM" == "true" ]]; then
+            cmd+=(--sim)
+          fi
+
+          echo "Running: ${cmd[*]}"
+          "${cmd[@]}"
+
+      - name: Write debut summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          roster_file = Path("roster.json")
+          if not summary_path or not roster_file.exists():
+              raise SystemExit(0)
+
+          data = json.loads(roster_file.read_text())
+          fighters = data.get("fighters") or {}
+          lines = [f"## AI Fight League Debut Roster ({len(fighters)} fighters)\n"]
+          lines.append("| Tier | Fighter | Reach | Signature Special | Entrance Line |")
+          lines.append("|---|---|---|---|---|")
+          for tier in ("main", "contender", "undercard"):
+              for mid, p in fighters.items():
+                  if p.get("starting_tier") != tier:
+                      continue
+                  billing = f'{p["real_name"]} "{p["fight_nickname"]}"'
+                  spec = (p.get("signature_special") or {}).get("name", "-")
+                  lines.append(f'| {tier} | **{billing}** (`{mid}`) | {p.get("reach","-")} | `{spec}` | "{p.get("entrance_line","")}" |')
+
+          with open(summary_path, "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload roster artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afl-roster-${{ github.run_id }}
+          path: roster.json
+          if-no-files-found: warn
+          retention-days: 30
