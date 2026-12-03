@@ -120,6 +120,47 @@ Drama tags for the clip scorer: `bluff_landed_X` (the signature shot), `called_s
 - Fighters are told the audience sees their private notes after each exchange. This may make notes more theatrical and less honest, so A/B test it in rehearsal.
 - A fighter that fails to return valid JSON twice gets a random non-special move, marked `fallback: true`.
 
+## Broadcast replay & video export
+
+`python3 -m afl replay logs/bout.json` builds a self-contained PPV broadcast HTML file (`web/replay.html` with the bout log and `sponsors.json` embedded). Query parameters control presentation modes:
+
+- `?clip=916` — 9:16 vertical clip framing for Shorts, Reels, TikTok, and X
+- `?skin=arcade` — retro arcade HUD with scanlines and pixel typography
+- `?broadcast=1` — chrome-free full-bleed stage (hides nav, controls, and below-stage panels)
+- `?countdown=2026-12-05T00:00:00Z` — full-stage `"Main event starts in mm:ss"` countdown before auto-starting
+- `?autoplay=1&voice=0&from=0&to=10` — automated playback range (sets `window.__AFL_DONE__ = true` at the end)
+
+### Export MP4 clips (`tools/record_bout.py`)
+
+The core engine in `afl/` stays Python standard library only. The optional dev-only video exporter uses Playwright (Chromium) and `ffmpeg` to render QuickTime-compatible H.264 MP4s (`yuv420p`, 30 fps, `+faststart`):
+
+```bash
+pip install playwright && python3 -m playwright install chromium
+# Also ensure ffmpeg is on PATH (brew install ffmpeg / sudo apt-get install ffmpeg)
+
+python3 tools/record_bout.py sample_logs/2026-12-03_6662fa4d7bd1.json
+```
+
+Outputs are written to `out/<bout_id>/`:
+
+- `full_169.mp4` (`1920x1080`) — full bout replay from bell to final card
+- `clip_ko_916.mp4` (`1080x1920`) — finishing exchange plus 2+ seconds of the K.O. / official result
+- `clip_bluff_916.mp4` (`1080x1920`) — highest-impact bluff exchange (taunt, secret confessional, reveal)
+- `clip_mic_916.mp4` (`1080x1920`) — best between-round Mic Time roast (exported when `mic_time` is present)
+
+Drop an optional audio track (e.g. `assets/crowd.mp3` or `assets/stinger.wav`) in `assets/` to mix background audio into exported clips automatically.
+
+### Live premiere setup (OBS)
+
+1. Generate the bout's self-contained replay HTML: `python3 -m afl replay logs/bout.json --out dist/main_event.html`.
+2. In OBS Studio, add a **Browser Source** set to `1920 × 1080` at `30 fps` (or `60 fps`).
+3. Point the source to the replay HTML with broadcast and countdown flags, e.g.:
+   `file:///path/to/dist/main_event.html?broadcast=1&autoplay=1&countdown=2026-12-05T01:00:00Z`
+   (add `&skin=arcade` for a retro fight-night special).
+4. Start streaming during the countdown card (`Main event starts in mm:ss`); when the clock hits `00:00`, the bout auto-plays cleanly edge-to-edge with zero browser UI.
+5. After the official result, awards, and Commissioner press conference, the broadcast automatically holds on the **Next Fight Night · Fridays** outro card.
+
 ## API key
 
 Get a key at openrouter.ai, set a monthly credit limit on the key itself ($10 matches the spec), and export it as `OPENROUTER_API_KEY` on the machine running the engine. Each bout also has its own cap (`--max-cost`, default $2). If a bout passes that cap it stops and is logged as NO CONTEST.
+
