@@ -5,6 +5,10 @@
   python -m afl bout --a deepseek/deepseek-v4.1-flash --b google/gemma-4-31b-it:free
   python -m afl rehearse --sim -n 50
   python -m afl estimate
+  python -m afl record logs/*.json --aired [--title]
+  python -m afl standings [--json rankings.json]
+  python -m afl nicknames
+  python -m afl rebuild logs/*.json
 """
 from __future__ import annotations
 
@@ -15,7 +19,7 @@ import random
 import sys
 from pathlib import Path
 
-from . import balance
+from . import balance, rankings
 from .bout import run_bout, save_log
 from .fighters import LLMFighter, SimFighter
 from .pricing import estimate_table
@@ -52,8 +56,13 @@ def cmd_bout(args):
     rng = random.Random(args.seed)
     A, B = make_fighter(args.a, args, rng), make_fighter(args.b, args, rng)
     log = run_bout(A, B, seed=args.seed, max_cost=args.max_cost,
+                   card={"aired": args.aired, "title": args.title},
                    on_event=None if args.quiet else play_by_play)
     path = save_log(log, args.out)
+    if args.db:
+        db = rankings.connect(args.db)
+        print(rankings.record_bout(db, log, aired=args.aired, title=args.title,
+                                   log_path=str(path)))
     r = log["result"]
     w = log["fighters"][r["winner"]]["name"] if r.get("winner") else "nobody"
     print(f"\n{r['method']}: {w} wins. Final HP {r['final_hp']}. "
@@ -111,6 +120,39 @@ def cmd_rehearse(args):
         Path(args.summary_out).write_text(json.dumps(summary, indent=2))
 
 
+def cmd_record(args):
+    db = rankings.connect(args.db)
+    for f in args.logs:
+        log = json.loads(Path(f).read_text())
+        card = log.get("card") or {}
+        aired = args.aired or card.get("aired", False)
+        title = args.title or card.get("title", False)
+        print(json.dumps(rankings.record_bout(db, log, aired=aired, title=title,
+                                              log_path=f)))
+
+
+def print_standings(db, rehearsals=False):
+    rows = rankings.standings(db, rehearsals)
+    print(f"{'#':>2} {'fighter':<34} {'elo':>7} {'W-L-D':>7} {'KO%':>5} "
+          f"{'bluff%':>6} {'read-bluff%':>11}  nickname")
+    f = lambda x: "-" if x is None else f"{x:.0%}"
+    for r in rows:
+        belt = " [C]" if r["champion"] else ""
+        print(f"{r['rank']:>2} {(r['name'] + belt)[:34]:<34} {r['elo']:>7.1f} {r['record']:>7} "
+              f"{f(r['ko_rate']):>5} {f(r['bluff_pct']):>6} {f(r['bluff_read_pct']):>11}  "
+              f"{r['nickname'] or ''}")
+    c = rankings.contender(db)
+    print(f"\nChampion: {rankings.champion(db) or 'vacant'}. Top contender: {c or '-'}.")
+
+
+def cmd_standings(args):
+    db = rankings.connect(args.db)
+    print_standings(db, args.rehearsals)
+    if args.json:
+        Path(args.json).write_text(json.dumps(rankings.export_json(db), indent=2))
+        print(f"Wrote {args.json}")
+
+
 def main(argv=None):
     p = argparse.ArgumentParser(prog="afl", description="AI Fight League match engine")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -126,10 +168,31 @@ def main(argv=None):
         s.add_argument("--reasoning-tokens", type=int, default=0,
                        help="reasoning cap; 0 = effort low")
         s.add_argument("--quiet", action="store_true")
+        if name == "bout":
+            s.add_argument("--aired", action="store_true", help="counts for rankings")
+            s.add_argument("--title", action="store_true", help="title fight")
+            s.add_argument("--db", help="record into this rankings db, e.g. league.db")
         if name == "rehearse":
             s.add_argument("-n", type=int, default=50)
             s.add_argument("--save", action="store_true", help="save every log")
             s.add_argument("--summary-out")
+    r = sub.add_parser("record", help="add bout logs to the rankings db")
+    r.add_argument("logs", nargs="+")
+    r.add_argument("--db", default="league.db")
+    r.add_argument("--aired", action="store_true")
+    r.add_argument("--title", action="store_true")
+    st = sub.add_parser("standings")
+    st.add_argument("--db", default="league.db")
+    st.add_argument("--json", help="write a snapshot for the website")
+    st.add_argument("--rehearsals", action="store_true",
+                    help="include rehearsal bouts in bluff/read stats")
+    nk = sub.add_parser("nicknames", help="assign nicknames from behavior")
+    nk.add_argument("--db", default="league.db")
+    nk.add_argument("--set", nargs=2, metavar=("MODEL", "NICKNAME"),
+                    help="set (and lock) a nickname by hand")
+    rb = sub.add_parser("rebuild", help="recreate the db from logs")
+    rb.add_argument("logs", nargs="+")
+    rb.add_argument("--db", default="league.db")
     sub.add_parser("balance")
     sub.add_parser("estimate")
     args = p.parse_args(argv)
@@ -137,6 +200,19 @@ def main(argv=None):
         print(balance.report())
     elif args.cmd == "estimate":
         print(estimate_table())
+    elif args.cmd == "record":
+        cmd_record(args)
+    elif args.cmd == "standings":
+        cmd_standings(args)
+    elif args.cmd == "nicknames":
+        db = rankings.connect(args.db)
+        if args.set:
+            rankings.set_nickname(db, *args.set)
+        print(json.dumps(rankings.assign_nicknames(db), indent=2))
+    elif args.cmd == "rebuild":
+        db = rankings.rebuild(args.db, args.logs)
+        rankings.assign_nicknames(db)
+        print_standings(db)
     elif args.cmd == "bout":
         cmd_bout(args)
     else:

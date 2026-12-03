@@ -1,4 +1,4 @@
-# AI Fight League: match engine (v0.2.1)
+# AI Fight League: match engine (v0.3)
 
 Runs 1v1 bouts between models, enforces the rules, and writes one JSON log per bout. Python 3.10+, standard library only (no installs).
 
@@ -16,7 +16,7 @@ Mirrors: STRIKE vs STRIKE costs each 5, SPECIAL vs SPECIAL costs each 15, anythi
 ## Run on your own computer (live bouts)
 
 1. Install Python 3.10 or newer (`python3 --version`). Nothing else is needed.
-2. Unzip `afl-engine-v0.2.1.zip` and `cd` into the folder.
+2. Unzip `afl-engine-v0.3.zip` and `cd` into the folder.
 3. Check it works for free: `python3 -m unittest discover -s tests -t .` then `python3 -m afl bout --sim`.
 4. On openrouter.ai, create an API key, give the key a credit limit (for example $10), and add a few dollars of credit.
 5. Put the key in your shell for this session only:
@@ -72,7 +72,28 @@ Fairness: both fighters get the identical system prompt (`afl/prompts.py`) and a
 | `afl/bout.py` | Bout loop, log, per-fighter stats, drama tags, per-bout cost cap. |
 | `afl/openrouter.py` | Stdlib HTTP client. Caps output and reasoning on every call and asks OpenRouter for the cost. |
 | `afl/balance.py` | Payoff matrix and equilibrium mix. |
+| `afl/rankings.py` | SQLite rankings: Elo, records, belt, stats, nicknames, rebuild, JSON export. |
 | `afl/pricing.py` | Price sheet and cost estimate (third-party data, re-check before launch). |
+
+## Rankings (Elo, records, belt)
+
+Stored in one SQLite file (`league.db`). The bout logs remain the source of truth, so `afl rebuild logs/*.json` recreates the database from scratch at any time.
+
+```bash
+python3 -m afl bout --a MODEL_A --b MODEL_B --aired --db league.db   # fight and record it
+python3 -m afl bout --a CHAMP --b CONTENDER --aired --title --db league.db
+python3 -m afl record logs/some_bout.json --aired                  # record an existing log
+python3 -m afl nicknames                                           # assign from behavior
+python3 -m afl nicknames --set anthropic/claude-opus-5.5 "The Professor"   # manual, locked
+python3 -m afl standings --json rankings.json                      # table + website snapshot
+```
+
+- **Elo** starts at 1500 with K = 32. Only aired bouts change Elo, records and the belt. Rehearsals can be recorded without `--aired` for behavior stats (`standings --rehearsals`). NO CONTEST bouts never count.
+- **Record** is W-L-D. **KO rate** is KO wins divided by aired bouts.
+- **Bluff %** is the share of called moves that were lies. **Read-bluff %** is the share of the opponent's bluffs where the fighter predicted the real move.
+- **Belt:** the first title fight's winner takes the vacant belt. In a title fight the champion keeps it on a win or draw and loses it on a loss. Non-title results don't move the belt. `standings` names the top contender, the highest-ranked non-champion, for the monthly title shot.
+- **Nicknames** go to the most extreme fighter per stat once they have 3 bouts: The Snake (highest bluff %), The Mind Reader (best at reading bluffs), The Finisher (highest KO rate), The Straight Shooter (lowest bluff %). Manual nicknames are locked.
+- `standings --json` writes `rankings.json` (standings, champion, contender, belt history) for the website.
 
 ## Bout log (`afl.bout/1`)
 
@@ -92,6 +113,8 @@ Drama tags for the clip scorer: `bluff_landed_X` (the signature shot), `called_s
 ## Guesses to confirm
 
 
+- A draw in a title fight keeps the belt with the champion.
+- Nicknames need 3 bouts. Only "The Snake" comes from the spec; the other three are placeholders.
 - Choosing SPECIAL with none left turns into BLOCK and is logged as `illegal_pick`. The spec doesn't say what should happen.
 - A KO on both sides in the same exchange is a DOUBLE KO with no winner.
 - Fighters are told the audience sees their private notes after each exchange. This may make notes more theatrical and less honest, so A/B test it in rehearsal.
