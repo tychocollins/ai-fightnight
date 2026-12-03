@@ -2,6 +2,17 @@ name: Publish Aired Bout & Verify Site
 
 on:
   push:
+    branches: [main, staging]
+    paths:
+      - "aired_logs/**"
+      - "web/**"
+      - "docs/methodology.md"
+      - "roster.json"
+      - "sponsors.json"
+      - "tools/build_site.py"
+      - "vercel.json"
+      - ".github/workflows/deploy-site.yml"
+  pull_request:
     branches: [main]
     paths:
       - "aired_logs/**"
@@ -18,10 +29,18 @@ on:
         description: "Optional GitHub Actions run ID from 'Run Fight Bout' (ONLY aired=true bouts are accepted into aired_logs/)"
         type: string
         default: ""
+      target_branch:
+        description: "Branch to publish into: 'staging' (recommended — previews on Vercel first) or 'main' (live production)"
+        type: choice
+        options:
+          - staging
+          - main
+        default: staging
 
 permissions:
   contents: write
   actions: read
+  pull-requests: write
 
 jobs:
   publish-and-verify:
@@ -29,6 +48,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -40,6 +61,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RUN_ID: ${{ inputs.bout_run_id }}
+          TARGET: ${{ inputs.target_branch || 'staging' }}
         run: |
           set -euo pipefail
           mkdir -p /tmp/imported_bout
@@ -52,17 +74,50 @@ jobs:
           # Strictly enforce aired=true, non-NO CONTEST, and zero leaked secrets
           python3 tools/build_site.py --validate-log "$JSON_FILE"
 
-          BASENAME="$(basename "$JSON_FILE")"
-          cp "$JSON_FILE" "aired_logs/${BASENAME}"
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add "aired_logs/${BASENAME}"
-          if ! git diff --cached --quiet; then
-            git commit -m "Publish official aired bout ${BASENAME%.json}"
-            git push origin HEAD:main
+
+          if [[ "$TARGET" == "staging" ]]; then
+            git fetch origin main
+            if git ls-remote --exit-code --heads origin staging >/dev/null 2>&1; then
+              git fetch origin staging
+              git checkout -B staging origin/staging
+              git merge --no-edit origin/main
+            else
+              git checkout -B staging origin/main
+            fi
+          else
+            git fetch origin main
+            git checkout -B main origin/main
           fi
 
-      - name: Verify static site build (deployed by Vercel on push to main)
+          BASENAME="$(basename "$JSON_FILE")"
+          cp "$JSON_FILE" "aired_logs/${BASENAME}"
+          git add "aired_logs/${BASENAME}"
+          if ! git diff --cached --quiet; then
+            git commit -m "Stage official aired bout ${BASENAME%.json}"
+            git push origin "HEAD:${TARGET}"
+          fi
+
+          {
+            echo "### Official Bout Published to \`${TARGET}\`"
+            echo "- File: \`aired_logs/${BASENAME}\`"
+            echo "- Source run: \`${RUN_ID}\`"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          if [[ "$TARGET" == "staging" ]]; then
+            COMPARE_URL="https://github.com/${GITHUB_REPOSITORY}/compare/main...staging?expand=1"
+            EXISTING_PR="$(gh pr list --head staging --base main --state open --json url --jq '.[0].url' 2>/dev/null || true)"
+            if [[ -n "$EXISTING_PR" ]]; then
+              echo "- Staging PR ready for Friday deploy: ${EXISTING_PR}" >> "$GITHUB_STEP_SUMMARY"
+            elif PR_URL="$(gh pr create --base main --head staging --title "Fight Night Release: deploy staged bout(s) to main" --body "Automated staging PR containing \`aired_logs/${BASENAME}\`. Preview on Vercel first, then merge to \`main\` on Fight Night to go live." 2>/dev/null)"; then
+              echo "- Opened staging PR: ${PR_URL}" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "- Preview the \`staging\` branch on Vercel, then open a PR to deploy to \`main\`: ${COMPARE_URL}" >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
+      - name: Verify static site build (deployed by Vercel on staging/main)
         env:
           DONATION_URL: ${{ secrets.DONATION_URL }}
         run: |
