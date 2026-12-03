@@ -27,13 +27,15 @@ You are a showman with a real rivalry. Taunts are short (under 20 words), punchy
 
 Always answer with a single JSON object and nothing else."""
 
-TAUNT_INSTRUCTIONS = """It's your TAUNT for round {round}, exchange {exchange}. Current range: {range}.
+TAUNT_INSTRUCTIONS = """It's your TAUNT for round {round}, exchange {exchange}. Range now: {range}.
 Reply with JSON:
 {{"taunt": "<one public line>", "claimed_move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL or null if your taunt names no move>", "private_notes": {{"intent": "<is the taunt true or a bluff, and why>", "inner_voice": "<your unfiltered PG-13 thought right now about {opp_name} and this fight — paranoid, petty, cocky, or rattled>"}}}}"""
 
-LOCKIN_INSTRUCTIONS = """Both taunts are in. Current range: {range}.
+LOCKIN_INSTRUCTIONS = """Both taunts are in.
 You said: "{my_taunt}" (your private intent: {my_intent})
 {opp_name} said: "{opp_taunt}"
+Range now: {range}. Both fighters' footwork shifts range BEFORE moves land (STEP_IN moves 1 closer: FAR->MID->CLINCH; HOLD stays; STEP_BACK moves 1 wider: CLINCH->MID->FAR).
+Reach reminder: STRIKE hits at MID only, GRAPPLE hits at CLINCH only, SPECIAL hits at FAR or MID, BLOCK works anywhere. Pick footwork that lands your move in range (or forces an opponent whiff)!
 Now LOCK IN your move, footwork, and technique name for round {round}, exchange {exchange}.
 Reply with JSON:
 {{"move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "footwork": "<STEP_IN|HOLD|STEP_BACK>", "technique": "<2-4 word flavor name for your move, e.g. spinning backfist, collar-tie knee, shoulder roll>", "private_notes": {{"read": "<what you think they're really doing>", "predicted_opponent_move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "why": "<one sentence>", "inner_voice": "<your unfiltered PG-13 thought right now about {opp_name} and what they just said — paranoid, petty, cocky, or rattled>"}}}}"""
@@ -84,7 +86,7 @@ def state_block(view: dict) -> str:
 
     lines.extend([
         f"Round {view['round']} of {view['rounds']}, exchange {view['exchange']} of {view['exchanges_per_round']}.",
-        f"Current range: {rng_band} (STRIKE=MID, GRAPPLE=CLINCH, SPECIAL=FAR/MID, BLOCK=any){ropes_str}.",
+        f"Range now: {rng_band} (STRIKE=MID, GRAPPLE=CLINCH, SPECIAL=FAR/MID, BLOCK=any){ropes_str}.",
         f"Your HP: {view['my_hp']}. Opponent HP: {view['opp_hp']}.",
         f"Your SPECIALs left: {view['my_specials']}. Opponent SPECIALs left: {view['opp_specials']}.",
     ])
