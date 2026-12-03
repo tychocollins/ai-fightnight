@@ -40,7 +40,7 @@ class LLMFighter:
     """A model on OpenRouter. Stateless calls: the state block carries history."""
 
     def __init__(self, model: str, *, display_name: str | None = None,
-                 max_tokens: int = 300, reasoning_max_tokens: int = 0,
+                 max_tokens: int = 1200, reasoning_max_tokens: int = 0,
                  chat_fn=None, rules: dict = RULES):
         self.model = model
         self.name = display_name or model
@@ -56,7 +56,8 @@ class LLMFighter:
         meta = {"cost": 0.0, "prompt_tokens": 0, "completion_tokens": 0,
                 "errors": [], "raw": []}
         for attempt in range(2):
-            r = self.chat_fn(self.model, messages, max_tokens=self.max_tokens,
+            budget = self.max_tokens if attempt == 0 else max(self.max_tokens * 2, 2048)
+            r = self.chat_fn(self.model, messages, max_tokens=budget,
                              reasoning_max_tokens=self.reasoning_max_tokens)
             meta["cost"] += r.get("cost", 0.0)
             u = r.get("usage") or {}
@@ -68,11 +69,18 @@ class LLMFighter:
                 out["_meta"] = meta
                 return out
             except (ValueError, KeyError, TypeError) as e:
-                meta["errors"].append(str(e))
-                messages = messages + [
-                    {"role": "assistant", "content": r["text"]},
-                    {"role": "user", "content": f"That wasn't valid ({e}). "
-                     "Reply with only the JSON object described above."}]
+                reason = f"{e} (finish_reason={r.get('finish_reason')})" if r.get("finish_reason") else str(e)
+                meta["errors"].append(reason)
+                if r["text"].strip():
+                    messages = messages + [
+                        {"role": "assistant", "content": r["text"]},
+                        {"role": "user", "content": f"That wasn't valid ({e}). "
+                         "Reply with only the JSON object described above, keeping fields brief."}]
+                else:
+                    messages = [
+                        {"role": "system", "content": self.system},
+                        {"role": "user", "content": user + "\n\n"
+                         "Keep your reasoning brief and reply with only the concise JSON object above."}]
         out = {"_meta": meta, "_fallback": True}
         return out
 

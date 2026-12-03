@@ -19,10 +19,10 @@ class OpenRouterError(RuntimeError):
     pass
 
 
-def chat(model: str, messages: list[dict], *, max_tokens: int = 400,
+def chat(model: str, messages: list[dict], *, max_tokens: int = 1200,
          reasoning_max_tokens: int = 0, temperature: float = 0.9,
          timeout: float = 90, retries: int = 3) -> dict:
-    """One chat completion. Returns {"text", "usage", "cost", "model"}."""
+    """One chat completion. Returns {"text", "usage", "cost", "model", "finish_reason"}."""
     key = os.environ.get("OPENROUTER_API_KEY")
     if not key:
         raise OpenRouterError(
@@ -37,10 +37,12 @@ def chat(model: str, messages: list[dict], *, max_tokens: int = 400,
     }
     # Cap thinking. "exclude" keeps reasoning text out of the reply; we
     # rely on the structured private_notes field instead (see spec).
+    # "minimal" (~10% of max_tokens) maps to "low" on models that don't
+    # support "minimal", whereas "none" returns HTTP 400 on reasoning-only models.
     if reasoning_max_tokens:
         body["reasoning"] = {"max_tokens": reasoning_max_tokens, "exclude": True}
     else:
-        body["reasoning"] = {"effort": "low", "exclude": True}
+        body["reasoning"] = {"effort": "minimal", "exclude": True}
 
     data = json.dumps(body).encode()
     req = urllib.request.Request(API_URL, data=data, headers={
@@ -56,11 +58,13 @@ def chat(model: str, messages: list[dict], *, max_tokens: int = 400,
             if "error" in resp:
                 raise OpenRouterError(str(resp["error"]))
             usage = resp.get("usage") or {}
+            choice = resp["choices"][0]
             return {
-                "text": resp["choices"][0]["message"].get("content") or "",
+                "text": choice["message"].get("content") or "",
                 "usage": usage,
                 "cost": float(usage.get("cost") or 0.0),
                 "model": resp.get("model", model),
+                "finish_reason": choice.get("finish_reason"),
             }
         except urllib.error.HTTPError as e:
             last = f"HTTP {e.code}: {e.read()[:300]!r}"

@@ -164,9 +164,9 @@ def main(argv=None):
         s.add_argument("--seed", type=int, default=None)
         s.add_argument("--out", default="logs")
         s.add_argument("--max-cost", type=float, default=2.0, help="USD cap per bout")
-        s.add_argument("--max-tokens", type=int, default=300)
+        s.add_argument("--max-tokens", type=int, default=1200)
         s.add_argument("--reasoning-tokens", type=int, default=0,
-                       help="reasoning cap; 0 = effort low")
+                       help="reasoning cap; 0 = effort minimal")
         s.add_argument("--quiet", action="store_true")
         if name == "bout":
             s.add_argument("--aired", action="store_true", help="counts for rankings")

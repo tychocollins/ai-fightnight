@@ -114,7 +114,38 @@ class OpenRouterHTTPTest(unittest.TestCase):
         self.assertEqual(first["headers"].get("x-title"), "AI Fight League")
         self.assertEqual(first["body"]["response_format"], {"type": "json_object"})
         self.assertEqual(first["body"]["usage"], {"include": True})
-        self.assertEqual(first["body"]["reasoning"], {"effort": "low", "exclude": True})
+        self.assertEqual(first["body"]["reasoning"], {"effort": "minimal", "exclude": True})
+        self.assertEqual(first["body"]["max_tokens"], 1200)
+
+    def test_empty_truncated_reply_bumps_max_tokens_on_retry(self):
+        attempts = {"n": 0}
+
+        def truncated_then_ok(req):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                return 200, {
+                    "model": req["body"]["model"],
+                    "choices": [{"message": {"content": ""}, "finish_reason": "length"}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 1200, "cost": 0.0002},
+                }
+            return _scripted_reply(req["body"])
+
+        with _MockOpenRouterServer(truncated_then_ok) as srv:
+            with mock.patch.object(openrouter, "API_URL", srv.url), \
+                 mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+                fighter = LLMFighter("mock/alpha")
+                out = fighter.taunt({
+                    "round": 1, "rounds": 3, "exchange": 1, "exchanges_per_round": 5,
+                    "my_hp": 100, "opp_hp": 100, "my_specials": 2, "opp_specials": 2,
+                    "my_plan": "", "history": [],
+                })
+
+        self.assertFalse(out.get("_fallback", False))
+        self.assertEqual(attempts["n"], 2)
+        self.assertEqual(srv.requests[0]["body"]["max_tokens"], 1200)
+        self.assertEqual(srv.requests[1]["body"]["max_tokens"], 2400)
+        roles = [m["role"] for m in srv.requests[1]["body"]["messages"]]
+        self.assertNotIn("assistant", roles)
 
     def test_retries_on_429_then_succeeds(self):
         attempts = {"n": 0}

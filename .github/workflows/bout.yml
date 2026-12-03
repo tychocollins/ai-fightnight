@@ -127,8 +127,8 @@ jobs:
           bout_logs = sorted(p for p in glob.glob("logs/*.json") if Path(p).name != "rehearsal.json")
           if bout_logs:
               lines.append(f"### Bout Logs ({len(bout_logs)})\n")
-              lines.append("| File | Fighter A | Fighter B | Result | Final HP | Cost (USD) |")
-              lines.append("|---|---|---|---|---|---|")
+              lines.append("| File | Fighter A | Fighter B | Result | Final HP | Fallbacks (A/B) | Invalid (A/B) | Cost (USD) |")
+              lines.append("|---|---|---|---|---|---|---|---|")
               for p in bout_logs:
                   log = json.loads(Path(p).read_text())
                   fa = log["fighters"]["A"]["name"]
@@ -136,8 +136,11 @@ jobs:
                   r = log["result"]
                   winner = log["fighters"][r["winner"]]["name"] if r.get("winner") else "none"
                   hp = f'{r["final_hp"]["A"]}-{r["final_hp"]["B"]}'
+                  fb_counts = f'{log["stats"]["A"]["fallbacks"]}/{log["stats"]["B"]["fallbacks"]}'
+                  inv = log["cost"]["invalid_replies"]
+                  inv_counts = f'{inv["A"]}/{inv["B"]}'
                   cost = f'${log["cost"]["total_usd"]:.4f}'
-                  lines.append(f"| `{Path(p).name}` | `{fa}` | `{fb}` | {r['method']} ({winner}) | {hp} | {cost} |")
+                  lines.append(f"| `{Path(p).name}` | `{fa}` | `{fb}` | {r['method']} ({winner}) | {hp} | {fb_counts} | {inv_counts} | {cost} |")
           else:
               lines.append("No bout logs were produced.")
 
