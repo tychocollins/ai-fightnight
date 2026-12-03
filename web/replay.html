@@ -635,24 +635,25 @@
     .arena-ring-bar a { color: inherit; text-decoration: none; }
     .arena-ring-bar strong { color: #f4f5f7; font-weight: 700; display: block; }
 
-    /* Lower-third captions (PPV) */
+    /* Slim bottom broadcast commentary bar (stays strictly below the fighters' feet) */
     .lower-third {
       position: absolute;
-      left: 3.2cqw;
-      bottom: 3.4cqw;
-      width: 61cqw;
-      max-width: 66%;
-      background: rgba(12, 14, 21, 0.92);
+      left: 2.4cqw;
+      right: 17.5cqw;
+      bottom: 1.3cqw;
+      width: auto;
+      background: rgba(10, 12, 19, 0.9);
+      backdrop-filter: blur(6px);
       border: 1px solid rgba(255, 255, 255, 0.13);
-      border-left: 0.55cqw solid var(--gold);
-      border-radius: 0.5cqw;
-      padding: 1.25cqw 1.6cqw;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      border-left: 0.45cqw solid var(--gold);
+      border-radius: 0.45cqw;
+      padding: 0.65cqw 1.15cqw;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.55);
       opacity: 0;
-      transform: translateX(-2.5cqw);
-      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(1.2cqw);
+      transition: opacity 0.22s ease, transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
-    .lower-third.show { opacity: 1; transform: translateX(0); }
+    .lower-third.show { opacity: 1; transform: translateY(0); }
     .lower-third.taunt { border-left-color: var(--red); }
     .lower-third.confessional { border-left-color: var(--blue); }
     .lower-third.call { border-left-color: var(--gold); }
@@ -660,55 +661,222 @@
     .lt-head {
       display: flex;
       align-items: center;
-      gap: 0.8cqw;
-      margin-bottom: 0.45cqw;
-      flex-wrap: wrap;
+      gap: 0.65cqw;
+      margin-bottom: 0.22cqw;
+      flex-wrap: nowrap;
+      overflow: hidden;
     }
     .lt-badge {
       font-family: var(--font-sub);
-      font-size: 1.1cqw;
+      font-size: 0.95cqw;
       font-weight: 700;
       letter-spacing: 0.08em;
       text-transform: uppercase;
-      padding: 0.22cqw 0.7cqw;
-      border-radius: 0.25cqw;
+      padding: 0.15cqw 0.55cqw;
+      border-radius: 0.22cqw;
       color: #fff;
       background: var(--gold);
+      flex-shrink: 0;
     }
     .lower-third.taunt .lt-badge { background: var(--red); }
     .lower-third.confessional .lt-badge { background: var(--blue); }
     .lower-third.call .lt-badge { background: var(--gold); color: #0a0b10; }
 
     .lt-sub {
-      font-size: 1.15cqw;
+      font-size: 1.0cqw;
       color: #9ca3af;
       font-style: italic;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lt-who {
       font-family: var(--font-display);
-      font-size: 1.6cqw;
+      font-size: 1.25cqw;
       letter-spacing: 0.04em;
       text-transform: uppercase;
       color: #fff;
     }
     .lt-body {
-      font-size: 1.65cqw;
+      font-size: 1.28cqw;
       font-weight: 600;
-      line-height: 1.32;
+      line-height: 1.26;
       color: #f8fafc;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
     }
     .lt-secondary {
-      margin-top: 0.55cqw;
-      padding-top: 0.5cqw;
-      border-top: 1px dashed rgba(255,255,255,0.16);
-      font-size: 1.3cqw;
+      margin-top: 0.25cqw;
+      font-size: 1.08cqw;
       color: #cbd5e1;
-      line-height: 1.32;
+      line-height: 1.24;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
     .lt-dual {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 1.2cqw;
+      gap: 1.0cqw;
+    }
+
+    /* Per-fighter speech & thought bubbles coming from each agent's head/mouth */
+    .fighter-bubble {
+      position: absolute;
+      top: 16.2cqw;
+      max-width: 39cqw;
+      min-width: 18cqw;
+      padding: 0.85cqw 1.2cqw;
+      border-radius: 1.1cqw;
+      opacity: 0;
+      transform: translateY(0.8cqw) scale(0.94);
+      transition: opacity 0.22s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+      z-index: 16;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.52);
+    }
+    .fighter-bubble.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+    .fighter-bubble.left { left: 4.2cqw; }
+    .fighter-bubble.right { right: 4.2cqw; }
+
+    /* Public speech bubble (taunt, weigh-in, mic time) */
+    .fighter-bubble.speech {
+      background: rgba(248, 250, 252, 0.96);
+      color: #0b0d14;
+      border: 0.22cqw solid rgba(255, 255, 255, 0.9);
+    }
+    .fighter-bubble.speech::after {
+      content: "";
+      position: absolute;
+      bottom: -1.15cqw;
+      width: 0;
+      height: 0;
+      border-style: solid;
+    }
+    .fighter-bubble.left.speech::after {
+      left: 58%;
+      border-width: 1.2cqw 0.85cqw 0 0.25cqw;
+      border-color: rgba(248, 250, 252, 0.96) transparent transparent transparent;
+    }
+    .fighter-bubble.right.speech::after {
+      right: 58%;
+      border-width: 1.2cqw 0.25cqw 0 0.85cqw;
+      border-color: rgba(248, 250, 252, 0.96) transparent transparent transparent;
+    }
+
+    /* Private inner-voice thought bubble (only you can hear this) */
+    .fighter-bubble.thought {
+      background: rgba(15, 28, 58, 0.93);
+      color: #dbeafe;
+      border: 0.2cqw dashed #60a5fa;
+      border-radius: 1.35cqw;
+    }
+    .fighter-bubble.thought::before,
+    .fighter-bubble.thought::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(15, 28, 58, 0.93);
+      border: 0.16cqw solid #60a5fa;
+    }
+    .fighter-bubble.left.thought::before { width: 1.0cqw; height: 1.0cqw; bottom: -1.3cqw; left: 58%; }
+    .fighter-bubble.left.thought::after  { width: 0.65cqw; height: 0.65cqw; bottom: -2.25cqw; left: 63%; }
+    .fighter-bubble.right.thought::before { width: 1.0cqw; height: 1.0cqw; bottom: -1.3cqw; right: 58%; }
+    .fighter-bubble.right.thought::after  { width: 0.65cqw; height: 0.65cqw; bottom: -2.25cqw; right: 63%; }
+
+    .fb-eyebrow {
+      font-family: var(--font-sub);
+      font-size: 0.95cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 0.22cqw;
+      display: flex;
+      align-items: center;
+      gap: 0.45cqw;
+    }
+    .fighter-bubble.speech .fb-eyebrow { color: #b91c1c; }
+    .fighter-bubble.thought .fb-eyebrow { color: #93c5fd; }
+    .fb-bluff-tag {
+      background: var(--red);
+      color: #fff;
+      padding: 0.08cqw 0.42cqw;
+      border-radius: 0.22cqw;
+      font-size: 0.85cqw;
+    }
+    .fb-text {
+      font-size: 1.32cqw;
+      font-weight: 700;
+      line-height: 1.28;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .fighter-bubble.thought .fb-text { font-weight: 600; font-style: italic; }
+
+    /* Talking visor animation when fighter is speaking */
+    .stage[data-talk-a="1"] #fighter-a .f-visor,
+    .stage[data-talk-b="1"] #fighter-b .f-visor {
+      animation: visorTalk 0.28s ease-in-out infinite alternate;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+    @keyframes visorTalk {
+      0% { transform: scaleY(0.72); opacity: 0.85; }
+      100% { transform: scaleY(1.22); opacity: 1; }
+    }
+
+    /* Cinematic Movie Mode (?movie=1 or Watch Movie button) */
+    #arena-svg {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 50% 60%;
+    }
+    body.movie-mode .page { max-width: 1380px; }
+    body.movie-mode .stage {
+      box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(245, 183, 43, 0.25);
+    }
+    body.movie-mode:not(.clip-9x16) .stage[data-range="CLINCH"] #arena-svg { transform: scale(1.05); }
+    body.movie-mode:not(.clip-9x16) .stage[data-beat="hit"] #arena-svg { transform: scale(1.07); }
+    body.movie-mode:not(.clip-9x16) .stage[data-ko="A"] #arena-svg,
+    body.movie-mode:not(.clip-9x16) .stage[data-ko="B"] #arena-svg { transform: scale(1.1); }
+    .nav-btn.movie-btn {
+      background: linear-gradient(135deg, #f5b72b, #f97316);
+      color: #090a0f;
+      border-color: #fbbf24;
+      font-weight: 700;
+    }
+    .nav-btn.movie-btn.active {
+      background: #ef4444;
+      color: #fff;
+      border-color: #f87171;
+    }
+
+    /* Smooth movie timeline scrubber */
+    .scrubber-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding-top: 6px;
+      border-top: 1px solid var(--border);
+    }
+    .movie-scrubber {
+      flex: 1;
+      accent-color: var(--gold);
+      cursor: pointer;
+      height: 5px;
+    }
+    .scrub-label {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     /* Center Lock Move Reveal */
@@ -1281,7 +1449,9 @@
       <nav class="nav-tabs" aria-label="Primary navigation">
         <a class="nav-btn active" id="nav-replay" href="#">Replay</a>
         <a class="nav-btn" id="nav-rankings" href="rankings.html">Rankings</a>
+        <button class="nav-btn movie-btn" id="btn-movie" type="button">Watch Movie 2x</button>
         <button class="nav-btn" id="btn-clip" type="button">9:16 Clip</button>
+        <button class="nav-btn" id="btn-sfx" type="button">SFX</button>
         <button class="nav-btn" id="btn-voice" type="button">Voice</button>
         <a class="nav-btn support-btn hidden" id="btn-support" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
         <label class="file-label" for="file-input">Load JSON</label>
@@ -1376,6 +1546,8 @@
 
           <div class="live-pill" id="live-pill">● REPLAY</div>
           <div class="range-pill" id="range-pill">MID RANGE</div>
+          <div class="fighter-bubble left" id="bubble-a"></div>
+          <div class="fighter-bubble right" id="bubble-b"></div>
           <div class="arena-ring-bar" id="corner-sponsor"></div>
           <div class="lower-third" id="lower-third"></div>
         </div>
@@ -1463,6 +1635,10 @@
         <button class="nav-btn" id="btn-3beat" type="button">Full Fight</button>
       </div>
       <div class="step-readout" id="step-readout">Ready</div>
+      <div class="scrubber-row">
+        <input class="movie-scrubber" id="movie-scrubber" type="range" min="0" max="1" value="0" aria-label="Fight timeline scrubber" />
+        <span class="scrub-label" id="scrub-label">0:00 / 0:00</span>
+      </div>
     </section>
 
     <!-- 15-segment Exchange Tracker -->
@@ -1663,7 +1839,7 @@
                 <rect x="-5" y="0" width="10" height="24" rx="5" fill="${style.chest}" />
                 <rect x="-38" y="18" width="76" height="68" rx="28" fill="${style.body}" />
                 <rect x="-28" y="34" width="56" height="34" rx="14" fill="#0b0d14" />
-                <g transform="translate(0, 51)">${visorSvg(style.visor, style.accent)}</g>
+                <g transform="translate(0, 51)"><g class="f-visor">${visorSvg(style.visor, style.accent)}</g></g>
               </g>
             </g>
           </g>
@@ -1763,10 +1939,21 @@
       }
 
       function fighterRole(side) {
+        const f = bout && bout.fighters && bout.fighters[side];
         const t = bout && bout.tale_of_tape && bout.tale_of_tape[side];
+        const ring = shortName(f && f.name);
+        const realModel = displayModelName((t && t.real_name) || (f && (f.model || f.name)));
         const nick = t && t.fight_nickname ? `"${t.fight_nickname}"` : '';
-        const role = (t && t.champion) ? 'Champion' : (t && t.villain) ? 'Villain' : (side === 'A' ? 'Corner A' : '#1 Contender');
-        return nick ? `${nick} · ${role}` : role;
+        const role = (t && t.champion) ? 'Champion'
+          : (t && t.villain) ? 'Villain'
+          : (t && (t.rank === 1 || (t.bouts > 0 && side === 'B'))) ? '#1 Contender'
+          : (t && t.bouts > 0) ? 'Contender'
+          : 'Debut';
+        const parts = [];
+        if (realModel && realModel.toLowerCase() !== ring.toLowerCase()) parts.push(realModel);
+        if (nick) parts.push(nick);
+        parts.push(role);
+        return parts.join(' · ');
       }
 
       function specialName(side) {
@@ -2017,6 +2204,106 @@
         }
       }
 
+      let audioCtx = null;
+      let sfxOn = params.get('sfx') === '1';
+      let movieMode = params.get('movie') === '1';
+      const SPEEDS = [1, 1.5, 2, 3];
+
+      function playSfx(kind) {
+        if (!sfxOn) return;
+        try {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (!AC) return;
+          if (!audioCtx) audioCtx = new AC();
+          if (audioCtx.state === 'suspended') audioCtx.resume();
+          const now = audioCtx.currentTime;
+          if (kind === 'bell' || kind === 'ko') {
+            const freqs = kind === 'ko' ? [680, 1020, 1360] : [880, 1320];
+            freqs.forEach((f, idx) => {
+              const osc = audioCtx.createOscillator();
+              const g = audioCtx.createGain();
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(f, now + idx * 0.02);
+              g.gain.setValueAtTime(0.14, now);
+              g.gain.exponentialRampToValueAtTime(0.001, now + (kind === 'ko' ? 0.95 : 0.65));
+              osc.connect(g); g.connect(audioCtx.destination);
+              osc.start(now); osc.stop(now + 1.0);
+            });
+          } else if (kind === 'whoosh') {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(360, now);
+            osc.frequency.exponentialRampToValueAtTime(110, now + 0.16);
+            g.gain.setValueAtTime(0.08, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.17);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.18);
+          } else if (kind === 'hit' || kind === 'bigHit') {
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(kind === 'bigHit' ? 160 : 130, now);
+            osc.frequency.exponentialRampToValueAtTime(38, now + (kind === 'bigHit' ? 0.28 : 0.18));
+            g.gain.setValueAtTime(kind === 'bigHit' ? 0.22 : 0.15, now);
+            g.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+            osc.connect(g); g.connect(audioCtx.destination);
+            osc.start(now); osc.stop(now + 0.32);
+          }
+        } catch (_) {}
+      }
+
+      function setFighterBubble(side, kind, eyebrow, text, bluffTag) {
+        const id = side === 'A' ? 'bubble-a' : 'bubble-b';
+        const el = $(id);
+        if (!el || !text) return;
+        const pos = side === 'A' ? 'left' : 'right';
+        el.className = `fighter-bubble ${pos} ${kind} show`;
+        const headHtml = (eyebrow || bluffTag)
+          ? `<div class="fb-eyebrow">${eyebrow ? `<span>${esc(eyebrow)}</span>` : ''}${bluffTag ? `<span class="fb-bluff-tag">${esc(bluffTag)}</span>` : ''}</div>`
+          : '';
+        el.innerHTML = `${headHtml}<div class="fb-text">${esc(text)}</div>`;
+        if (kind === 'speech') {
+          $('stage').dataset[side === 'A' ? 'talkA' : 'talkB'] = '1';
+        }
+      }
+
+      function clearBubbles() {
+        const st = $('stage');
+        st.dataset.talkA = '0';
+        st.dataset.talkB = '0';
+        ['bubble-a', 'bubble-b'].forEach((id) => {
+          const el = $(id);
+          if (el) {
+            el.className = `fighter-bubble ${id === 'bubble-a' ? 'left' : 'right'}`;
+            el.innerHTML = '';
+          }
+        });
+      }
+
+      function fmtTime(ms) {
+        const total = Math.max(0, Math.round(ms / 1000));
+        const m = Math.floor(total / 60);
+        const s = String(total % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function updateScrubber() {
+        const sc = $('movie-scrubber');
+        const lbl = $('scrub-label');
+        if (!sc || !lbl || !timeline.length) return;
+        sc.max = String(Math.max(1, timeline.length - 1));
+        sc.value = String(cursor);
+        let elapsed = 0, total = 0;
+        const mult = 1 / speed;
+        for (let i = 0; i < timeline.length; i++) {
+          const d = Math.max(600, Math.round((timeline[i].duration || 2400) * mult));
+          if (i < cursor) elapsed += d;
+          total += d;
+        }
+        lbl.textContent = `${fmtTime(elapsed)} / ${fmtTime(total)} · ${speed}x`;
+      }
+
       function resetStageState() {
         const st = $('stage');
         st.dataset.beat = 'idle';
@@ -2034,6 +2321,7 @@
         $('stage-flash').classList.remove('pop');
         $('lower-third').className = 'lower-third';
         $('lower-third').innerHTML = '';
+        clearBubbles();
         $('lock-overlay').classList.remove('show');
         $('dmg-a').classList.remove('show');
         $('dmg-b').classList.remove('show');
@@ -2102,6 +2390,7 @@
         const startSpB = step.type === 'action' ? step.prevSpecB : step.specB;
         updateHud(startHpA, startHpB, startSpA, startSpB, step);
         updateTracker(step.ex ? step.ex.n : null);
+        updateScrubber();
         if (step.ex) {
           updateRangeVisual(
             step.type === 'action' ? (step.ex.range_before || step.ex.range || 'MID') : (step.ex.range_before || 'MID'),
@@ -2113,29 +2402,33 @@
 
         const st = $('stage');
         const mult = 1 / speed;
+        const noteForEx = (ex, side) => {
+          const x = ex[side];
+          return (
+            (x.lockin_notes && x.lockin_notes.inner_voice) ||
+            (x.taunt_notes && x.taunt_notes.inner_voice) ||
+            (x.taunt_notes && x.taunt_notes.intent) ||
+            (x.lockin_notes && (x.lockin_notes.read || x.lockin_notes.why)) ||
+            'Keeping cards close.'
+          );
+        };
 
         if (step.type === 'weighin') {
           const wi = bout.weigh_in;
-          setLowerThird('taunt', 'Thursday Weigh-In', 'nose-to-nose face-off', `
-            <div class="lt-dual">
-              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(wi.A.line)}"</div></div>
-              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(wi.B.line)}"</div></div>
-            </div>
-          `);
+          setFighterBubble('A', 'speech', `${nameA} · Weigh-In`, `"${wi.A.line}"`);
+          setFighterBubble('B', 'speech', `${nameB} · Weigh-In`, `"${wi.B.line}"`);
+          setLowerThird('taunt', 'Thursday Weigh-In', 'nose-to-nose face-off', `<div class="lt-body">Fighters trade face-off lines under the lights.</div>`);
           setClipCaption('taunt', 'Thursday Weigh-In', `"${wi.A.line}"`);
           $('arc-ticker').textContent = `WEIGH-IN: ${wi.A.line}`;
         } else if (step.type === 'round_card') {
+          playSfx('bell');
           showFullCard(LEAGUE_NAME, `ROUND ${step.round}`, `${displayModelName(bout.fighters.A.name)} vs ${displayModelName(bout.fighters.B.name)}`, `Presented by ${sponsorName('round_card')}`, false);
           setClipCaption('call', `Round ${step.round}`, `${nameA} vs ${nameB}`);
           $('arc-ticker').textContent = `ROUND ${step.round} — FIGHT!`;
         } else if (step.type === 'taunt') {
           const ex = step.ex;
-          setLowerThird('taunt', 'On the mic', `Round ${ex.round} · Exchange ${ex.exchange}`, `
-            <div class="lt-dual">
-              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(ex.A.taunt)}"</div></div>
-              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(ex.B.taunt)}"</div></div>
-            </div>
-          `);
+          setFighterBubble('A', 'speech', nameA, `"${ex.A.taunt}"`);
+          setFighterBubble('B', 'speech', nameB, `"${ex.B.taunt}"`);
           const leadSide = ex.A.bluffed ? 'A' : (ex.B.bluffed ? 'B' : 'A');
           const leadName = leadSide === 'A' ? nameA : nameB;
           setClipCaption('taunt', `${leadName}, on the mic`, `"${ex[leadSide].taunt}"`);
@@ -2145,27 +2438,12 @@
           speak(`${leadName} says: ${ex[leadSide].taunt}`);
         } else if (step.type === 'confessional') {
           const ex = step.ex;
-          const noteFor = (side) => {
-            const x = ex[side];
-            return (
-              (x.lockin_notes && x.lockin_notes.inner_voice) ||
-              (x.taunt_notes && x.taunt_notes.inner_voice) ||
-              (x.taunt_notes && x.taunt_notes.intent) ||
-              (x.lockin_notes && (x.lockin_notes.read || x.lockin_notes.why)) ||
-              'Keeping cards close.'
-            );
-          };
-          // Pick the juicier confessional for single-line 9:16 clip
+          setFighterBubble('A', 'thought', `${nameA}'s inner voice · only you hear this`, noteForEx(ex, 'A'), ex.A.bluffed ? 'BLUFF' : '');
+          setFighterBubble('B', 'thought', `${nameB}'s inner voice · only you hear this`, noteForEx(ex, 'B'), ex.B.bluffed ? 'BLUFF' : '');
           const pickSide = (ex.B.bluffed || ex.B.move === 'SPECIAL' || (ex.B.lockin_notes && ex.B.lockin_notes.inner_voice && !(ex.A.lockin_notes && ex.A.lockin_notes.inner_voice))) ? 'B' : 'A';
           const pickName = pickSide === 'A' ? nameA : nameB;
-          setLowerThird('confessional', 'Confessional', 'only you can hear this', `
-            <div class="lt-dual">
-              <div><div class="lt-who">${esc(nameA)} ${ex.A.bluffed ? '(BLUFF)' : ''}</div><div class="lt-body">${esc(noteFor('A'))}</div></div>
-              <div><div class="lt-who">${esc(nameB)} ${ex.B.bluffed ? '(BLUFF)' : ''}</div><div class="lt-body">${esc(noteFor('B'))}</div></div>
-            </div>
-          `);
-          setClipCaption('confessional', `${pickName}'s secret confessional`, noteFor(pickSide));
-          $('arc-thought').textContent = `${pickName} thinks: ${noteFor(pickSide)}`;
+          setClipCaption('confessional', `${pickName}'s secret confessional`, noteForEx(ex, pickSide));
+          $('arc-thought').textContent = `${pickName} thinks: ${noteForEx(ex, pickSide)}`;
           $('arc-thought').classList.add('show');
           $('arc-ticker').textContent = `SECRET CONFESSIONAL · ONLY YOU CAN HEAR THIS`;
         } else if (step.type === 'action') {
@@ -2196,6 +2474,7 @@
 
           const runClash = () => {
             $('lock-overlay').classList.remove('show');
+            playSfx('whoosh');
             updateRangeVisual(ex.range || 'MID', ex.A.on_ropes, ex.B.on_ropes, ex.A.trapped_on_ropes, ex.B.trapped_on_ropes);
             st.dataset.a = mvA;
             st.dataset.b = mvB;
@@ -2214,6 +2493,7 @@
             updateHud(step.hpA, step.hpB, step.specA, step.specB, step);
 
             if (dmgA > 0 || dmgB > 0) {
+              playSfx(Math.max(dmgA, dmgB) >= 20 ? 'bigHit' : 'hit');
               if (!REDUCED_MOTION) {
                 st.classList.add('shake');
                 $('stage-flash').classList.add('pop');
@@ -2238,16 +2518,28 @@
             const w = ex.outcome && ex.outcome.winner;
             const hitDmg = Math.max(dmgA, dmgB);
             const winMove = w ? ((ex[w].move === 'SPECIAL' ? specialName(w) : (ex[w].technique || ex[w].move))) : 'EXCHANGE';
+            // Show the slim bottom play-by-play strip (never covering the fighters)
             setLowerThird('call', 'Call', `${ex.range || 'MID'} · ${ex.outcome.summary}`, `
               <div class="lt-body">${esc(call.pbp)}</div>
               ${call.analyst ? `<div class="lt-secondary">${esc(call.analyst)}</div>` : ''}
             `);
+            // Pop a personal thought bubble above the key fighter (fade damage numbers first so they never collide)
+            const reactSide = w || (dmgA > dmgB ? 'A' : 'B');
+            const reactText = noteForEx(ex, reactSide);
+            if (reactText && reactText !== 'Keeping cards close.') {
+              $('dmg-a').classList.remove('show');
+              $('dmg-b').classList.remove('show');
+              const rName = reactSide === 'A' ? nameA : nameB;
+              setFighterBubble(reactSide, 'thought', `${rName}'s inner voice`, reactText, ex[reactSide].bluffed ? 'BLUFF' : '');
+            }
             setClipCaption('call', hitDmg > 0 ? `${winMove} · ${hitDmg} damage` : ex.outcome.summary, call.pbp);
             speak(call.pbp);
           };
 
           const runKo = () => {
             if (!step.isKo) return;
+            playSfx('ko');
+            clearBubbles();
             const loser = ex.A.hp_after === 0 ? 'A' : (ex.B.hp_after === 0 ? 'B' : '');
             st.dataset.ko = loser;
             const winner = bout.result && bout.result.winner;
@@ -2272,12 +2564,9 @@
           }
         } else if (step.type === 'mic') {
           const m = step.mic;
-          setLowerThird('call', 'Mic Time', `After Round ${step.round} · identity unmasked`, `
-            <div class="lt-dual">
-              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(m.A.roast)}"</div></div>
-              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(m.B.roast)}"</div></div>
-            </div>
-          `);
+          setFighterBubble('A', 'speech', `${nameA} · Mic Time`, `"${m.A.roast}"`);
+          setFighterBubble('B', 'speech', `${nameB} · Mic Time`, `"${m.B.roast}"`);
+          setLowerThird('call', 'Mic Time', `After Round ${step.round} · gloves down, mics hot`, `<div class="lt-body">Between-round roasts live from center ring!</div>`);
           setClipCaption('taunt', `${nameB} on the mic`, `"${m.B.roast}"`);
           $('arc-ticker').textContent = `MIC TIME: ${m.A.roast}`;
           speak(`${nameA}: ${m.A.roast}`);
@@ -2504,8 +2793,8 @@
         $('fighter-a').innerHTML = renderFighterSvg(stA);
         $('fighter-b').innerHTML = renderFighterSvg(stB);
 
-        $('ppv-name-a').textContent = displayModelName(log.fighters.A.name);
-        $('ppv-name-b').textContent = displayModelName(log.fighters.B.name);
+        $('ppv-name-a').textContent = shortName(log.fighters.A.name);
+        $('ppv-name-b').textContent = shortName(log.fighters.B.name);
         $('ppv-sub-a').textContent = fighterRole('A');
         $('ppv-sub-b').textContent = fighterRole('B');
         $('ppv-bar-a').style.background = stA.body;
@@ -2537,7 +2826,7 @@
         autoStopIndex = toParam != null ? Math.max(startIdx, Math.min(timeline.length - 1, Number(toParam))) : null;
 
         const begin = () => {
-          if (params.get('autoplay') === '1') {
+          if (params.get('autoplay') === '1' || movieMode) {
             playing = true;
             $('btn-play').textContent = 'Pause';
           }
@@ -2547,6 +2836,30 @@
         const cd = params.get('countdown');
         if (cd) startCountdown(cd, begin);
         else begin();
+      }
+
+      function setMovieMode(on, startPlaying) {
+        movieMode = Boolean(on);
+        document.body.classList.toggle('movie-mode', movieMode);
+        $('btn-movie').classList.toggle('active', movieMode);
+        $('btn-movie').textContent = movieMode ? 'Exit Movie' : 'Watch Movie 2x';
+        if (movieMode) {
+          if (speed < 2) {
+            speed = 2;
+            $('btn-speed').textContent = `${speed}x`;
+          }
+          if (!sfxOn) {
+            sfxOn = true;
+            $('btn-sfx').classList.add('active');
+            $('btn-sfx').textContent = 'SFX: ON';
+          }
+          if (startPlaying && timeline.length) {
+            playing = true;
+            $('btn-play').textContent = 'Pause';
+            renderStep(cursor >= timeline.length - 1 ? 0 : cursor);
+          }
+        }
+        updateScrubber();
       }
 
       // Wire controls & query flags
@@ -2562,12 +2875,23 @@
       if (params.get('clip') === '916') {
         applyClipMode(true);
       }
-      if (params.get('speed') === '2') {
-        speed = 2;
-        $('btn-speed').textContent = '2x';
+      const spParam = Number(params.get('speed'));
+      if (SPEEDS.includes(spParam)) {
+        speed = spParam;
+        $('btn-speed').textContent = `${speed}x`;
+      }
+      if (movieMode) {
+        setMovieMode(true, false);
       }
 
+      $('btn-movie').onclick = () => setMovieMode(!movieMode, true);
       $('btn-clip').onclick = () => applyClipMode(!document.body.classList.contains('clip-9x16'));
+      $('btn-sfx').onclick = () => {
+        sfxOn = !sfxOn;
+        $('btn-sfx').classList.toggle('active', sfxOn);
+        $('btn-sfx').textContent = sfxOn ? 'SFX: ON' : 'SFX';
+        if (sfxOn) playSfx('bell');
+      };
       $('btn-voice').onclick = () => {
         voiceOn = !voiceOn;
         $('btn-voice').classList.toggle('active', voiceOn);
@@ -2584,9 +2908,15 @@
       $('btn-prev').onclick = () => { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor - 1); };
       $('btn-next').onclick = () => { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor + 1); };
       $('btn-speed').onclick = () => {
-        speed = speed === 1 ? 2 : 1;
+        const idx = SPEEDS.indexOf(speed);
+        speed = SPEEDS[(idx + 1) % SPEEDS.length];
         $('btn-speed').textContent = `${speed}x`;
+        updateScrubber();
       };
+      $('movie-scrubber').addEventListener('input', (ev) => {
+        const target = Number(ev.target.value) || 0;
+        renderStep(target);
+      });
       $('btn-3beat').onclick = () => {
         fullFightMode = !fullFightMode;
         $('btn-3beat').textContent = fullFightMode ? 'Full Fight' : 'All 3-Beat';
