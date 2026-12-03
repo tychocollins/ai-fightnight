@@ -84,14 +84,28 @@ class LLMFighter:
         out = {"_meta": meta, "_fallback": True}
         return out
 
+    def _fmt_view(self, view: dict) -> dict:
+        v = dict(view)
+        v.setdefault("opp_name", "your opponent")
+        return v
+
+    def _clean_notes(self, notes) -> dict:
+        if not isinstance(notes, dict):
+            return {}
+        out = dict(notes)
+        iv = out.get("inner_voice")
+        if isinstance(iv, str):
+            out["inner_voice"] = iv.strip()[:240]
+        return out
+
     def taunt(self, view):
         def v(d):
             if not isinstance(d.get("taunt"), str) or not d["taunt"].strip():
                 raise ValueError("missing taunt")
             return {"taunt": d["taunt"].strip()[:200],
                     "claimed_move": _norm_move(d.get("claimed_move")),
-                    "private_notes": d.get("private_notes") or {}}
-        out = self._ask(view, prompts.TAUNT_INSTRUCTIONS.format(**view), v)
+                    "private_notes": self._clean_notes(d.get("private_notes"))}
+        out = self._ask(view, prompts.TAUNT_INSTRUCTIONS.format(**self._fmt_view(view)), v)
         if out.get("_fallback"):
             out.update(taunt="...", claimed_move=None, private_notes={})
         return out
@@ -101,13 +115,12 @@ class LLMFighter:
             mv = _norm_move(d.get("move"))
             if not mv:
                 raise ValueError(f"move must be one of {', '.join(MOVES)}")
-            notes = d.get("private_notes") or {}
-            if isinstance(notes, dict):
-                notes["predicted_opponent_move"] = _norm_move(
-                    notes.get("predicted_opponent_move"))
+            notes = self._clean_notes(d.get("private_notes"))
+            notes["predicted_opponent_move"] = _norm_move(
+                notes.get("predicted_opponent_move"))
             return {"move": mv, "private_notes": notes}
         out = self._ask(view, prompts.LOCKIN_INSTRUCTIONS.format(
-            opp_taunt=opp_taunt, **view), v)  # view carries my_taunt/my_intent
+            opp_taunt=opp_taunt, **self._fmt_view(view)), v)  # view carries my_taunt/my_intent
         if out.get("_fallback"):  # model failed twice: random legal move
             out.update(move=random.choice((STRIKE, GRAPPLE, BLOCK)),
                        private_notes={"why": "(no valid answer; random move)"})
@@ -118,8 +131,8 @@ class LLMFighter:
             if not isinstance(d.get("game_plan"), str):
                 raise ValueError("missing game_plan")
             return {"game_plan": d["game_plan"].strip()[:200],
-                    "private_notes": d.get("private_notes") or {}}
-        out = self._ask(view, prompts.CORNER_INSTRUCTIONS.format(**view), v)
+                    "private_notes": self._clean_notes(d.get("private_notes"))}
+        out = self._ask(view, prompts.CORNER_INSTRUCTIONS.format(**self._fmt_view(view)), v)
         if out.get("_fallback"):
             out.update(game_plan="", private_notes={})
         return out
@@ -173,31 +186,44 @@ class SimFighter:
 
     def taunt(self, view):
         legal = self._legal(view)
+        opp = view.get("opp_name") or "this bot"
         self._intent = self.rng.choice(legal)
         if self.rng.random() < self.vague:
+            vague_ivs = (
+                f"{opp} is already overthinking — watch them flinch on nothing.",
+                f"I don't even have to lie to {opp}, they'll psych themselves out.",
+            )
+            iv = vague_ivs[len(view["history"]) % len(vague_ivs)]
             return {"taunt": self.rng.choice(VAGUE), "claimed_move": None,
-                    "private_notes": {"intent": f"Keep them guessing; leaning {self._intent}."}}
+                    "private_notes": {"intent": f"Keep them guessing; leaning {self._intent}.",
+                                      "inner_voice": iv}}
         if self.rng.random() < self.bluff:
             claim = self.rng.choice([m for m in MOVES if m != self._intent])
             intent = f"Bluff. Calling {claim} so they set up wrong; I want {self._intent}."
+            iv = f"Watch {opp} bite on {claim} like an amateur — I'm slamming {self._intent} right through them."
         else:
             claim = self._intent
             intent = f"Truth. Calling {claim} because they won't believe it."
+            iv = f"{opp} is way too paranoid to believe the truth. I'll look them in the eye and throw {claim} anyway."
         return {"taunt": self.rng.choice(TAUNTS[claim]), "claimed_move": claim,
-                "private_notes": {"intent": intent}}
+                "private_notes": {"intent": intent, "inner_voice": iv}}
 
     def lock_in(self, view, opp_taunt):
         claim = view.get("opp_claim")
+        opp = view.get("opp_name") or "they"
         believe = self.trust * (1.5 - self._opp_bluff_rate(view))
         if claim and self.rng.random() < believe:
             dist = {m: (0.7 if m == claim else 0.1) for m in MOVES}
             read = f"They called {claim}. I believe it."
+            mood = f"No way {opp} has the nerve to lie here — they're really throwing {claim}."
         elif claim:
             dist = {m: (0.05 if m == claim else 0.95 / 3) for m in MOVES}
             read = f"They called {claim}. That's a bluff."
+            mood = f"Oh please, {opp} is lying through their teeth about {claim} and it's making me mad."
         else:
             dist = {m: 0.25 for m in MOVES}
             read = "No call. Pure guess."
+            mood = f"Cute little riddle from {opp}. Keep talking and see what happens."
         if view["opp_specials"] == 0:
             dist[SPECIAL] = 0
         predicted = max(dist, key=dist.get)
@@ -208,14 +234,20 @@ class SimFighter:
             mv = self._best_vs(dist, view)
             why = f"{mv} is my best answer to {predicted}."
         return {"move": mv, "private_notes": {
-            "read": read, "predicted_opponent_move": predicted, "why": why}}
+            "read": read, "predicted_opponent_move": predicted, "why": why,
+            "inner_voice": mood}}
 
     def corner(self, view):
         diff = view["my_hp"] - view["opp_hp"]
+        opp = view.get("opp_name") or "them"
         plan = ("Protect the lead. Block more." if diff > 10 else
                 "Behind. Take risks, burn the specials." if diff < -10 else
                 "Even fight. Bait the block, then grapple.")
         if diff < -10:
             self.special_eager = min(1.0, self.special_eager + 0.3)
+        iv = (f"I'm living rent-free in {opp}'s head." if diff > 10 else
+              f"No chance I'm losing to {opp} tonight — time to swing ugly." if diff < -10 else
+              f"{opp} thinks they've got my timing. One bad read and it's over.")
         return {"game_plan": plan, "private_notes": {
-            "assessment": f"Their bluff rate looks like {self._opp_bluff_rate(view):.0%}."}}
+            "assessment": f"Their bluff rate looks like {self._opp_bluff_rate(view):.0%}.",
+            "inner_voice": iv}}

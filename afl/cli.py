@@ -116,15 +116,25 @@ def cmd_bout(args):
     rules = rules_mod.apply_stipulation(rules_mod.RULES, args.stipulation)
     A = make_fighter(args.a, args, rng, rules=rules)
     B = make_fighter(args.b, args, rng, rules=rules)
+    roster_data = roster_mod.load_roster(args.roster) if args.roster else None
+    sponsor_cfg = sponsors_mod.load_sponsor_config(args.sponsors)
+    db = rankings.connect(args.db) if args.db else None
+    tot_pre = roster_mod.build_tale_of_tape(A.model, B.model, roster=roster_data, db=db)
+    identities = {
+        side: {
+            "name": tot_pre[side]["real_name"],
+            "nickname": tot_pre[side].get("fight_nickname"),
+            "record": tot_pre[side].get("record") if tot_pre[side].get("bouts") else None,
+        }
+        for side in ("A", "B")
+    }
     card = {"aired": args.aired, "title": args.title}
     if args.stipulation:
         card["stipulation"] = args.stipulation
     log = run_bout(A, B, rules=rules, seed=args.seed, max_cost=args.max_cost,
-                   card=card, on_event=None if args.quiet else play_by_play)
+                   card=card, identities=identities,
+                   on_event=None if args.quiet else play_by_play)
 
-    roster_data = roster_mod.load_roster(args.roster) if args.roster else None
-    sponsor_cfg = sponsors_mod.load_sponsor_config(args.sponsors)
-    db = rankings.connect(args.db) if args.db else None
     if args.show or args.commentator:
         comm = args.commentator or ("sim" if args.sim else "anthropic/claude-haiku-5.5")
         show.produce_show(

@@ -464,8 +464,9 @@ BOOTH_SYSTEM = (
     "action, crowd reactions (booing the Villain if one is flagged), KOs, and "
     "calling each fighter's Signature Special BY ITS CUSTOM NAME.\n"
     "2. analyst ('Max Mercer'): dry, razor-sharp ringside analyst who reads the "
-    "fighters' secret confessional notes and tracks patterns ('He's been lying "
-    "about Grapple all night', 'Called them predictable and walked right into a counter').\n"
+    "fighters' secret confessional notes and unfiltered inner_voice ('Luna thinks "
+    "he's bluffing and she's furious about it', 'Called them predictable and walked "
+    "right into a counter').\n"
     "SPONSOR RULE: ONLY mention a sponsor if an exchange is explicitly tagged as "
     "the KO_OF_THE_NIGHT or BLUFF_OF_THE_NIGHT award exchange, reading it ONCE "
     "('KO of the Night, presented by <name>!' or 'Bluff of the Night, presented by <name>!'). "
@@ -501,6 +502,12 @@ def _apply_award_reads(ex_map: dict, awards: dict, sponsor_cfg: dict | None) -> 
             ex_map[k] = {"play_by_play": pbp, "analyst": ""}
 
 
+def _inner_voice(side_rec: dict) -> str:
+    ln = side_rec.get("lockin_notes") or {}
+    tn = side_rec.get("taunt_notes") or {}
+    return (ln.get("inner_voice") or tn.get("inner_voice") or "").strip()
+
+
 def _sim_commentary(log: dict, sponsor_cfg: dict | None = None) -> dict:
     names = {"A": _billing(log, "A"), "B": _billing(log, "B")}
     specials = {"A": _special_name(log, "A"), "B": _special_name(log, "B")}
@@ -530,18 +537,30 @@ def _sim_commentary(log: dict, sponsor_cfg: dict | None = None) -> dict:
         else:
             pbp = f"{e['outcome']['summary']} — scoreboard now {a['hp_after']} to {b['hp_after']}."
 
+        iv_a, iv_b = _inner_voice(a), _inner_voice(b)
         if w and has_confessional_backfire(e, "B" if w == "A" else "A"):
             loser = "B" if w == "A" else "A"
             pred = (e[loser].get("lockin_notes") or {}).get("predicted_opponent_move") or "the wrong move"
-            analyst = (
-                f"Look at {names[loser]}'s confessional: convinced {names[w]} was throwing {pred}, "
-                f"and ate {e[loser]['damage_taken']} damage for the trouble."
-            )
+            iv_loser = _inner_voice(e[loser])
+            if iv_loser:
+                analyst = (
+                    f"{names[loser]} was fuming in the confessional (\"{iv_loser[:85]}\") "
+                    f"— predicted {pred} and ate {e[loser]['damage_taken']} damage anyway."
+                )
+            else:
+                analyst = (
+                    f"Look at {names[loser]}'s confessional: convinced {names[w]} was throwing {pred}, "
+                    f"and ate {e[loser]['damage_taken']} damage for the trouble."
+                )
         elif w and e[w].get("bluffed"):
             analyst = (
                 f"That's bluff #{bluff_tally[w]} for {names[w]} tonight — "
                 f"called {e[w]['claimed_move']} and never meant a word of it."
             )
+        elif iv_a or iv_b:
+            pick_s = "A" if iv_a else "B"
+            pick_iv = iv_a or iv_b
+            analyst = f"Hot mic in {names[pick_s]}'s head: \"{pick_iv[:95]}\""
         else:
             analyst = (
                 f"Private notes show both corners trying to break rhythm; "
@@ -572,8 +591,9 @@ def generate_commentary(log: dict, *,
                         sponsor_cfg: dict | None = None,
                         chat_fn: Callable | None = None) -> tuple[dict, dict]:
     """Generate two-person booth commentary (play_by_play + dry analyst) in 1
-    batched LLM call reacting to taunts, secret confessionals, signature Specials,
-    villain heat, sponsored awards (once per firing award), and outcomes."""
+    batched LLM call reacting to taunts, secret confessionals, inner_voice,
+    signature Specials, villain heat, sponsored awards (once per firing award),
+    and outcomes."""
     fallback = _sim_commentary(log, sponsor_cfg=sponsor_cfg)
     empty_meta = {"cost": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "errors": []}
     if _is_sim(commentator_model) and chat_fn is None:
@@ -610,6 +630,7 @@ def generate_commentary(log: dict, *,
                 "called": a["claimed_move"],
                 "intent": (a.get("taunt_notes") or {}).get("intent", "")[:120],
                 "read": (a.get("lockin_notes") or {}).get("read", "")[:120],
+                "inner_voice": _inner_voice(a)[:160],
                 "predicted": (a.get("lockin_notes") or {}).get("predicted_opponent_move"),
                 "move": a["move"],
                 "bluffed": a["bluffed"],
@@ -621,6 +642,7 @@ def generate_commentary(log: dict, *,
                 "called": b["claimed_move"],
                 "intent": (b.get("taunt_notes") or {}).get("intent", "")[:120],
                 "read": (b.get("lockin_notes") or {}).get("read", "")[:120],
+                "inner_voice": _inner_voice(b)[:160],
                 "predicted": (b.get("lockin_notes") or {}).get("predicted_opponent_move"),
                 "move": b["move"],
                 "bluffed": b["bluffed"],

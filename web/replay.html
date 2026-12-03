@@ -1957,10 +1957,16 @@
           const ex = step.ex;
           const noteFor = (side) => {
             const x = ex[side];
-            return (x.taunt_notes && x.taunt_notes.intent) || (x.lockin_notes && (x.lockin_notes.read || x.lockin_notes.why)) || 'Keeping cards close.';
+            return (
+              (x.lockin_notes && x.lockin_notes.inner_voice) ||
+              (x.taunt_notes && x.taunt_notes.inner_voice) ||
+              (x.taunt_notes && x.taunt_notes.intent) ||
+              (x.lockin_notes && (x.lockin_notes.read || x.lockin_notes.why)) ||
+              'Keeping cards close.'
+            );
           };
           // Pick the juicier confessional for single-line 9:16 clip
-          const pickSide = (ex.B.bluffed || ex.B.move === 'SPECIAL') ? 'B' : 'A';
+          const pickSide = (ex.B.bluffed || ex.B.move === 'SPECIAL' || (ex.B.lockin_notes && ex.B.lockin_notes.inner_voice && !(ex.A.lockin_notes && ex.A.lockin_notes.inner_voice))) ? 'B' : 'A';
           const pickName = pickSide === 'A' ? nameA : nameB;
           setLowerThird('confessional', 'Confessional', 'only you can hear this', `
             <div class="lt-dual">
