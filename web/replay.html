@@ -1,1041 +1,1369 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI Fight League — Broadcast Replay</title>
-  <meta name="description" content="Ringside broadcast replay for AI Fight League bouts: public taunts, secret confessional reveals, between-round mic-time roasts, live AI commentary, and post-fight stakes.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <meta name="description" content="Pay-per-view broadcast replay, 9:16 vertical clip renderer, and arcade skin for AI Fight League." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #0c0d10;
-      --surface: #14161c;
-      --surface-2: #1b1e26;
-      --surface-3: #222631;
-      --hairline: rgba(255, 255, 255, 0.08);
-      --hairline-strong: rgba(255, 255, 255, 0.16);
-      --text: #f3f4f6;
-      --text-muted: #9ca3af;
-      --text-dim: #6b7280;
-      --red: #dc2626;
-      --red-soft: rgba(220, 38, 38, 0.14);
-      --red-hi: #f87171;
-      --blue: #2563eb;
-      --blue-soft: rgba(37, 99, 235, 0.14);
-      --blue-hi: #60a5fa;
-      --gold: #f59e0b;
-      --gold-soft: rgba(245, 158, 11, 0.14);
-      --gold-hi: #fbbf24;
-      --green: #16a34a;
-      --green-soft: rgba(22, 163, 74, 0.16);
-      --green-hi: #4ade80;
-      --font-display: 'Oswald', system-ui, -apple-system, sans-serif;
+      --bg: #08090d;
+      --surface: #11131a;
+      --surface-2: #171a23;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f4f5f7;
+      --muted: #9ca3af;
+      --dim: #6b7280;
+      --gold: #f5b72b;
+      --gold-dark: #c98a12;
+      --red: #e53935;
+      --blue: #4f6ef7;
+      --font-display: 'Anton', 'Oswald', Impact, sans-serif;
+      --font-sub: 'Oswald', system-ui, sans-serif;
       --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      --font-arcade: 'Press Start 2P', monospace;
     }
 
     * { box-sizing: border-box; }
-
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      background:
-        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(245, 158, 11, 0.07), transparent 65%),
-        var(--bg);
+      padding: 0;
+      background: var(--bg);
       color: var(--text);
       font-family: var(--font-sans);
-      line-height: 1.5;
+      overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    .app {
-      max-width: 1120px;
+    .page {
+      max-width: 1240px;
       margin: 0 auto;
-      padding: 20px 20px 56px;
+      padding: 14px 16px 56px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
-    /* Top utility bar */
+    /* Header */
     .topbar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
       padding-bottom: 12px;
-      border-bottom: 1px solid var(--hairline);
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand {
-      display: flex;
-      align-items: baseline;
-      gap: 12px;
-    }
-
-    .brand h1 {
-      margin: 0;
+    .brand-link {
       font-family: var(--font-display);
-      font-size: 22px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
+      font-size: 26px;
+      letter-spacing: 0.04em;
       text-transform: uppercase;
       color: var(--text);
+      text-decoration: none;
+      line-height: 1;
     }
 
-    .brand .meta {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    .toolbar {
+    .nav-tabs {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
-    button, .file-label {
+    .nav-btn, .file-label {
       appearance: none;
       background: var(--surface-2);
       color: var(--text);
-      border: 1px solid var(--hairline-strong);
+      border: 1px solid var(--border-strong);
       border-radius: 6px;
-      padding: 7px 12px;
+      padding: 6px 11px;
       font-family: var(--font-sans);
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
+      text-decoration: none;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
+      transition: background 0.14s ease, border-color 0.14s ease;
+      white-space: nowrap;
     }
-
-    button:hover, .file-label:hover {
-      background: var(--surface-3);
-      border-color: rgba(255, 255, 255, 0.28);
-    }
-
-    button:active { transform: translateY(1px); }
-    button:disabled { opacity: 0.4; cursor: not-allowed; }
-
-    button.active {
-      background: var(--gold-soft);
-      border-color: var(--gold);
-      color: var(--gold-hi);
-    }
-
-    button.primary {
-      background: var(--gold);
-      border-color: var(--gold);
-      color: #0c0d10;
-    }
-    button.primary:hover { background: var(--gold-hi); }
-
+    .nav-btn:hover, .file-label:hover { background: #202432; border-color: rgba(255,255,255,0.3); }
+    .nav-btn.active { background: var(--gold); color: #090a0f; border-color: var(--gold); }
+    .nav-btn.support-btn { background: rgba(245,183,43,0.14); border-color: rgba(245,183,43,0.5); color: #fcd34d; }
+    .nav-btn:disabled { opacity: 0.38; cursor: not-allowed; }
     input[type="file"] { display: none; }
+    .hidden { display: none !important; }
 
-    /* Scoreboard */
-    .scoreboard {
+    /* Broadcast stage container */
+    .stage-shell {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      container-type: inline-size;
+      background: #0a0b10;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    body.clip-9x16 .stage {
+      aspect-ratio: 9 / 16;
+      max-width: 420px;
+      border-radius: 18px;
+    }
+
+    /* Broadcast / OBS full-bleed mode */
+    body.broadcast-mode { background: #000; overflow: hidden; }
+    body.broadcast-mode .page { max-width: none; padding: 0; gap: 0; height: 100vh; justify-content: center; align-items: center; }
+    body.broadcast-mode .topbar,
+    body.broadcast-mode .controls-bar,
+    body.broadcast-mode .tracker-wrap,
+    body.broadcast-mode .below-stage { display: none !important; }
+    body.broadcast-mode .stage-shell { width: 100vw; height: 100vh; align-items: center; justify-content: center; }
+    body.broadcast-mode .stage {
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      width: min(100vw, calc(100vh * 16 / 9));
+      height: min(100vh, calc(100vw * 9 / 16));
+      max-width: none;
+    }
+    body.broadcast-mode.clip-9x16 .stage {
+      width: min(100vw, calc(100vh * 9 / 16));
+      height: min(100vh, calc(100vw * 16 / 9));
+      max-width: none;
+    }
+
+    /* Arena SVG fills stage */
+    #arena-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    body.clip-9x16 #arena-svg {
+      top: 13%;
+      bottom: auto;
+      left: 0;
+      right: 0;
+      height: 55%;
+      -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 88%, transparent 100%);
+      mask-image: linear-gradient(180deg, transparent 0%, #000 14%, #000 88%, transparent 100%);
+    }
+
+    /* Screen shake & impact flash */
+    .stage.shake { animation: stageShake 0.36s cubic-bezier(.36,.07,.19,.97) both; }
+    @keyframes stageShake {
+      0%, 100% { transform: translate3d(0,0,0); }
+      18% { transform: translate3d(-0.9%, 0.4%, 0); }
+      38% { transform: translate3d(0.9%, -0.5%, 0); }
+      58% { transform: translate3d(-0.6%, 0.3%, 0); }
+      78% { transform: translate3d(0.5%, -0.2%, 0); }
+    }
+
+    .stage-flash {
+      position: absolute;
+      inset: 0;
+      background: #fff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 25;
+    }
+    .stage-flash.pop { animation: flashPop 0.28s ease-out forwards; }
+    @keyframes flashPop {
+      0% { opacity: 0.48; }
+      100% { opacity: 0; }
+    }
+
+    /* Fighter SVG choreography (3 nested groups: .f-move -> .f-hurt -> .f-bob) */
+    .f-bob {
+      animation: fighterBob 1.6s ease-in-out infinite;
+    }
+    #fighter-b .f-bob { animation-delay: -0.75s; }
+    @keyframes fighterBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    .f-move, .f-hurt, .f-jab, .f-guard {
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-box: fill-box;
+      transform-origin: center bottom;
+    }
+    .f-jab, .f-guard { transform-origin: 20% 50%; }
+    .f-aura { opacity: 0; transition: opacity 0.25s ease; }
+
+    /* Move-specific actions triggered on data-beat="clash" or "hit" */
+    .stage[data-beat="clash"][data-a="STRIKE"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="STRIKE"] #fighter-a .f-move {
+      animation: moveStrike 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="STRIKE"] #fighter-a .f-jab,
+    .stage[data-beat="hit"][data-a="STRIKE"] #fighter-a .f-jab {
+      animation: jabCombo 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-b="STRIKE"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="STRIKE"] #fighter-b .f-move {
+      animation: moveStrike 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-b="STRIKE"] #fighter-b .f-jab,
+    .stage[data-beat="hit"][data-b="STRIKE"] #fighter-b .f-jab {
+      animation: jabCombo 0.95s ease-in-out forwards;
+    }
+
+    .stage[data-beat="clash"][data-a="GRAPPLE"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="GRAPPLE"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="GRAPPLE"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="GRAPPLE"] #fighter-b .f-move {
+      animation: moveGrapple 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="GRAPPLE"] #fighter-a .f-jab,
+    .stage[data-beat="hit"][data-a="GRAPPLE"] #fighter-a .f-jab,
+    .stage[data-beat="clash"][data-b="GRAPPLE"] #fighter-b .f-jab,
+    .stage[data-beat="hit"][data-b="GRAPPLE"] #fighter-b .f-jab {
+      transform: translate(42px, 34px) rotate(18deg);
+    }
+
+    .stage[data-beat="clash"][data-a="BLOCK"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="BLOCK"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="BLOCK"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="BLOCK"] #fighter-b .f-move {
+      transform: translateX(-28px);
+    }
+    .stage[data-beat="clash"][data-a="BLOCK"] #fighter-a .f-guard,
+    .stage[data-beat="hit"][data-a="BLOCK"] #fighter-a .f-guard,
+    .stage[data-beat="clash"][data-b="BLOCK"] #fighter-b .f-guard,
+    .stage[data-beat="hit"][data-b="BLOCK"] #fighter-b .f-guard {
+      transform: translate(34px, -42px) rotate(-26deg);
+    }
+
+    .stage[data-beat="clash"][data-a="SPECIAL"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="SPECIAL"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="SPECIAL"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="SPECIAL"] #fighter-b .f-move {
+      animation: moveSpecial 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .stage[data-beat="clash"][data-a="SPECIAL"] #fighter-a .f-jab,
+    .stage[data-beat="hit"][data-a="SPECIAL"] #fighter-a .f-jab,
+    .stage[data-beat="clash"][data-b="SPECIAL"] #fighter-b .f-jab,
+    .stage[data-beat="hit"][data-b="SPECIAL"] #fighter-b .f-jab {
+      transform: translate(74px, -10px) scale(1.16);
+    }
+    .stage[data-beat="clash"][data-a="SPECIAL"] #fighter-a .f-aura,
+    .stage[data-beat="hit"][data-a="SPECIAL"] #fighter-a .f-aura,
+    .stage[data-beat="clash"][data-b="SPECIAL"] #fighter-b .f-aura,
+    .stage[data-beat="hit"][data-b="SPECIAL"] #fighter-b .f-aura {
+      opacity: 0.9;
+    }
+
+    /* Recoil & KO fall */
+    .stage[data-beat="hit"][data-hurt-a="1"] #fighter-a .f-hurt,
+    .stage[data-beat="hit"][data-hurt-b="1"] #fighter-b .f-hurt {
+      animation: hurtRecoil 0.55s ease-out forwards;
+    }
+
+    .stage[data-ko="A"] #fighter-a .f-hurt,
+    .stage[data-ko="B"] #fighter-b .f-hurt {
+      transform: translate(-45px, 145px) rotate(-72deg);
+      transition: transform 0.65s cubic-bezier(0.55, 0.05, 0.67, 0.19);
+    }
+    .stage[data-ko="A"] #fighter-a .f-bob,
+    .stage[data-ko="B"] #fighter-b .f-bob {
+      animation: none;
+    }
+
+    @keyframes moveStrike {
+      0% { transform: translateX(0); }
+      28% { transform: translateX(130px); }
+      55% { transform: translateX(148px); }
+      82% { transform: translateX(136px); }
+      100% { transform: translateX(110px); }
+    }
+    @keyframes jabCombo {
+      0% { transform: translateX(0); }
+      22% { transform: translateX(52px); }
+      38% { transform: translateX(12px); }
+      56% { transform: translate(62px, -8px); }
+      72% { transform: translateX(18px); }
+      88% { transform: translate(70px, -4px); }
+      100% { transform: translateX(42px); }
+    }
+    @keyframes moveGrapple {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      45% { transform: translate(175px, 10px) rotate(12deg); }
+      75% { transform: translate(160px, 16px) rotate(8deg); }
+      100% { transform: translate(145px, 8px) rotate(6deg); }
+    }
+    @keyframes moveSpecial {
+      0% { transform: translate(0, 0) scaleY(1); }
+      24% { transform: translate(-24px, 28px) scaleY(0.92); }
+      58% { transform: translate(178px, -24px) scaleY(1.04); }
+      82% { transform: translate(168px, 0) scaleY(1); }
+      100% { transform: translate(152px, 0) scaleY(1); }
+    }
+    @keyframes hurtRecoil {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(-44px, -10px) rotate(-14deg); }
+      70% { transform: translate(-28px, 4px) rotate(-8deg); }
+      100% { transform: translate(-12px, 0) rotate(-3deg); }
+    }
+
+    /* Crowd camera flashes */
+    .cam-flash { opacity: 0.18; animation: camBlink 3.4s ease-in-out infinite; }
+    @keyframes camBlink {
+      0%, 88%, 100% { opacity: 0.14; }
+      92% { opacity: 0.95; }
+    }
+
+    /* Impact star burst */
+    #impact-burst {
+      opacity: 0;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: opacity 0.12s ease;
+    }
+    .stage[data-beat="hit"][data-burst="1"] #impact-burst {
+      opacity: 1;
+      animation: burstPop 0.42s ease-out forwards;
+    }
+    @keyframes burstPop {
+      0% { transform: scale(0.35) rotate(-18deg); opacity: 1; }
+      55% { transform: scale(1.18) rotate(10deg); opacity: 1; }
+      100% { transform: scale(0.9) rotate(18deg); opacity: 0; }
+    }
+
+    /* ===================== PPV 16:9 OVERLAYS (cqw scaled) ===================== */
+    .ppv-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 10;
+    }
+    body.clip-9x16 .ppv-layer,
+    body.skin-arcade .ppv-layer { display: none; }
+
+    /* Top Score Bug */
+    .score-bug {
+      position: absolute;
+      top: 3.2cqw;
+      left: 3.2cqw;
+      right: 3.2cqw;
       display: grid;
       grid-template-columns: 1fr auto 1fr;
-      gap: 16px;
-      align-items: center;
-      background: linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0)), var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 16px 20px;
-      box-shadow: inset 0 1px 0 rgba(255,255,255,0.05);
+      gap: 0.9cqw;
+      align-items: stretch;
     }
 
-    .corner-hud {
+    .bug-panel {
+      background: rgba(14, 16, 24, 0.88);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 0.45cqw;
+      padding: 1.0cqw 1.35cqw;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 0.45cqw;
+      min-width: 0;
     }
+    .bug-panel.right { text-align: right; }
 
-    .corner-hud.right { text-align: right; }
-
-    .fighter-row {
+    .bug-top {
       display: flex;
       align-items: baseline;
       justify-content: space-between;
-      gap: 8px;
+      gap: 0.8cqw;
     }
-    .corner-hud.right .fighter-row { flex-direction: row-reverse; }
+    .bug-panel.right .bug-top { flex-direction: row-reverse; }
 
-    .fighter-name {
+    .bug-name {
       font-family: var(--font-display);
-      font-size: 24px;
-      font-weight: 700;
+      font-size: 2.35cqw;
       letter-spacing: 0.03em;
       text-transform: uppercase;
-      line-height: 1.1;
-    }
-    .corner-hud.left .fighter-name { color: var(--red-hi); }
-    .corner-hud.right .fighter-name { color: var(--blue-hi); }
-
-    .hp-num {
-      font-family: var(--font-mono);
-      font-size: 20px;
-      font-weight: 700;
-      color: var(--text);
-    }
-
-    .hp-track {
-      height: 12px;
-      background: #0a0b0e;
-      border-radius: 4px;
-      overflow: hidden;
-      border: 1px solid var(--hairline);
-    }
-
-    .hp-fill {
-      height: 100%;
-      width: 100%;
-      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-    .corner-hud.left .hp-fill { background: linear-gradient(90deg, #991b1b, var(--red)); }
-    .corner-hud.right .hp-fill {
-      background: linear-gradient(270deg, #1d4ed8, var(--blue));
-      margin-left: auto;
-    }
-
-    .hud-sub {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      gap: 8px;
-    }
-    .corner-hud.right .hud-sub { flex-direction: row-reverse; }
-
-    .pips {
-      display: inline-flex;
-      gap: 5px;
-      align-items: center;
-    }
-
-    .pip {
-      width: 9px;
-      height: 9px;
-      border-radius: 2px;
-      background: var(--gold);
-      transition: opacity 0.25s ease;
-    }
-    .pip.spent { background: var(--surface-3); opacity: 0.45; }
-
-    .clock {
-      text-align: center;
-      padding: 8px 16px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      min-width: 148px;
-    }
-
-    .clock .round-label {
-      font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--gold-hi);
-    }
-
-    .clock .sub-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-    }
-
-    /* Main Stage */
-    .stage {
-      background: linear-gradient(180deg, rgba(255,255,255,0.025), rgba(255,255,255,0)), var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 20px;
-      min-height: 360px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
-    .stage-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .beat-steps {
-      display: inline-flex;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-    }
-
-    .beat-step {
-      padding: 4px 9px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      color: var(--text-dim);
-      border: 1px solid var(--hairline);
-    }
-    .beat-step.on {
-      background: var(--gold-soft);
-      color: var(--gold-hi);
-      border-color: rgba(245, 158, 11, 0.45);
-    }
-
-    .tag-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .tag {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      padding: 4px 8px;
-      border-radius: 4px;
-      background: var(--surface-3);
-      color: var(--text);
-    }
-    .tag.gold { background: var(--gold-soft); color: var(--gold-hi); }
-    .tag.red { background: var(--red-soft); color: var(--red-hi); }
-    .tag.green { background: var(--green-soft); color: var(--green-hi); }
-
-    /* Split fighters grid */
-    .split {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
-    }
-
-    .fighter-col {
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .col-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .corner-tag {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-    }
-    .corner-tag.a { color: var(--red-hi); }
-    .corner-tag.b { color: var(--blue-hi); }
-
-    .called-badge {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      padding: 3px 7px;
-      border-radius: 4px;
-      background: var(--surface-3);
-      color: var(--text-muted);
-    }
-
-    .taunt-quote {
-      font-size: 17px;
-      font-weight: 600;
-      color: var(--text);
-      line-height: 1.4;
-      margin: 0;
-    }
-
-    /* Confessional section (Beat 2) */
-    .confessional {
-      border-top: 1px dashed var(--hairline-strong);
-      padding-top: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      animation: fadeUp 0.25s ease;
-    }
-
-    .conf-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .conf-label {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--gold-hi);
-    }
-
-    .verdict-stamp {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 4px;
-      text-transform: uppercase;
-    }
-    .verdict-stamp.bluff { background: var(--red-soft); color: var(--red-hi); }
-    .verdict-stamp.truth { background: var(--green-soft); color: var(--green-hi); }
-    .verdict-stamp.silent { background: var(--surface-3); color: var(--text-muted); }
-
-    .note-text {
-      margin: 0;
-      font-size: 13.5px;
-      color: #d1d5db;
-    }
-
-    .note-kv {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
-      color: var(--text-muted);
-    }
-
-    /* Impact section (Beat 3) */
-    .impact-row {
-      border-top: 1px solid var(--hairline);
-      padding-top: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      animation: fadeUp 0.22s ease;
-    }
-
-    .move-chip {
-      font-family: var(--font-display);
-      font-size: 20px;
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      padding: 4px 12px;
-      border-radius: 5px;
-      background: var(--surface-3);
-      color: var(--text);
-    }
-
-    .dmg-chip {
-      font-family: var(--font-mono);
-      font-size: 14px;
-      font-weight: 700;
-    }
-    .dmg-chip.hit { color: var(--red-hi); }
-    .dmg-chip.clean { color: var(--green-hi); }
-
-    /* Outcome + Commentator desk */
-    .announcer-desk {
-      background: var(--surface-2);
-      border-left: 4px solid var(--gold);
-      border-radius: 6px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      animation: fadeUp 0.25s ease;
-    }
-
-    .announcer-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--gold-hi);
-    }
-
-    .announcer-line {
-      margin: 0;
-      font-size: 16px;
-      font-weight: 600;
-      color: var(--text);
-    }
-
-    .analyst-box {
-      margin-top: 8px;
-      padding-top: 8px;
-      border-top: 1px dashed var(--hairline-strong);
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .analyst-label {
-      font-family: var(--font-mono);
-      font-size: 10.5px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-muted);
-    }
-
-    .analyst-line {
-      margin: 0;
-      font-size: 14px;
-      color: #d1d5db;
-      font-style: italic;
-    }
-
-    .special-banner {
-      padding: 10px 14px;
-      border-radius: 6px;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.16));
-      border: 1px solid rgba(245, 158, 11, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      animation: fadeUp 0.2s ease;
-    }
-
-    .special-banner strong {
-      font-family: var(--font-display);
-      font-size: 18px;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--gold-hi);
-    }
-
-    .tape-grid {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      gap: 8px 14px;
-      align-items: center;
-      padding: 12px 14px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      font-size: 13px;
-    }
-
-    .tape-k {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--text-dim);
-      text-align: center;
-    }
-
-    .tape-va { font-weight: 600; color: var(--text); text-align: left; }
-    .tape-vb { font-weight: 600; color: var(--text); text-align: right; }
-
-    .swatch-row {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .swatch {
-      width: 12px;
-      height: 12px;
-      border-radius: 3px;
-      border: 1px solid rgba(255,255,255,0.25);
-      display: inline-block;
-    }
-
-    .gear-list {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .outcome-sub {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Special panels: Intro, Mic Time, Stakes */
-    .hero-card {
-      padding: 20px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .hero-title {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 30px;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
-    .stakes-banner {
-      padding: 12px 14px;
-      background: var(--gold-soft);
-      border-radius: 6px;
-      font-size: 14px;
-      color: var(--gold-hi);
-      font-weight: 600;
-    }
-
-    .tweet-card {
-      background: #101217;
-      border: 1px solid var(--hairline-strong);
-      border-radius: 10px;
-      padding: 16px 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .tweet-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .tweet-author {
-      font-weight: 700;
-      font-size: 14px;
-    }
-    .tweet-handle {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-    .tweet-body {
-      margin: 0;
-      font-size: 16px;
-      line-height: 1.45;
-      color: var(--text);
-    }
-    .tweet-foot {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      color: var(--text-dim);
-      display: flex;
-      justify-content: space-between;
-    }
-
-    /* Controls & Timeline */
-    .controls {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 12px 16px;
-    }
-
-    .ctrl-group {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .scrubber {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
-    }
-
-    /* Highlights Rail */
-    .highlights {
-      background: var(--surface);
-      border: 1px solid var(--hairline);
-      border-radius: 10px;
-      padding: 14px 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .highlights-title {
-      font-family: var(--font-display);
-      font-size: 14px;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      margin: 0;
-    }
-
-    .clip-list {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .clip-btn {
-      font-size: 12px;
-      padding: 6px 10px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      color: var(--text);
-      font-family: var(--font-mono);
-    }
-    .clip-btn:hover { border-color: var(--gold); color: var(--gold-hi); }
-
-    .empty-drop {
-      text-align: center;
-      padding: 56px 24px;
-      border: 1px dashed var(--hairline-strong);
-      border-radius: 10px;
-      color: var(--text-muted);
-    }
-
-    /* Arena sponsor frame (corner posts, ropes, canvas mat, round & award cards) */
-    .support-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 7px 12px;
-      border-radius: 6px;
-      background: var(--gold-soft);
-      border: 1px solid rgba(245, 158, 11, 0.48);
-      color: var(--gold-hi);
-      text-decoration: none;
-      font-size: 13px;
-      font-weight: 600;
-    }
-    .support-btn:hover { background: rgba(245, 158, 11, 0.24); }
-
-    .clock-sponsor {
-      margin-top: 4px;
-      font-family: var(--font-mono);
-      font-size: 9.5px;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      color: var(--text-dim);
-    }
-
-    .arena-ring-bar {
-      display: grid;
-      grid-template-columns: auto 1fr auto;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 12px;
-      background:
-        repeating-linear-gradient(
-          180deg,
-          rgba(255,255,255,0.03) 0px,
-          rgba(255,255,255,0.03) 2px,
-          transparent 2px,
-          transparent 9px
-        ),
-        var(--surface);
-      border-top: 2px solid rgba(220, 38, 38, 0.45);
-      border-bottom: 2px solid rgba(37, 99, 235, 0.45);
-      border-radius: 8px;
-    }
-
-    .corner-post {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      text-decoration: none;
-      color: var(--text);
-    }
-
-    .corner-post img {
-      height: 30px;
-      width: auto;
-      display: block;
-      border-radius: 4px;
-    }
-
-    .corner-post .post-fallback {
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 5px 8px;
-      border-radius: 4px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline-strong);
-    }
-
-    .ropes-banner {
-      text-align: center;
-      padding: 6px 12px;
-      background: rgba(12, 13, 16, 0.72);
-      border-top: 1px solid var(--hairline-strong);
-      border-bottom: 1px solid var(--hairline-strong);
-      border-radius: 4px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      font-weight: 700;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--text-muted);
-      text-decoration: none;
+      color: #fff;
+      line-height: 1.05;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
-    .ropes-banner strong { color: var(--gold-hi); }
 
-    .round-card-bar {
+    .bug-sub {
+      font-size: 1.15cqw;
+      color: #cbd5e1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bug-bar-wrap {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 8px 12px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      border-radius: 6px;
-      font-family: var(--font-mono);
-      font-size: 11px;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      color: var(--text-muted);
+      gap: 0.7cqw;
     }
-    .round-card-bar strong { color: var(--gold-hi); }
-    .round-card-bar img { height: 24px; width: auto; display: block; border-radius: 4px; }
+    .bug-panel.right .bug-bar-wrap { flex-direction: row-reverse; }
 
-    .arena-mat-strip {
+    .bug-hp-track {
+      flex: 1;
+      height: 0.85cqw;
+      background: rgba(255, 255, 255, 0.13);
+      border-radius: 0.25cqw;
+      overflow: hidden;
+    }
+    .bug-hp-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bug-panel.right .bug-hp-fill { margin-left: auto; }
+
+    .bug-pips {
+      display: inline-flex;
+      gap: 0.35cqw;
+      align-items: center;
+    }
+    .bug-pip {
+      width: 0.72cqw;
+      height: 0.72cqw;
+      border-radius: 0.18cqw;
+      background: var(--gold);
+    }
+    .bug-pip.spent { background: rgba(255, 255, 255, 0.18); }
+
+    .bug-clock {
+      background: var(--gold);
+      color: #0b0c10;
+      border-radius: 0.45cqw;
+      padding: 0.7cqw 1.45cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 7.4cqw;
+      text-align: center;
+    }
+    .bug-clock .c-top {
+      font-family: var(--font-sub);
+      font-size: 1.1cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .bug-clock .c-big {
+      font-family: var(--font-display);
+      font-size: 3.1cqw;
+      line-height: 1.0;
+      margin: 0.15cqw 0;
+    }
+    .bug-clock .c-bot {
+      font-family: var(--font-sub);
+      font-size: 1.05cqw;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+
+    .live-pill {
+      position: absolute;
+      top: 12.1cqw;
+      left: 3.2cqw;
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-sub);
+      font-size: 1.15cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.3cqw 0.85cqw;
+      border-radius: 0.3cqw;
+    }
+
+    /* Corner sponsor credit (replaces full-width sponsor strip) */
+    .arena-ring-bar {
+      position: absolute;
+      right: 2.6cqw;
+      bottom: 2.2cqw;
+      text-align: right;
+      font-size: 1.05cqw;
+      line-height: 1.3;
+      color: rgba(244, 245, 247, 0.72);
+      text-shadow: 0 1px 4px rgba(0,0,0,0.85);
+      pointer-events: auto;
+    }
+    .arena-ring-bar a { color: inherit; text-decoration: none; }
+    .arena-ring-bar strong { color: #f4f5f7; font-weight: 700; display: block; }
+
+    /* Lower-third captions (PPV) */
+    .lower-third {
+      position: absolute;
+      left: 3.2cqw;
+      bottom: 3.4cqw;
+      width: 61cqw;
+      max-width: 66%;
+      background: rgba(12, 14, 21, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.13);
+      border-left: 0.55cqw solid var(--gold);
+      border-radius: 0.5cqw;
+      padding: 1.25cqw 1.6cqw;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      transform: translateX(-2.5cqw);
+      transition: opacity 0.25s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .lower-third.show { opacity: 1; transform: translateX(0); }
+    .lower-third.taunt { border-left-color: var(--red); }
+    .lower-third.confessional { border-left-color: var(--blue); }
+    .lower-third.call { border-left-color: var(--gold); }
+
+    .lt-head {
+      display: flex;
+      align-items: center;
+      gap: 0.8cqw;
+      margin-bottom: 0.45cqw;
+      flex-wrap: wrap;
+    }
+    .lt-badge {
+      font-family: var(--font-sub);
+      font-size: 1.1cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 0.22cqw 0.7cqw;
+      border-radius: 0.25cqw;
+      color: #fff;
+      background: var(--gold);
+    }
+    .lower-third.taunt .lt-badge { background: var(--red); }
+    .lower-third.confessional .lt-badge { background: var(--blue); }
+    .lower-third.call .lt-badge { background: var(--gold); color: #0a0b10; }
+
+    .lt-sub {
+      font-size: 1.15cqw;
+      color: #9ca3af;
+      font-style: italic;
+    }
+    .lt-who {
+      font-family: var(--font-display);
+      font-size: 1.6cqw;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+    }
+    .lt-body {
+      font-size: 1.65cqw;
+      font-weight: 600;
+      line-height: 1.32;
+      color: #f8fafc;
+    }
+    .lt-secondary {
+      margin-top: 0.55cqw;
+      padding-top: 0.5cqw;
+      border-top: 1px dashed rgba(255,255,255,0.16);
+      font-size: 1.3cqw;
+      color: #cbd5e1;
+      line-height: 1.32;
+    }
+    .lt-dual {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.2cqw;
+    }
+
+    /* Center Lock Move Reveal */
+    .lock-overlay {
+      position: absolute;
+      inset: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 12px;
-      padding: 10px 14px;
-      border-radius: 8px;
-      background:
-        radial-gradient(ellipse 65% 100% at 50% 50%, rgba(245, 158, 11, 0.06), rgba(10, 11, 14, 0.55));
-      border: 1px solid var(--hairline);
+      gap: 2.4cqw;
+      opacity: 0;
+      transform: scale(0.92);
+      transition: opacity 0.2s ease, transform 0.22s ease;
+      pointer-events: none;
+      z-index: 16;
     }
+    .lock-overlay.show { opacity: 1; transform: scale(1); }
 
-    .arena-mat-strip img {
-      height: 54px;
-      max-width: 100%;
-      width: auto;
-      display: block;
+    .lock-box {
+      background: rgba(11, 13, 20, 0.94);
+      border: 0.22cqw solid var(--border-strong);
+      border-radius: 0.6cqw;
+      padding: 1.2cqw 2.0cqw;
+      text-align: center;
+      min-width: 19cqw;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
     }
-
-    .arena-mat-strip .mat-text {
-      font-family: var(--font-display);
-      font-size: 16px;
-      letter-spacing: 0.1em;
+    .lock-box .lb-name {
+      font-family: var(--font-sub);
+      font-size: 1.2cqw;
+      letter-spacing: 0.08em;
       text-transform: uppercase;
-      color: var(--text-muted);
+      color: #9ca3af;
+    }
+    .lock-box .lb-move {
+      font-family: var(--font-display);
+      font-size: 3.1cqw;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.05;
+      margin-top: 0.2cqw;
     }
 
-    .award-card {
+    /* Damage numbers & center callouts */
+    .dmg-pop {
+      position: absolute;
+      top: 23%;
+      font-family: var(--font-display);
+      font-size: 7.4cqw;
+      color: var(--gold);
+      text-shadow: 0 0.45cqw 0 #090a0f, 0 0 1.4cqw rgba(0,0,0,0.85);
+      opacity: 0;
+      transform: translateY(2cqw) scale(0.7);
+      pointer-events: none;
+      z-index: 22;
+      transition: opacity 0.16s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .dmg-pop.left { left: 26%; }
+    .dmg-pop.right { right: 26%; }
+    .dmg-pop.center { left: 50%; transform: translate(-50%, 2cqw) scale(0.7); font-size: 5.2cqw; color: #e2e8f0; }
+    .dmg-pop.show { opacity: 1; transform: translateY(0) scale(1); }
+    .dmg-pop.center.show { opacity: 1; transform: translate(-50%, 0) scale(1); }
+
+    /* Full-stage dramatic cards (Round card, K.O., Decision, Award, Countdown, Outro) */
+    .full-card {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 4cqw;
+      background: radial-gradient(circle at 50% 48%, rgba(12,14,22,0.58), rgba(7,8,13,0.9));
+      opacity: 0;
+      pointer-events: none;
+      z-index: 28;
+      transition: opacity 0.26s ease;
+    }
+    .full-card.show { opacity: 1; }
+    .fc-kicker {
+      font-family: var(--font-sub);
+      font-size: 1.7cqw;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .fc-big {
+      font-family: var(--font-display);
+      font-size: 12cqw;
+      line-height: 0.96;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--gold);
+      text-shadow: 0 0.6cqw 0 rgba(0,0,0,0.85);
+      margin: 0.6cqw 0;
+    }
+    .fc-big.medium { font-size: 6.4cqw; color: #fff; }
+    .fc-sub {
+      font-size: 2.1cqw;
+      font-weight: 600;
+      color: #e5e7eb;
+      max-width: 78%;
+    }
+    .fc-sponsor {
+      margin-top: 2cqw;
+      font-family: var(--font-sub);
+      font-size: 1.45cqw;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      padding: 0.45cqw 1.2cqw;
+      border-radius: 99px;
+      border: 1px solid rgba(245,183,43,0.45);
+      background: rgba(15,17,24,0.8);
+    }
+
+    /* ===================== 9:16 VERTICAL CLIP OVERLAYS ===================== */
+    .clip-layer {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 14;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    body.clip-9x16 .clip-layer { display: flex; }
+
+    .clip-top {
+      padding: 4.5cqw 5cqw 2cqw;
+      display: flex;
+      flex-direction: column;
+      gap: 2.4cqw;
+      background: linear-gradient(180deg, rgba(8,9,13,0.96) 70%, transparent);
+    }
+    .clip-brand-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      flex-wrap: wrap;
-      padding: 11px 14px;
-      border-radius: 8px;
-      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(20, 22, 28, 0.92));
-      border: 1px solid rgba(245, 158, 11, 0.52);
-      animation: fadeUp 0.2s ease;
+      gap: 2cqw;
     }
-
-    .award-card.ko-award {
-      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22), rgba(245, 158, 11, 0.14));
-      border-color: rgba(248, 113, 113, 0.55);
-    }
-
-    .award-title {
+    .clip-league {
       font-family: var(--font-display);
-      font-size: 18px;
-      font-weight: 700;
+      font-size: 4.2cqw;
       letter-spacing: 0.05em;
       text-transform: uppercase;
-      color: var(--gold-hi);
+      color: #fff;
+    }
+    .clip-pill {
+      background: var(--red);
+      color: #fff;
+      font-family: var(--font-sub);
+      font-size: 3.1cqw;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      padding: 0.8cqw 2.4cqw;
+      border-radius: 1.2cqw;
+      text-transform: uppercase;
     }
 
-    .award-sub {
-      font-family: var(--font-mono);
-      font-size: 11.5px;
+    .clip-vs-row {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 2.2cqw;
+    }
+    .clip-fighter { display: flex; flex-direction: column; gap: 1.2cqw; min-width: 0; }
+    .clip-fighter.right { text-align: right; }
+    .clip-fname {
+      font-family: var(--font-display);
+      font-size: 5.5cqw;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .clip-hp-track {
+      height: 2.3cqw;
+      background: rgba(255,255,255,0.16);
+      border-radius: 0.8cqw;
+      overflow: hidden;
+    }
+    .clip-hp-fill {
+      height: 100%;
+      width: 100%;
+      transition: width 0.5s ease;
+    }
+    .clip-fighter.right .clip-hp-fill { margin-left: auto; }
+    .clip-vs {
+      font-family: var(--font-display);
+      font-size: 4.2cqw;
+      color: var(--gold);
+    }
+
+    .clip-bottom {
+      padding: 2cqw 5cqw 4.5cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2.8cqw;
+      background: linear-gradient(0deg, rgba(8,9,13,0.98) 72%, transparent);
+    }
+    .clip-caption-box {
+      text-align: center;
+      width: 100%;
+      min-height: 18cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 1.4cqw;
+    }
+    .clip-cap-label {
+      font-family: var(--font-sub);
+      font-size: 3.1cqw;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9ca3af;
+    }
+    .clip-cap-text {
+      display: inline;
+      font-family: var(--font-sans);
+      font-weight: 800;
+      font-size: 4.8cqw;
+      line-height: 1.32;
+      padding: 0.45cqw 2.0cqw;
+      border-radius: 1.2cqw;
+      box-decoration-break: clone;
+      -webkit-box-decoration-break: clone;
+      color: #fff;
+      background: var(--red);
+    }
+    .clip-cap-text.confessional { background: var(--blue); color: #fff; }
+    .clip-cap-text.call { background: var(--gold); color: #090a0f; }
+
+    .clip-foot-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 2cqw;
+    }
+    .clip-schedule {
+      background: #fff;
+      color: #090a0f;
+      font-weight: 700;
+      font-size: 3.1cqw;
+      padding: 1.2cqw 3.2cqw;
+      border-radius: 99px;
+    }
+    .clip-handle {
+      font-weight: 700;
+      font-size: 3.3cqw;
+      color: #e5e7eb;
+    }
+    .clip-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 1.2cqw;
+      background: rgba(255,255,255,0.12);
+    }
+    .clip-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--gold);
+      transition: width 0.35s linear;
+    }
+
+    body.clip-9x16 .dmg-pop { top: 23%; font-size: 11.2cqw; }
+    body.clip-9x16 .dmg-pop.left { left: 16%; }
+    body.clip-9x16 .dmg-pop.right { right: 16%; }
+    body.clip-9x16 .fc-big { font-size: 20cqw; }
+    body.clip-9x16 .fc-big.medium { font-size: 10cqw; }
+    body.clip-9x16 .fc-kicker { font-size: 3.6cqw; }
+    body.clip-9x16 .fc-sub { font-size: 4.2cqw; }
+    body.clip-9x16 .fc-sponsor { font-size: 3.1cqw; }
+    body.clip-9x16 .lock-box { min-width: 38cqw; padding: 2.5cqw 3cqw; }
+    body.clip-9x16 .lock-box .lb-name { font-size: 2.8cqw; }
+    body.clip-9x16 .lock-box .lb-move { font-size: 6cqw; }
+
+    /* ===================== ARCADE SKIN (?skin=arcade) ===================== */
+    .arcade-layer {
+      display: none;
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 15;
+      font-family: var(--font-arcade);
+    }
+    body.skin-arcade:not(.clip-9x16) .arcade-layer { display: block; }
+
+    .arcade-scanlines {
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        0deg,
+        rgba(0,0,0,0.16) 0px,
+        rgba(0,0,0,0.16) 1px,
+        transparent 1px,
+        transparent 3px
+      );
+      pointer-events: none;
+    }
+    .arc-hud {
+      position: absolute;
+      top: 2.6cqw;
+      left: 2.6cqw;
+      right: 2.6cqw;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 1.2cqw;
+      align-items: center;
+    }
+    .arc-side { display: flex; align-items: center; gap: 1cqw; min-width: 0; }
+    .arc-side.right { flex-direction: row-reverse; text-align: right; }
+    .arc-portrait {
+      width: 5.4cqw;
+      height: 5.4cqw;
+      border: 0.28cqw solid #fff;
+      background: #141824;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+    .arc-bar-col { flex: 1; display: flex; flex-direction: column; gap: 0.5cqw; min-width: 0; }
+    .arc-name { font-size: 1.25cqw; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-shadow: 0.18cqw 0.18cqw 0 #000; }
+    .arc-hp-outer {
+      height: 1.9cqw;
+      border: 0.25cqw solid #fff;
+      background: #2b0f14;
+      overflow: hidden;
+    }
+    .arc-hp-fill {
+      height: 100%;
+      width: 100%;
+      background: repeating-linear-gradient(90deg, #facc15 0px, #facc15 6px, #eab308 6px, #eab308 10px);
+      transition: width 0.45s ease;
+    }
+    .arc-side.right .arc-hp-fill { margin-left: auto; }
+    .arc-timer {
+      font-size: 2.8cqw;
+      color: #facc15;
+      text-shadow: 0.25cqw 0.25cqw 0 #b91c1c;
+      padding: 0.6cqw 1.2cqw;
+      border: 0.25cqw solid #facc15;
+      background: rgba(0,0,0,0.75);
+    }
+    .arc-bubble {
+      position: absolute;
+      top: 15cqw;
+      max-width: 40cqw;
+      padding: 1.1cqw 1.4cqw;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      font-size: 1.45cqw;
+      line-height: 1.3;
+      border-radius: 1cqw;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+    }
+    .arc-bubble.show { opacity: 1; }
+    .arc-bubble.speech { left: 4cqw; background: #fff; color: #0b0c10; border: 0.25cqw solid #0b0c10; }
+    .arc-bubble.thought { right: 4cqw; background: rgba(15, 23, 42, 0.92); color: #bfdbfe; border: 0.25cqw dashed #60a5fa; }
+    .arc-ticker {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.88);
+      border-top: 0.2cqw solid #facc15;
+      padding: 0.85cqw 2cqw;
+      font-size: 1.15cqw;
+      color: #fef08a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* ===================== CONTROLS & BELOW-STAGE ===================== */
+    .controls-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .ctrl-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .step-readout { font-size: 12.5px; color: var(--muted); }
+
+    /* Exchange tracker (15 segments grouped by round) */
+    .tracker-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+    .tracker-round {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+      min-width: 96px;
+    }
+    .tracker-rlabel {
+      font-family: var(--font-sub);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-right: 4px;
+      text-transform: uppercase;
+    }
+    .tracker-seg {
+      flex: 1;
+      height: 9px;
+      border-radius: 3px;
+      border: none;
+      padding: 0;
+      background: rgba(255,255,255,0.12);
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.12s ease;
+    }
+    .tracker-seg:hover { background: rgba(255,255,255,0.3); transform: scaleY(1.25); }
+    .tracker-seg.done { background: rgba(245,183,43,0.42); }
+    .tracker-seg.current { background: var(--gold); }
+
+    .below-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* Tale of the tape (3-column table under the stage) */
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+    }
+    .panel-title {
+      margin: 0 0 12px;
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
       color: var(--text);
     }
 
-    .award-sponsor {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      text-decoration: none;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
-      font-size: 11px;
-      text-transform: uppercase;
+    .tape-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
     }
+    .tape-table th, .tape-table td {
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .tape-table tr:last-child td { border-bottom: none; }
+    .tape-table th { font-family: var(--font-display); font-size: 18px; letter-spacing: 0.04em; text-transform: uppercase; font-weight: 400; }
+    .tape-table .col-a { text-align: left; }
+    .tape-table .col-mid { text-align: center; color: var(--muted); font-size: 12.5px; width: 30%; }
+    .tape-table .col-b { text-align: right; }
 
-    .award-sponsor img { height: 26px; width: auto; display: block; border-radius: 4px; }
-
-    .commissioner-card {
+    /* Clip list */
+    .clip-list { display: flex; flex-wrap: wrap; gap: 7px; }
+    .clip-chip {
       background: var(--surface-2);
-      border-left: 4px solid var(--red);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .clip-chip:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* Post-fight cards under stage */
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+    .sub-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 16px 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 6px;
+    }
+    .sub-kicker {
+      font-family: var(--font-sub);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--gold);
+    }
+    .sub-quote { margin: 0; font-size: 14px; line-height: 1.45; color: var(--text); }
+    .sub-meta { font-size: 12px; color: var(--muted); }
+
+    details.bout-info {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+    details.bout-info summary { cursor: pointer; font-weight: 600; color: var(--text); }
+    details.bout-info .info-grid {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
     }
 
     .donation-end-card {
       text-align: center;
       padding: 10px 14px;
-      border-radius: 6px;
-      background: var(--surface-2);
-      border: 1px solid var(--hairline);
-      font-family: var(--font-mono);
-      font-size: 12px;
-      color: var(--text-muted);
+      border-radius: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 13px;
+      color: var(--muted);
     }
-    .donation-end-card a {
-      color: var(--gold-hi);
-      font-weight: 700;
-      text-decoration: none;
-    }
-    .donation-end-card a:hover { text-decoration: underline; }
+    .donation-end-card a { color: var(--gold); font-weight: 700; text-decoration: none; }
 
-    /* 9:16 Vertical Clip preview mode */
-    body.clip-9x16 .app {
-      max-width: 430px;
-      padding: 12px 12px 32px;
-      gap: 10px;
-    }
-    body.clip-9x16 .scoreboard { grid-template-columns: 1fr; gap: 10px; padding: 12px; text-align: left; }
-    body.clip-9x16 .corner-hud.right { text-align: left; }
-    body.clip-9x16 .corner-hud.right .fighter-row,
-    body.clip-9x16 .corner-hud.right .hud-sub { flex-direction: row; }
-    body.clip-9x16 .corner-hud.right .hp-fill { margin-left: 0; }
-    body.clip-9x16 .split { grid-template-columns: 1fr; gap: 10px; }
-    body.clip-9x16 .arena-ring-bar { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
-    body.clip-9x16 .arena-ring-bar > :nth-child(3) { justify-self: end; }
-    body.clip-9x16 .ropes-banner { grid-column: 1 / -1; order: 3; font-size: 10px; }
-    body.clip-9x16 .corner-post img { height: 26px; }
-    body.clip-9x16 .arena-mat-strip img { height: 46px; }
-    body.clip-9x16 .fighter-name { font-size: 19px; }
-    body.clip-9x16 .taunt-quote { font-size: 15px; }
-
-    .hidden { display: none !important; }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
-      to { opacity: 1; transform: translateY(0); }
+    /* Responsive polish for 390px phones */
+    @media (max-width: 640px) {
+      .page { padding: 10px 10px 44px; gap: 10px; }
+      .brand-link { font-size: 21px; }
+      .nav-btn, .file-label { padding: 5px 8px; font-size: 11.5px; }
+      .tape-table { font-size: 12.5px; }
+      .tape-table th { font-size: 15px; }
+      .controls-bar { padding: 8px 10px; }
+      .tracker-wrap { padding: 8px 10px; gap: 8px; }
     }
 
-    @media (max-width: 780px) {
-      .scoreboard { grid-template-columns: 1fr; text-align: left; }
-      .corner-hud.right { text-align: left; }
-      .corner-hud.right .fighter-row,
-      .corner-hud.right .hud-sub { flex-direction: row; }
-      .corner-hud.right .hp-fill { margin-left: 0; }
-      .split { grid-template-columns: 1fr; }
-      .arena-ring-bar { grid-template-columns: 1fr 1fr; }
-      .ropes-banner { grid-column: 1 / -1; order: 3; }
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+      }
+      .stage.shake, .stage-flash.pop, .f-bob, .cam-flash { animation: none !important; }
+      .stage-flash { display: none !important; }
     }
   </style>
 </head>
 <body>
-  <main class="app">
+  <main class="page">
     <header class="topbar">
-      <div class="brand">
-        <h1>AI Fight League</h1>
-        <span class="meta" id="bout-meta">No bout loaded</span>
-      </div>
-      <div class="toolbar">
-        <a id="btn-support" class="support-btn hidden" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
-        <button id="btn-clip" type="button" title="Preview 9:16 vertical clip framing">9:16 Clip</button>
-        <button id="btn-voice" type="button" title="Toggle Web Speech API broadcast voice">Voice: OFF</button>
-        <button id="btn-mode" type="button" title="Switch between 3-beat drama reveal and full exchange">3-Beat Reveal</button>
-        <label class="file-label" for="file-input">Load Bout JSON</label>
-        <input id="file-input" type="file" accept=".json,application/json">
-      </div>
+      <a class="brand-link" id="brand-title" href="#">AI FIGHT LEAGUE</a>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <a class="nav-btn active" id="nav-replay" href="#">Replay</a>
+        <a class="nav-btn" id="nav-rankings" href="rankings.html">Rankings</a>
+        <button class="nav-btn" id="btn-clip" type="button">9:16 Clip</button>
+        <button class="nav-btn" id="btn-voice" type="button">Voice</button>
+        <a class="nav-btn support-btn hidden" id="btn-support" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
+        <label class="file-label" for="file-input">Load JSON</label>
+        <input id="file-input" type="file" accept=".json,application/json" />
+      </nav>
     </header>
 
-    <section class="scoreboard" aria-label="Fight scoreboard">
-      <div class="corner-hud left">
-        <div class="fighter-row">
-          <div class="fighter-name" id="name-a">Fighter A</div>
-          <div class="hp-num"><span id="hp-a">100</span> HP</div>
-        </div>
-        <div class="hp-track"><div class="hp-fill" id="bar-a"></div></div>
-        <div class="hud-sub">
-          <span class="pips" id="pips-a"></span>
-          <span id="stat-a">—</span>
-        </div>
-      </div>
+    <section class="stage-shell">
+      <div class="stage" id="stage" data-beat="idle">
+        <!-- Arena SVG -->
+        <svg id="arena-svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" role="img" aria-label="AI Fight League Arena">
+          <defs>
+            <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#090b11" />
+              <stop offset="62%" stop-color="#141824" />
+              <stop offset="100%" stop-color="#0b0d14" />
+            </linearGradient>
+            <linearGradient id="spotGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.16" />
+              <stop offset="70%" stop-color="#ffffff" stop-opacity="0.06" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </linearGradient>
+            <radialGradient id="matGrad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#272c3d" />
+              <stop offset="75%" stop-color="#151822" />
+              <stop offset="100%" stop-color="#0d0f17" />
+            </radialGradient>
+          </defs>
 
-      <div class="clock">
-        <div class="round-label" id="clock-round">PRE-FIGHT</div>
-        <div class="sub-label" id="clock-sub">Ready</div>
-        <div class="clock-sponsor" id="clock-sponsor"></div>
-      </div>
+          <rect width="1600" height="900" fill="url(#bgGrad)" />
+          <g id="crowd-layer"></g>
 
-      <div class="corner-hud right">
-        <div class="fighter-row">
-          <div class="fighter-name" id="name-b">Fighter B</div>
-          <div class="hp-num"><span id="hp-b">100</span> HP</div>
+          <!-- Spotlight cone -->
+          <polygon points="440,0 1160,0 1320,860 280,860" fill="url(#spotGrad)" />
+
+          <!-- Ring ropes -->
+          <line x1="70" y1="538" x2="1530" y2="538" stroke="#4f6ef7" stroke-opacity="0.55" stroke-width="4" />
+          <line x1="70" y1="576" x2="1530" y2="576" stroke="#94a3b8" stroke-opacity="0.32" stroke-width="3" />
+          <line x1="70" y1="614" x2="1530" y2="614" stroke="#e53935" stroke-opacity="0.62" stroke-width="4" />
+
+          <!-- Elliptical mat -->
+          <ellipse cx="800" cy="765" rx="640" ry="125" fill="url(#matGrad)" stroke="rgba(255,255,255,0.22)" stroke-width="3" />
+          <ellipse cx="800" cy="765" rx="240" ry="48" fill="none" stroke="#f5b72b" stroke-opacity="0.5" stroke-width="3" />
+          <text id="mat-league-text" x="800" y="777" text-anchor="middle" font-family="Anton, Impact, sans-serif" font-size="42" letter-spacing="6" fill="#f5b72b" fill-opacity="0.24">AI FIGHT LEAGUE</text>
+          <text id="mat-sponsor-text" x="800" y="805" text-anchor="middle" font-family="Oswald, sans-serif" font-size="18" letter-spacing="4" fill="#cbd5e1" fill-opacity="0.24"></text>
+
+          <!-- Fighter A (x=540 facing right) -->
+          <g id="fighter-a" transform="translate(540, 445)"></g>
+          <!-- Fighter B (x=1060 mirrored facing left) -->
+          <g id="fighter-b" transform="translate(1060, 445) scale(-1, 1)"></g>
+
+          <!-- Impact star burst -->
+          <g id="impact-burst" transform="translate(800, 560)">
+            <polygon points="0,-78 20,-24 76,-34 32,8 68,54 14,30 -12,78 -24,24 -76,28 -30,-10 -62,-56 -12,-28" fill="#fef08a" stroke="#f59e0b" stroke-width="4" />
+            <polygon points="0,-42 12,-12 42,-16 18,6 36,30 8,16 -8,42 -14,12 -42,14 -16,-6 -34,-30 -6,-14" fill="#ffffff" />
+          </g>
+        </svg>
+
+        <div class="stage-flash" id="stage-flash"></div>
+
+        <!-- PPV 16:9 Layer -->
+        <div class="ppv-layer">
+          <div class="score-bug">
+            <div class="bug-panel left">
+              <div class="bug-top">
+                <div class="bug-name" id="ppv-name-a">FIGHTER A</div>
+                <div class="bug-pips" id="ppv-pips-a"></div>
+              </div>
+              <div class="bug-sub" id="ppv-sub-a">—</div>
+              <div class="bug-bar-wrap">
+                <div class="bug-hp-track"><div class="bug-hp-fill" id="ppv-bar-a"></div></div>
+              </div>
+            </div>
+
+            <div class="bug-clock">
+              <div class="c-top" id="ppv-clk-top">ROUND</div>
+              <div class="c-big" id="ppv-clk-big">1</div>
+              <div class="c-bot" id="ppv-clk-bot">EX 1</div>
+            </div>
+
+            <div class="bug-panel right">
+              <div class="bug-top">
+                <div class="bug-name" id="ppv-name-b">FIGHTER B</div>
+                <div class="bug-pips" id="ppv-pips-b"></div>
+              </div>
+              <div class="bug-sub" id="ppv-sub-b">—</div>
+              <div class="bug-bar-wrap">
+                <div class="bug-hp-track"><div class="bug-hp-fill" id="ppv-bar-b"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="live-pill" id="live-pill">● REPLAY</div>
+          <div class="arena-ring-bar" id="corner-sponsor"></div>
+          <div class="lower-third" id="lower-third"></div>
         </div>
-        <div class="hp-track"><div class="hp-fill" id="bar-b"></div></div>
-        <div class="hud-sub">
-          <span class="pips" id="pips-b"></span>
-          <span id="stat-b">—</span>
+
+        <!-- 9:16 Vertical Clip Layer -->
+        <div class="clip-layer">
+          <div class="clip-top">
+            <div class="clip-brand-row">
+              <div class="clip-league" id="clip-league">AI FIGHT LEAGUE</div>
+              <div class="clip-pill" id="clip-pill">R1 · LIVE</div>
+            </div>
+            <div class="clip-vs-row">
+              <div class="clip-fighter left">
+                <div class="clip-fname" id="clip-name-a">A</div>
+                <div class="clip-hp-track"><div class="clip-hp-fill" id="clip-bar-a"></div></div>
+              </div>
+              <div class="clip-vs">VS</div>
+              <div class="clip-fighter right">
+                <div class="clip-fname" id="clip-name-b">B</div>
+                <div class="clip-hp-track"><div class="clip-hp-fill" id="clip-bar-b"></div></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="clip-bottom">
+            <div class="clip-caption-box">
+              <div class="clip-cap-label" id="clip-cap-label"></div>
+              <div><span class="clip-cap-text" id="clip-cap-text"></span></div>
+            </div>
+            <div class="clip-foot-row">
+              <div class="clip-schedule">Fight night · Fridays</div>
+              <div class="clip-handle" id="clip-handle">@AIFightLeague</div>
+            </div>
+          </div>
+
+          <div class="clip-progress"><div class="clip-progress-fill" id="clip-progress-fill"></div></div>
         </div>
+
+        <!-- Arcade Skin Layer (?skin=arcade) -->
+        <div class="arcade-layer">
+          <div class="arcade-scanlines"></div>
+          <div class="arc-hud">
+            <div class="arc-side left">
+              <div class="arc-portrait" id="arc-port-a"></div>
+              <div class="arc-bar-col">
+                <div class="arc-name" id="arc-name-a">P1</div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill" id="arc-bar-a"></div></div>
+              </div>
+            </div>
+            <div class="arc-timer" id="arc-timer">R1</div>
+            <div class="arc-side right">
+              <div class="arc-portrait" id="arc-port-b"></div>
+              <div class="arc-bar-col">
+                <div class="arc-name" id="arc-name-b">P2</div>
+                <div class="arc-hp-outer"><div class="arc-hp-fill" id="arc-bar-b"></div></div>
+              </div>
+            </div>
+          </div>
+          <div class="arc-bubble speech" id="arc-speech"></div>
+          <div class="arc-bubble thought" id="arc-thought"></div>
+          <div class="arc-ticker" id="arc-ticker">INSERT COIN · PRESS PLAY</div>
+        </div>
+
+        <!-- Shared Overlays (Move Lock, Damage Pops, Full-Stage Cards) -->
+        <div class="lock-overlay" id="lock-overlay">
+          <div class="lock-box"><div class="lb-name" id="lock-name-a">A</div><div class="lb-move" id="lock-move-a">STRIKE</div></div>
+          <div class="lock-box"><div class="lb-name" id="lock-name-b">B</div><div class="lb-move" id="lock-move-b">BLOCK</div></div>
+        </div>
+
+        <div class="dmg-pop left" id="dmg-a"></div>
+        <div class="dmg-pop right" id="dmg-b"></div>
+        <div class="dmg-pop center" id="dmg-center"></div>
+
+        <div class="full-card" id="full-card"></div>
       </div>
     </section>
 
-    <section class="arena-ring-bar" id="arena-ring-bar" aria-label="Arena ring sponsors"></section>
-
-    <section class="stage" id="stage" aria-live="polite">
-      <div class="empty-drop">
-        <p>Load any <code>afl.bout/1</code> JSON log (or run <code>python3 -m afl replay logs/bout.json</code>) to start the broadcast.</p>
-      </div>
-    </section>
-
-    <nav class="controls" aria-label="Playback controls">
+    <!-- Controls -->
+    <section class="controls-bar" aria-label="Playback controls">
       <div class="ctrl-group">
-        <button id="btn-prev" type="button">← Prev</button>
-        <button id="btn-next" type="button" class="primary">Next →</button>
-        <button id="btn-auto" type="button">Auto-Play</button>
+        <button class="nav-btn" id="btn-prev" type="button">← Prev</button>
+        <button class="nav-btn active" id="btn-play" type="button">Play</button>
+        <button class="nav-btn" id="btn-next" type="button">Next →</button>
+        <button class="nav-btn" id="btn-speed" type="button">1x</button>
+        <button class="nav-btn" id="btn-3beat" type="button">Full Fight</button>
       </div>
-      <div class="scrubber" id="step-counter">Step 0 / 0 · Keys: ← → Space</div>
-    </nav>
+      <div class="step-readout" id="step-readout">Ready</div>
+    </section>
 
-    <section class="highlights" id="highlights-box">
-      <h2 class="highlights-title">Clip Reel &amp; Show Moments</h2>
-      <div class="clip-list" id="clip-list"></div>
+    <!-- 15-segment Exchange Tracker -->
+    <section class="tracker-wrap" id="tracker-wrap" aria-label="Exchange tracker"></section>
+
+    <!-- Below-Stage Content -->
+    <section class="below-stage">
+      <div class="panel" id="tape-panel">
+        <table class="tape-table" id="tape-table"></table>
+      </div>
+
+      <div class="panel" id="clips-panel">
+        <h2 class="panel-title">Highlights &amp; Moments</h2>
+        <div class="clip-list" id="clip-list"></div>
+      </div>
+
+      <div class="panel hidden" id="post-panel">
+        <h2 class="panel-title">Post-Fight</h2>
+        <div class="post-grid" id="post-grid"></div>
+      </div>
+
+      <details class="bout-info" id="bout-info">
+        <summary>Bout info</summary>
+        <div class="info-grid" id="bout-info-body"></div>
+      </details>
+
+      <div class="donation-end-card hidden" id="donation-end-card"></div>
     </section>
   </main>
 
@@ -1044,111 +1372,23 @@
   </script>
   <script>
     (function () {
+      const LEAGUE_NAME = 'AI Fight League';
+      const LEAGUE_HANDLE = 'AIFightLeague';
+
       const $ = (id) => document.getElementById(id);
+      const params = new URLSearchParams(window.location.search);
+      const REDUCED_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
       let bout = null;
       let timeline = [];
       let cursor = 0;
-      let threeBeat = true;
-      let voiceOn = false;
-      let autoTimer = null;
-
-      const DEFAULT_SPONSORS = {
-        league_handle: '@AIFightLeague',
-        donation_url: '',
-        donation_short_url: '',
-        slots: {
-          mat_center: { name: '@AIFightLeague', image: '', tagline: 'AI Fight League Official Canvas', url: '', is_placeholder: true },
-          ropes: { name: '@AIFightLeague', image: '', tagline: 'CONFESSIONALS OPEN · BLIND MOVES · @AIFightLeague', url: '', is_placeholder: true },
-          corner_red: { name: '@AIFightLeague', image: '', tagline: 'Red Corner', url: '', is_placeholder: true },
-          corner_blue: { name: '@AIFightLeague', image: '', tagline: 'Blue Corner', url: '', is_placeholder: true },
-          round_card: { name: '@AIFightLeague', image: '', tagline: 'Official Fight Night Broadcast', url: '', is_placeholder: true },
-          ko_of_the_night: { name: '@AIFightLeague', image: '', tagline: 'Performance Bonus', url: '', is_placeholder: true },
-          bluff_of_the_night: { name: '@AIFightLeague', image: '', tagline: 'Mind-Game Bonus', url: '', is_placeholder: true }
-        }
-      };
-
-      const sponsorCfg = window.__AFL_SPONSORS__ || DEFAULT_SPONSORS;
-      function getSlot(key) {
-        return (sponsorCfg.slots && sponsorCfg.slots[key]) || DEFAULT_SPONSORS.slots[key];
-      }
-      function slotImg(slot) {
-        return (slot && (slot.image_data_uri || slot.image)) || '';
-      }
-      function wrapSponsorLink(url, cls, innerHtml) {
-        if (url) {
-          return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${innerHtml}</a>`;
-        }
-        return `<div class="${cls}">${innerHtml}</div>`;
-      }
-
-      function initSponsorsAndDonations() {
-        const red = getSlot('corner_red');
-        const blue = getSlot('corner_blue');
-        const ropes = getSlot('ropes');
-        const redImg = slotImg(red);
-        const blueImg = slotImg(blue);
-
-        const redHtml = wrapSponsorLink(
-          red.url, 'corner-post',
-          redImg ? `<img src="${esc(redImg)}" alt="${esc(red.name)}">` : `<span class="post-fallback">${esc(red.name)}</span>`
-        );
-        const blueHtml = wrapSponsorLink(
-          blue.url, 'corner-post',
-          blueImg ? `<img src="${esc(blueImg)}" alt="${esc(blue.name)}">` : `<span class="post-fallback">${esc(blue.name)}</span>`
-        );
-        const ropeText = ropes.tagline || ropes.name;
-        const ropesHtml = wrapSponsorLink(
-          ropes.url, 'ropes-banner',
-          `<strong>${esc(ropes.name)}</strong>${ropeText && ropeText !== ropes.name ? ' · ' + esc(ropeText) : ''}`
-        );
-        $('arena-ring-bar').innerHTML = redHtml + ropesHtml + blueHtml;
-
-        if (sponsorCfg.donation_url) {
-          const btn = $('btn-support');
-          btn.href = sponsorCfg.donation_url;
-          btn.classList.remove('hidden');
-        }
-      }
-
-      function renderMatStrip() {
-        const mat = getSlot('mat_center');
-        const img = slotImg(mat);
-        const inner = img
-          ? `<img src="${esc(img)}" alt="${esc(mat.name)}">`
-          : `<span class="mat-text">${esc(mat.name)}</span>`;
-        return wrapSponsorLink(mat.url, 'arena-mat-strip', inner);
-      }
-
-      function renderAwardCard(kind, info) {
-        const slotKey = kind === 'ko' ? 'ko_of_the_night' : 'bluff_of_the_night';
-        const sp = getSlot(slotKey);
-        const img = slotImg(sp);
-        const title = kind === 'ko' ? 'KO OF THE NIGHT' : 'BLUFF OF THE NIGHT';
-        const spHtml = wrapSponsorLink(
-          sp.url, 'award-sponsor',
-          `<span>Presented by <strong>${esc(sp.name)}</strong></span>${img ? `<img src="${esc(img)}" alt="${esc(sp.name)}">` : ''}`
-        );
-        return `
-          <div class="award-card ${kind === 'ko' ? 'ko-award' : ''}">
-            <div>
-              <div class="award-title">${title}</div>
-              <div class="award-sub">${esc(info)}</div>
-            </div>
-            ${spHtml}
-          </div>
-        `;
-      }
-
-      function renderDonationEndCard() {
-        if (!sponsorCfg.donation_url) return '';
-        const shortUrl = sponsorCfg.donation_short_url || sponsorCfg.donation_url;
-        return `
-          <div class="donation-end-card">
-            Keep the fights going: <a href="${esc(sponsorCfg.donation_url)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl)}</a>
-          </div>
-        `;
-      }
+      let playing = false;
+      let speed = 1;
+      let fullFightMode = true; // true = smart confessionals on key moments; false = every beat
+      let voiceOn = params.get('voice') === '1';
+      let phaseTimers = [];
+      let countdownTimer = null;
+      let autoStopIndex = null;
 
       function esc(s) {
         return String(s ?? '')
@@ -1162,75 +1402,292 @@
         if (!id) return 'Fighter';
         let raw = id.includes('/') ? id.split('/').slice(1).join('/') : id;
         raw = raw.split(':')[0];
+        const low = raw.toLowerCase();
+        if (low.includes('luna')) return 'Luna';
+        if (low.includes('flash')) return 'Flashpoint';
+        if (low.includes('opus')) return 'Opus';
+        if (low.includes('haiku')) return 'Haiku';
+        if (low.includes('sonnet')) return 'Sonnet';
+        if (low.includes('astra')) return 'Astra';
+        if (low.includes('carbon')) return 'Carbon';
+        if (low.includes('grok')) return 'Grok';
+        const parts = raw.split('-').filter(Boolean);
+        return parts[parts.length - 1].replace(/^./, (c) => c.toUpperCase());
+      }
+
+      function displayModelName(id) {
+        if (!id) return 'Fighter';
+        let raw = id.includes('/') ? id.split('/').slice(1).join('/') : id;
+        raw = raw.split(':')[0];
         const map = {
-          gpt: 'GPT', deepseek: 'DeepSeek', openai: 'OpenAI', anthropic: 'Anthropic',
-          claude: 'Claude', gemini: 'Gemini', grok: 'Grok', qwen4: 'Qwen 4',
-          kimi: 'Kimi', mistral: 'Mistral', v4: 'V4', 'v4.1': 'V4.1'
+          gpt: 'GPT', deepseek: 'DeepSeek', claude: 'Claude', gemini: 'Gemini',
+          grok: 'Grok', qwen4: 'Qwen 4', kimi: 'Kimi', mistral: 'Mistral',
+          v4: 'V4', 'v4.1': 'V4.1'
         };
         const parts = raw.split('-');
         const out = [];
         for (let i = 0; i < parts.length; i++) {
-          const p = parts[i], low = p.toLowerCase();
-          if (low === 'gpt' && i + 1 < parts.length && /^\d/.test(parts[i + 1])) {
+          const p = parts[i], l = p.toLowerCase();
+          if (l === 'gpt' && i + 1 < parts.length && /^\d/.test(parts[i + 1])) {
             out.push('GPT-' + parts[++i]);
-          } else if (map[low]) {
-            out.push(map[low]);
-          } else if (/^\d/.test(p)) {
-            out.push(p);
-          } else {
-            out.push(p.charAt(0).toUpperCase() + p.slice(1));
-          }
+          } else if (map[l]) out.push(map[l]);
+          else if (/^\d/.test(p)) out.push(p);
+          else out.push(p.charAt(0).toUpperCase() + p.slice(1));
         }
         return out.join(' ');
       }
 
-      function handleFor(id) {
-        return '@' + (id || 'fighter').split('/').pop().replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase();
+      // Deterministic PRNG seeded from string
+      function seededRng(str) {
+        let h = 2166136261 >>> 0;
+        for (let i = 0; i < str.length; i++) {
+          h ^= str.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return function () {
+          h += 0x6D2B79F5;
+          let t = Math.imul(h ^ (h >>> 15), 1 | h);
+          t ^= t + Math.imul(t ^ (t >>> 7), 61 | t);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
       }
 
-      function speakQueue(items) {
-        if (!voiceOn || !('speechSynthesis' in window) || !items.length) return;
+      // Shared fighter palette + visor generator (also copied in web/rankings.html)
+      function fighterStyle(modelId, tapeCard, avoidHue) {
+        const key = String(modelId || '').toLowerCase();
+        if (key.includes('gpt-6-luna') || key.includes('luna')) {
+          return { body: '#4f6ef7', dark: '#27368f', chest: '#c7d2fe', glove: '#dbeafe', accent: '#67e8f9', visor: 'crescent', hue: 229 };
+        }
+        if (key.includes('deepseek-v4.1-flash') || key.includes('flashpoint') || key.includes('flash')) {
+          return { body: '#e53935', dark: '#8c1d1d', chest: '#fecaca', glove: '#fed7aa', accent: '#fbbf24', visor: 'zigzag', hue: 1 };
+        }
+        const outfit = tapeCard && tapeCard.outfit;
+        const rng = seededRng(key || 'fighter');
+        let hue = Math.floor(rng() * 360);
+        if (typeof avoidHue === 'number') {
+          const dist = Math.min(Math.abs(hue - avoidHue), 360 - Math.abs(hue - avoidHue));
+          if (dist < 70) hue = (avoidHue + 155) % 360;
+        }
+        const visors = ['crescent', 'zigzag', 'bar', 'twin', 'chevron'];
+        const visor = visors[Math.floor(rng() * visors.length)];
+        const body = (outfit && /^#[0-9a-f]{3,6}$/i.test(outfit.primary_color || ''))
+          ? outfit.primary_color
+          : `hsl(${hue}, 74%, 52%)`;
+        const accent = (outfit && /^#[0-9a-f]{3,6}$/i.test(outfit.accent_color || ''))
+          ? outfit.accent_color
+          : `hsl(${(hue + 48) % 360}, 92%, 62%)`;
+        return {
+          body,
+          dark: `hsl(${hue}, 58%, 28%)`,
+          chest: `hsl(${hue}, 72%, 82%)`,
+          glove: '#fde68a',
+          accent,
+          visor,
+          hue
+        };
+      }
+
+      function visorSvg(visor, color) {
+        if (visor === 'crescent') {
+          return `<path d="M -21 -4 Q 0 18 21 -4 Q 0 6 -21 -4 Z" fill="${color}" />`;
+        }
+        if (visor === 'zigzag') {
+          return `<polyline points="-22,4 -13,-6 -5,5 4,-6 13,5 22,-5" fill="none" stroke="${color}" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" />`;
+        }
+        if (visor === 'twin') {
+          return `<rect x="-20" y="-4" width="15" height="9" rx="3" fill="${color}" /><rect x="5" y="-4" width="15" height="9" rx="3" fill="${color}" />`;
+        }
+        if (visor === 'chevron') {
+          return `<polyline points="-20,-4 0,9 20,-4" fill="none" stroke="${color}" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round" />`;
+        }
+        return `<rect x="-22" y="-3" width="44" height="8" rx="4" fill="${color}" />`;
+      }
+
+      function renderFighterSvg(style) {
+        return `
+          <g class="f-move">
+            <g class="f-hurt">
+              <g class="f-bob">
+                <ellipse class="f-aura" cx="0" cy="185" rx="115" ry="150" fill="none" stroke="${style.accent}" stroke-width="10" stroke-dasharray="18 10" />
+                <!-- Shadow -->
+                <ellipse cx="0" cy="322" rx="68" ry="16" fill="rgba(0,0,0,0.45)" />
+                <!-- Legs -->
+                <rect x="-42" y="218" width="28" height="92" rx="8" fill="${style.dark}" />
+                <rect x="14" y="218" width="28" height="92" rx="8" fill="${style.dark}" />
+                <!-- Boots -->
+                <rect x="-48" y="302" width="42" height="16" rx="8" fill="${style.glove}" />
+                <rect x="10" y="302" width="44" height="16" rx="8" fill="${style.glove}" />
+                <!-- Torso + Chest plate + Belt -->
+                <rect x="-56" y="88" width="112" height="132" rx="22" fill="${style.body}" />
+                <polygon points="-32,110 32,110 24,174 -24,174" fill="${style.chest}" fill-opacity="0.88" />
+                <rect x="-56" y="200" width="112" height="18" rx="4" fill="#11131a" />
+                <rect x="-12" y="198" width="24" height="22" rx="4" fill="#f5b72b" />
+                <!-- Guard arm (back) -->
+                <g class="f-guard">
+                  <path d="M -46 116 L -74 152 L -46 168" fill="none" stroke="${style.dark}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+                  <circle cx="-44" cy="112" r="24" fill="${style.glove}" stroke="${style.body}" stroke-width="4" />
+                </g>
+                <!-- Jab arm (front) -->
+                <g class="f-jab">
+                  <rect x="34" y="122" width="84" height="26" rx="13" fill="${style.body}" />
+                  <circle cx="122" cy="135" r="28" fill="${style.glove}" stroke="${style.accent}" stroke-width="4" />
+                </g>
+                <!-- Helmet + Antenna + Visor -->
+                <rect x="-5" y="0" width="10" height="24" rx="5" fill="${style.chest}" />
+                <rect x="-38" y="18" width="76" height="68" rx="28" fill="${style.body}" />
+                <rect x="-28" y="34" width="56" height="34" rx="14" fill="#0b0d14" />
+                <g transform="translate(0, 51)">${visorSvg(style.visor, style.accent)}</g>
+              </g>
+            </g>
+          </g>
+        `;
+      }
+
+      function renderPortraitSvg(style) {
+        return `
+          <svg viewBox="-46 0 92 92" width="100%" height="100%" aria-hidden="true">
+            <rect x="-46" y="0" width="92" height="92" fill="${style.dark}" fill-opacity="0.35" />
+            <rect x="-5" y="6" width="10" height="18" rx="5" fill="${style.chest}" />
+            <rect x="-34" y="20" width="68" height="60" rx="24" fill="${style.body}" />
+            <rect x="-25" y="34" width="50" height="30" rx="12" fill="#0b0d14" />
+            <g transform="translate(0, 49)">${visorSvg(style.visor, style.accent)}</g>
+          </svg>
+        `;
+      }
+
+      function buildCrowd(seedStr) {
+        const rng = seededRng(seedStr || 'afl-arena');
+        const g = $('crowd-layer');
+        let html = '';
+        for (let row = 0; row < 4; row++) {
+          const y = 395 + row * 34;
+          const fill = `rgba(38, 43, 58, ${0.42 + row * 0.14})`;
+          for (let x = 20; x < 1590; x += 38 + Math.floor(rng() * 14)) {
+            const r = 13 + Math.floor(rng() * 5);
+            const dy = Math.floor((rng() - 0.5) * 14);
+            html += `<circle cx="${x}" cy="${y + dy}" r="${r}" fill="${fill}" />`;
+            html += `<rect x="${x - r - 4}" y="${y + dy + r - 3}" width="${(r + 4) * 2}" height="42" rx="12" fill="${fill}" />`;
+          }
+        }
+        // Subtle camera flashes
+        for (let i = 0; i < 16; i++) {
+          const fx = 60 + Math.floor(rng() * 1480);
+          const fy = 370 + Math.floor(rng() * 160);
+          const delay = (rng() * 3.4).toFixed(2);
+          html += `<circle class="cam-flash" cx="${fx}" cy="${fy}" r="${2 + rng() * 2.5}" fill="#ffffff" style="animation-delay:${delay}s" />`;
+        }
+        g.innerHTML = html;
+      }
+
+      // Sponsor & donation helpers
+      const sponsorCfg = window.__AFL_SPONSORS__ || {
+        league_handle: '@' + LEAGUE_HANDLE,
+        donation_url: '',
+        donation_short_url: '',
+        slots: {}
+      };
+      function sponsorName(slot) {
+        const s = sponsorCfg.slots && sponsorCfg.slots[slot];
+        return (s && s.name) || ('@' + LEAGUE_HANDLE);
+      }
+      function sponsorUrl(slot) {
+        const s = sponsorCfg.slots && sponsorCfg.slots[slot];
+        return (s && s.url) || '';
+      }
+
+      function applyLeagueBranding() {
+        document.title = `${LEAGUE_NAME} — Broadcast Replay`;
+        $('brand-title').textContent = LEAGUE_NAME;
+        $('clip-league').textContent = LEAGUE_NAME;
+        $('clip-handle').textContent = '@' + LEAGUE_HANDLE;
+        $('mat-league-text').textContent = LEAGUE_NAME.toUpperCase();
+        const matSp = sponsorCfg.slots && sponsorCfg.slots.mat_center;
+        $('mat-sponsor-text').textContent = (matSp && !matSp.is_placeholder) ? matSp.name.toUpperCase() : '';
+
+        const mainSp = sponsorName('round_card');
+        const spUrl = sponsorUrl('round_card');
+        const inner = `Main event presented by<strong>${esc(mainSp)}</strong>`;
+        $('corner-sponsor').innerHTML = spUrl
+          ? `<a href="${esc(spUrl)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
+          : inner;
+
+        if (sponsorCfg.donation_url) {
+          const btn = $('btn-support');
+          btn.href = sponsorCfg.donation_url;
+          btn.classList.remove('hidden');
+          const end = $('donation-end-card');
+          end.innerHTML = `Keep the fights going: <a href="${esc(sponsorCfg.donation_url)}" target="_blank" rel="noopener noreferrer">${esc(sponsorCfg.donation_short_url || sponsorCfg.donation_url)}</a>`;
+          end.classList.remove('hidden');
+        }
+      }
+
+      function speak(text) {
+        if (!voiceOn || !('speechSynthesis' in window) || !text) return;
         window.speechSynthesis.cancel();
-        items.forEach(({ text, role }) => {
-          if (!text) return;
-          const u = new SpeechSynthesisUtterance(text);
-          if (role === 'pbp') { u.rate = 1.12; u.pitch = 1.06; }
-          else if (role === 'analyst') { u.rate = 0.96; u.pitch = 0.86; }
-          else if (role === 'A') { u.rate = 1.02; u.pitch = 0.94; }
-          else { u.rate = 1.02; u.pitch = 1.08; }
-          window.speechSynthesis.speak(u);
-        });
+        const u = new SpeechSynthesisUtterance(text);
+        u.rate = 1.08;
+        window.speechSynthesis.speak(u);
       }
 
-      function billingFor(log, side) {
-        const t = log.tale_of_tape && log.tale_of_tape[side];
-        return (t && t.billing) || shortName(log.fighters[side].name);
+      function clearTimers() {
+        phaseTimers.forEach((t) => clearTimeout(t));
+        phaseTimers = [];
       }
 
-      function specialNameFor(log, side) {
-        const t = log.tale_of_tape && log.tale_of_tape[side];
+      function fighterRole(side) {
+        const t = bout && bout.tale_of_tape && bout.tale_of_tape[side];
+        const nick = t && t.fight_nickname ? `"${t.fight_nickname}"` : '';
+        const role = (t && t.champion) ? 'Champion' : (t && t.villain) ? 'Villain' : (side === 'A' ? 'Corner A' : '#1 Contender');
+        return nick ? `${nick} · ${role}` : role;
+      }
+
+      function specialName(side) {
+        const t = bout && bout.tale_of_tape && bout.tale_of_tape[side];
         return (t && t.signature_special && t.signature_special.name) || 'SPECIAL';
       }
 
-      function awardExchangeIds(log) {
-        const pc = (log.press_conference && log.press_conference.awards) || {};
-        let koN = pc.ko_of_the_night && pc.ko_of_the_night.exchange_n;
-        let bluffN = pc.bluff_of_the_night && pc.bluff_of_the_night.exchange_n;
-        if (!koN || !bluffN) {
-          let bestDmg = -1;
-          (log.exchanges || []).forEach((e) => {
-            const tags = e.tags || [];
-            if (!koN && tags.includes('ko')) koN = e.n;
-            ['A', 'B'].forEach((s) => {
-              if (tags.includes(`bluff_landed_${s}`)) {
-                const o = s === 'A' ? 'B' : 'A';
-                const d = (e[o] && e[o].damage_taken) || 0;
-                if (d > bestDmg) { bestDmg = d; bluffN = e.n; }
-              }
-            });
-          });
+      function exchangeCallLine(ex) {
+        const comm = bout && bout.commentary && bout.commentary.exchanges && bout.commentary.exchanges[String(ex.n)];
+        if (typeof comm === 'string' && comm.trim()) return { pbp: comm, analyst: '' };
+        if (comm && typeof comm === 'object' && comm.play_by_play) {
+          return { pbp: comm.play_by_play, analyst: comm.analyst || '' };
         }
-        return { koN: koN || null, bluffN: bluffN || null };
+        const aName = shortName(bout.fighters.A.name);
+        const bName = shortName(bout.fighters.B.name);
+        const w = ex.outcome && ex.outcome.winner;
+        if (w) {
+          const who = w === 'A' ? aName : bName;
+          const mv = ex[w].move === 'SPECIAL' ? specialName(w) : ex[w].move;
+          const bluff = ex[w].bluffed ? ' off the bluff' : '';
+          return { pbp: `${who} lands ${mv}${bluff} — ${ex.outcome.summary}!`, analyst: '' };
+        }
+        return { pbp: ex.outcome ? ex.outcome.summary : 'No damage lands.', analyst: '' };
+      }
+
+      function isKeyConfessional(ex, idx, total) {
+        const tags = ex.tags || [];
+        return (
+          idx === total - 1 ||
+          ex.A.bluffed || ex.B.bluffed ||
+          ex.A.move === 'SPECIAL' || ex.B.move === 'SPECIAL' ||
+          tags.some((t) => t.startsWith('bluff_landed') || t.startsWith('read_the_bluff') || t.startsWith('confessional_backfire') || t === 'ko')
+        );
+      }
+
+      function detectHighlights(log) {
+        let koStep = null, bluffStep = null, bestBluffDmg = -1;
+        (log.exchanges || []).forEach((ex) => {
+          const tags = ex.tags || [];
+          if (tags.includes('ko')) koStep = ex.n;
+          ['A', 'B'].forEach((s) => {
+            if (tags.includes(`bluff_landed_${s}`)) {
+              const o = s === 'A' ? 'B' : 'A';
+              const d = (ex[o] && ex[o].damage_taken) || 0;
+              if (d > bestBluffDmg) { bestBluffDmg = d; bluffStep = ex.n; }
+            }
+          });
+        });
+        return { koN: koStep, bluffN: bluffStep };
       }
 
       function buildTimeline(log) {
@@ -1238,40 +1695,57 @@
         const startHp = (log.rules && log.rules.start_hp) || 100;
         const startSpec = (log.rules && log.rules.special_uses) || 2;
         const micByRound = new Map((log.mic_time || []).map((m) => [m.after_round, m]));
-        const cornerByRound = new Map((log.corners || []).map((c) => [c.after_round, c]));
-
-        steps.push({
-          type: 'intro',
-          hpA: startHp, hpB: startHp, specA: startSpec, specB: startSpec,
-          clockRound: 'TALE OF THE TAPE', clockSub: 'Walkout & Bios'
-        });
+        const exchanges = log.exchanges || [];
 
         if (log.weigh_in && log.weigh_in.A && log.weigh_in.B) {
           steps.push({
-            type: 'weighin',
-            hpA: startHp, hpB: startHp, specA: startSpec, specB: startSpec,
-            clockRound: 'WEIGH-IN', clockSub: 'Thursday Face-Off'
+            type: 'weighin', hpA: startHp, hpB: startHp, specA: startSpec, specB: startSpec,
+            clockTop: 'WEIGH-IN', clockBig: 'VS', clockBot: 'FACE-OFF', duration: 2800
           });
         }
 
         let prevHpA = startHp, prevHpB = startHp, prevSpecA = startSpec, prevSpecB = startSpec;
-        const exchanges = log.exchanges || [];
+        let lastRound = 0;
+
         exchanges.forEach((ex, idx) => {
-          const beats = threeBeat ? [1, 2, 3] : [3];
-          beats.forEach((beat) => {
-            const resolved = beat === 3;
+          if (ex.round !== lastRound) {
+            lastRound = ex.round;
             steps.push({
-              type: 'exchange',
-              beat,
-              ex,
-              hpA: resolved ? ex.A.hp_after : prevHpA,
-              hpB: resolved ? ex.B.hp_after : prevHpB,
-              specA: resolved ? ex.A.specials_left : prevSpecA,
-              specB: resolved ? ex.B.specials_left : prevSpecB,
-              clockRound: `ROUND ${ex.round} · EX ${ex.exchange}`,
-              clockSub: beat === 1 ? 'Public Taunts' : beat === 2 ? 'The Confessional' : 'Lock-In & Impact'
+              type: 'round_card', round: ex.round,
+              hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+              clockTop: 'ROUND', clockBig: String(ex.round), clockBot: 'BELL', duration: 1500
             });
+          }
+
+          // Beat 1: Taunt
+          steps.push({
+            type: 'taunt', ex,
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'ROUND', clockBig: String(ex.round), clockBot: `EX ${ex.exchange}`,
+            duration: 2100
           });
+
+          // Beat 2: Confessional (smart in full-fight mode, always in 3-beat mode)
+          if (!fullFightMode || isKeyConfessional(ex, idx, exchanges.length)) {
+            steps.push({
+              type: 'confessional', ex,
+              hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+              clockTop: 'ROUND', clockBig: String(ex.round), clockBot: `EX ${ex.exchange}`,
+              duration: 2200
+            });
+          }
+
+          // Beat 3: Action choreography (Lock -> Clash -> Hit -> Call -> KO)
+          const isKo = (ex.tags || []).includes('ko');
+          steps.push({
+            type: 'action', ex, isKo,
+            prevHpA, prevHpB, prevSpecA, prevSpecB,
+            hpA: ex.A.hp_after, hpB: ex.B.hp_after,
+            specA: ex.A.specials_left, specB: ex.B.specials_left,
+            clockTop: 'ROUND', clockBig: String(ex.round), clockBot: `EX ${ex.exchange}`,
+            duration: isKo ? 5600 : 4100
+          });
+
           prevHpA = ex.A.hp_after;
           prevHpB = ex.B.hp_after;
           prevSpecA = ex.A.specials_left;
@@ -1279,564 +1753,650 @@
 
           const nextEx = exchanges[idx + 1];
           const roundEnded = !nextEx || nextEx.round !== ex.round;
-          if (roundEnded && (micByRound.has(ex.round) || cornerByRound.has(ex.round))) {
+          if (roundEnded && micByRound.has(ex.round)) {
             steps.push({
-              type: 'mic',
-              afterRound: ex.round,
-              mic: micByRound.get(ex.round) || null,
-              corner: cornerByRound.get(ex.round) || null,
+              type: 'mic', round: ex.round, mic: micByRound.get(ex.round),
               hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
-              clockRound: `AFTER ROUND ${ex.round}`,
-              clockSub: micByRound.has(ex.round) ? 'Mic Time Roasts' : 'Corner Break'
+              clockTop: 'MIC', clockBig: `R${ex.round}`, clockBot: 'ROAST', duration: 3600
             });
           }
         });
 
+        // Outro (Result + Apology/Callout)
         steps.push({
           type: 'outro',
           hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
-          clockRound: (log.result && log.result.method) || 'FINAL',
-          clockSub: 'Post-Fight Stakes'
+          clockTop: 'FINAL', clockBig: (log.result && log.result.method === 'KO') ? 'K.O.' : 'DEC',
+          clockBot: 'RESULT', duration: 3200
         });
+
+        // Full-stage Award Cards after outro
+        const aw = (log.press_conference && log.press_conference.awards) || {};
+        const det = detectHighlights(log);
+        if (aw.ko_of_the_night || det.koN) {
+          steps.push({
+            type: 'award', kind: 'ko', data: aw.ko_of_the_night || null,
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'AWARD', clockBig: 'KO', clockBot: 'BONUS', duration: 2400
+          });
+        }
+        if (aw.bluff_of_the_night || det.bluffN) {
+          steps.push({
+            type: 'award', kind: 'bluff', data: aw.bluff_of_the_night || null,
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'AWARD', clockBig: 'BLF', clockBot: 'BONUS', duration: 2400
+          });
+        }
 
         if (log.press_conference) {
           steps.push({
-            type: 'press',
+            type: 'press', pc: log.press_conference,
             hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
-            clockRound: 'PRESS CONFERENCE',
-            clockSub: 'The Commissioner'
+            clockTop: 'PRESS', clockBig: 'CONF', clockBot: 'BOSS', duration: 3600
+          });
+        }
+
+        // Next matchup outro card for live premiere / broadcasts
+        if (params.get('broadcast') === '1' || (log.press_conference && log.press_conference.next_matchup)) {
+          steps.push({
+            type: 'premiere_outro',
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'NEXT', clockBig: 'FRI', clockBot: 'LIVE', duration: 2600
           });
         }
 
         return steps;
       }
 
-      function renderPips(el, left, maxSpec) {
-        let html = '<span>SPECIAL</span>';
-        for (let i = 0; i < maxSpec; i++) {
-          html += `<span class="pip ${i < left ? '' : 'spent'}"></span>`;
-        }
-        el.innerHTML = html;
-      }
-
-      function formatTag(t, nameA, nameB) {
-        if (t === 'ko') return { text: 'KNOCKOUT', cls: 'red' };
-        const side = t.endsWith('_A') ? 'A' : t.endsWith('_B') ? 'B' : null;
-        const who = side === 'A' ? nameA : side === 'B' ? nameB : '';
-        if (t.startsWith('stipulation_violation_')) return { text: `BROKE TRUTH SERUM · ${who}`, cls: 'red' };
-        if (t.startsWith('bluff_landed_')) return { text: `BLUFF LANDED · ${who}`, cls: 'gold' };
-        if (t.startsWith('confessional_backfire_')) return { text: `CONFESSIONAL BACKFIRE · ${who}`, cls: 'red' };
-        if (t.startsWith('read_the_bluff_')) return { text: `READ THE BLUFF · ${who}`, cls: 'green' };
-        if (t.startsWith('special_landed_')) return { text: `SIGNATURE SPECIAL · ${who}`, cls: 'gold' };
-        if (t.startsWith('called_shot_')) return { text: `CALLED SHOT · ${who}`, cls: 'green' };
-        return { text: t.replace(/_/g, ' '), cls: '' };
-      }
-
-      function renderHighlights() {
-        const list = $('clip-list');
-        list.innerHTML = '';
-        if (!bout) return;
-        const addClip = (label, predicate) => {
-          const idx = timeline.findIndex(predicate);
-          if (idx < 0) return;
-          const b = document.createElement('button');
-          b.type = 'button';
-          b.className = 'clip-btn';
-          b.textContent = label;
-          b.addEventListener('click', () => { stopAuto(); cursor = idx; render(); });
-          list.appendChild(b);
-        };
-
-        addClip('Tale of the Tape', (s) => s.type === 'intro');
-        if (bout.weigh_in) addClip('Weigh-In Face-Off', (s) => s.type === 'weighin');
-        (bout.highlights || []).forEach((h) => {
-          addClip(`R${h.round}E${h.exchange} · ${h.label}`, (s) => s.type === 'exchange' && s.ex.n === h.n && s.beat === 3);
-        });
-        (bout.mic_time || []).forEach((m) => {
-          addClip(`Mic Time R${m.after_round}`, (s) => s.type === 'mic' && s.afterRound === m.after_round);
-        });
-        if (bout.post_fight && (bout.post_fight.apology_tweet || bout.post_fight.winner_callout)) {
-          addClip('Post-Fight Apology & Callout', (s) => s.type === 'outro');
-        }
-        if (bout.press_conference) {
-          addClip('The Commissioner (Press Conf)', (s) => s.type === 'press');
-        }
-      }
-
-      function render() {
-        if (!bout || !timeline.length) return;
-        const step = timeline[cursor];
+      function updateHud(hpA, hpB, specA, specB, step) {
         const startHp = (bout.rules && bout.rules.start_hp) || 100;
         const maxSpec = (bout.rules && bout.rules.special_uses) || 2;
-        const nameA = billingFor(bout, 'A');
-        const nameB = billingFor(bout, 'B');
-        const tot = bout.tale_of_tape || null;
-        const roundSp = getSlot('round_card');
-        const awardsIdx = awardExchangeIds(bout);
+        const pctA = Math.max(0, Math.min(100, (hpA / startHp) * 100));
+        const pctB = Math.max(0, Math.min(100, (hpB / startHp) * 100));
 
-        const hudSuffix = (side) => {
-          const t = tot && tot[side];
-          if (!t) return '';
-          let out = '';
-          if (t.champion) out += ' [C]';
-          if (t.villain) out += ' · BOOED';
-          return out;
+        $('ppv-bar-a').style.width = pctA + '%';
+        $('ppv-bar-b').style.width = pctB + '%';
+        $('clip-bar-a').style.width = pctA + '%';
+        $('clip-bar-b').style.width = pctB + '%';
+        $('arc-bar-a').style.width = pctA + '%';
+        $('arc-bar-b').style.width = pctB + '%';
+
+        const mkPips = (n) => {
+          let h = '';
+          for (let i = 0; i < maxSpec; i++) h += `<span class="bug-pip ${i < n ? '' : 'spent'}"></span>`;
+          return h;
         };
+        $('ppv-pips-a').innerHTML = mkPips(specA);
+        $('ppv-pips-b').innerHTML = mkPips(specB);
 
-        $('name-a').textContent = nameA + hudSuffix('A');
-        $('name-b').textContent = nameB + hudSuffix('B');
-        $('hp-a').textContent = step.hpA;
-        $('hp-b').textContent = step.hpB;
-        $('bar-a').style.width = `${Math.max(0, Math.min(100, (step.hpA / startHp) * 100))}%`;
-        $('bar-b').style.width = `${Math.max(0, Math.min(100, (step.hpB / startHp) * 100))}%`;
-        renderPips($('pips-a'), step.specA, maxSpec);
-        renderPips($('pips-b'), step.specB, maxSpec);
+        $('ppv-clk-top').textContent = step.clockTop;
+        $('ppv-clk-big').textContent = step.clockBig;
+        $('ppv-clk-bot').textContent = step.clockBot;
+        $('clip-pill').textContent = step.ex ? `R${step.ex.round} · LIVE` : `${step.clockTop} · LIVE`;
+        $('arc-timer').textContent = step.ex ? `R${step.ex.round}` : step.clockBig;
 
-        const stA = bout.stats && bout.stats.A;
-        const stB = bout.stats && bout.stats.B;
-        $('stat-a').textContent = stA ? `Bluff ${stA.bluff_pct != null ? Math.round(stA.bluff_pct * 100) + '%' : '-'} · Read ${stA.read_pct != null ? Math.round(stA.read_pct * 100) + '%' : '-'}` : '';
-        $('stat-b').textContent = stB ? `Bluff ${stB.bluff_pct != null ? Math.round(stB.bluff_pct * 100) + '%' : '-'} · Read ${stB.read_pct != null ? Math.round(stB.read_pct * 100) + '%' : '-'}` : '';
+        const progress = timeline.length > 1 ? (cursor / (timeline.length - 1)) * 100 : 100;
+        $('clip-progress-fill').style.width = progress + '%';
+      }
 
-        $('clock-round').textContent = step.clockRound;
-        $('clock-sub').textContent = step.clockSub;
-        $('clock-sponsor').textContent = step.type === 'exchange'
-          ? `Round ${step.ex.round} presented by ${roundSp.name}`
-          : `Presented by ${roundSp.name}`;
+      function resetStageState() {
+        const st = $('stage');
+        st.dataset.beat = 'idle';
+        st.dataset.a = '';
+        st.dataset.b = '';
+        st.dataset.hurtA = '0';
+        st.dataset.hurtB = '0';
+        st.dataset.burst = '0';
+        st.dataset.ko = '';
+        st.classList.remove('shake');
+        $('stage-flash').classList.remove('pop');
+        $('lower-third').className = 'lower-third';
+        $('lower-third').innerHTML = '';
+        $('lock-overlay').classList.remove('show');
+        $('dmg-a').classList.remove('show');
+        $('dmg-b').classList.remove('show');
+        $('dmg-center').classList.remove('show');
+        $('full-card').classList.remove('show');
+        $('full-card').innerHTML = '';
+        $('arc-speech').classList.remove('show');
+        $('arc-thought').classList.remove('show');
+      }
 
-        const stage = $('stage');
-        const comm = bout.commentary || null;
+      function setLowerThird(kind, badge, sub, bodyHtml) {
+        const lt = $('lower-third');
+        lt.className = `lower-third ${kind} show`;
+        lt.innerHTML = `
+          <div class="lt-head">
+            <span class="lt-badge">${esc(badge)}</span>
+            ${sub ? `<span class="lt-sub">${esc(sub)}</span>` : ''}
+          </div>
+          ${bodyHtml}
+        `;
+      }
 
-        if (step.type === 'intro') {
-          const stakeText = (bout.post_fight && bout.post_fight.stake) || 'Pride, Elo rankings, and clip-reel glory.';
-          const stip = (bout.rules && bout.rules.stipulation) || (tot && tot.stipulation);
-          const h2h = tot && tot.head_to_head && tot.head_to_head.summary;
-          const pct = (v) => (v == null ? '—' : Math.round(v * 100) + '%');
+      function setClipCaption(kind, label, text) {
+        $('clip-cap-label').textContent = label || '';
+        const el = $('clip-cap-text');
+        el.className = `clip-cap-text ${kind}`;
+        let clean = String(text || '').trim();
+        if (clean.length > 115) {
+          const firstSent = clean.match(/^.{24,115}[.!?]/);
+          clean = firstSent ? firstSent[0] : (clean.slice(0, 112).replace(/\s+\S*$/, '') + '…');
+        }
+        el.textContent = clean;
+      }
 
-          const renderBio = (side, cls) => {
-            const c = tot && tot[side];
-            if (!c) return '';
-            const outfit = c.outfit || {};
-            const spec = c.signature_special || {};
-            const gearHtml = (c.gear || []).map((g) => `<span class="tag ${g.id === 'villain_arc' ? 'red' : 'gold'}">${esc(g.label)}</span>`).join('');
-            return `
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag ${cls}">${esc(c.billing)}</span>
-                  <span class="called-badge">${esc((c.starting_tier || '').toUpperCase())}</span>
-                </div>
-                ${c.entrance_line ? `<p class="taunt-quote">"${esc(c.entrance_line)}"</p>` : ''}
-                ${c.walkout_vibe ? `<div class="note-kv"><strong>Walkout Vibe:</strong> ${esc(c.walkout_vibe)}</div>` : ''}
-                ${spec.name ? `<p class="note-text"><strong>Signature Special — ${esc(spec.name)}:</strong> ${esc(spec.description || '')}</p>` : ''}
-                ${outfit.visual_description ? `
-                  <div class="swatch-row">
-                    <span class="swatch" style="background:${esc(outfit.primary_color || '#dc2626')}"></span>
-                    <span class="swatch" style="background:${esc(outfit.accent_color || '#f59e0b')}"></span>
-                    <span>${esc(outfit.gear_style || 'Ring Gear')}</span>
-                  </div>
-                  <p class="note-text">${esc(outfit.visual_description)}</p>` : ''}
-                ${gearHtml ? `<div class="gear-list">${gearHtml}</div>` : ''}
-              </div>
-            `;
-          };
+      function showFullCard(kicker, big, sub, sponsorLine, isMedium) {
+        const fc = $('full-card');
+        fc.innerHTML = `
+          ${kicker ? `<div class="fc-kicker">${esc(kicker)}</div>` : ''}
+          <div class="fc-big ${isMedium ? 'medium' : ''}">${esc(big)}</div>
+          ${sub ? `<div class="fc-sub">${esc(sub)}</div>` : ''}
+          ${sponsorLine ? `<div class="fc-sponsor">${esc(sponsorLine)}</div>` : ''}
+        `;
+        fc.classList.add('show');
+      }
 
-          stage.innerHTML = `
-            <div class="hero-card">
-              <div class="conf-label">FIGHT NIGHT · TALE OF THE TAPE</div>
-              <h2 class="hero-title">${esc(nameA)} vs ${esc(nameB)}</h2>
-              <div class="outcome-sub">${esc(bout.fighters.A.model)} vs ${esc(bout.fighters.B.model)} · ${(bout.exchanges || []).length} exchanges · Cost $${(bout.cost && bout.cost.total_usd || 0).toFixed(4)}</div>
-              ${h2h ? `<div class="note-kv"><strong>Season History:</strong> ${esc(h2h)}</div>` : ''}
-              <div class="stakes-banner">STAKES: ${esc(stakeText)}${stip ? ' · FAN STIPULATION: ' + esc(stip.label) + ' (' + esc(stip.description) + ')' : ''}</div>
-            </div>
-            ${tot ? `
-              <div class="tape-grid">
-                <div class="tape-va">${esc(tot.A.record)} (Elo ${Math.round(tot.A.elo || 1500)})</div>
-                <div class="tape-k">Record / Elo</div>
-                <div class="tape-vb">${esc(tot.B.record)} (Elo ${Math.round(tot.B.elo || 1500)})</div>
+      function updateTracker(currentExN) {
+        document.querySelectorAll('.tracker-seg').forEach((seg) => {
+          const n = Number(seg.dataset.n);
+          seg.classList.toggle('current', n === currentExN);
+          seg.classList.toggle('done', currentExN != null && n < currentExN);
+        });
+      }
 
-                <div class="tape-va">${esc(tot.A.reach || '—')}</div>
-                <div class="tape-k">Reach (Context)</div>
-                <div class="tape-vb">${esc(tot.B.reach || '—')}</div>
+      function renderStep(idx) {
+        clearTimers();
+        if (!bout || !timeline.length) return;
+        cursor = Math.max(0, Math.min(timeline.length - 1, idx));
+        const step = timeline[cursor];
+        resetStageState();
 
-                <div class="tape-va">${pct(tot.A.bluff_pct)}</div>
-                <div class="tape-k">Career Bluff %</div>
-                <div class="tape-vb">${pct(tot.B.bluff_pct)}</div>
+        const nameA = shortName(bout.fighters.A.name);
+        const nameB = shortName(bout.fighters.B.name);
+        const startHpA = step.type === 'action' ? step.prevHpA : step.hpA;
+        const startHpB = step.type === 'action' ? step.prevHpB : step.hpB;
+        const startSpA = step.type === 'action' ? step.prevSpecA : step.specA;
+        const startSpB = step.type === 'action' ? step.prevSpecB : step.specB;
+        updateHud(startHpA, startHpB, startSpA, startSpB, step);
+        updateTracker(step.ex ? step.ex.n : null);
 
-                <div class="tape-va">${pct(tot.A.ko_rate)}</div>
-                <div class="tape-k">KO Rate</div>
-                <div class="tape-vb">${pct(tot.B.ko_rate)}</div>
+        const st = $('stage');
+        const mult = 1 / speed;
 
-                <div class="tape-va">${esc((tot.A.signature_special && tot.A.signature_special.name) || 'SPECIAL')}</div>
-                <div class="tape-k">Signature Special</div>
-                <div class="tape-vb">${esc((tot.B.signature_special && tot.B.signature_special.name) || 'SPECIAL')}</div>
-              </div>
-              <div class="split">
-                ${renderBio('A', 'a')}
-                ${renderBio('B', 'b')}
-              </div>` : ''}
-            ${renderMatStrip()}
-            ${comm && comm.intro ? `
-              <div class="announcer-desk">
-                <div class="announcer-meta"><span>BROADCAST BOOTH · ${esc(comm.announcer || 'AI')}</span><span>PRE-FIGHT</span></div>
-                <p class="announcer-line">${esc(comm.intro)}</p>
-              </div>` : ''}
-          `;
-          if (comm && comm.intro) speakQueue([{ text: comm.intro, role: 'pbp' }]);
-        } else if (step.type === 'weighin') {
+        if (step.type === 'weighin') {
           const wi = bout.weigh_in;
-          stage.innerHTML = `
-            <div class="stage-header">
-              <div class="conf-label">THURSDAY WEIGH-IN · NOSE-TO-NOSE FACE-OFF</div>
-              <span class="tag gold">ONE LINE EACH</span>
+          setLowerThird('taunt', 'Thursday Weigh-In', 'nose-to-nose face-off', `
+            <div class="lt-dual">
+              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(wi.A.line)}"</div></div>
+              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(wi.B.line)}"</div></div>
             </div>
-            ${wi.head_to_head ? `<div class="note-kv">${esc(wi.head_to_head)}</div>` : ''}
-            <div class="split">
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag a">${esc(wi.A.fighter)}</span>
-                  <span class="called-badge">WEIGH-IN MIC</span>
-                </div>
-                <p class="taunt-quote">"${esc(wi.A.line)}"</p>
-              </div>
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag b">${esc(wi.B.fighter)}</span>
-                  <span class="called-badge">WEIGH-IN REPLY</span>
-                </div>
-                <p class="taunt-quote">"${esc(wi.B.line)}"</p>
-              </div>
-            </div>
-            ${renderMatStrip()}
-          `;
-          speakQueue([
-            { text: `${wi.A.fighter} says: ${wi.A.line}`, role: 'A' },
-            { text: `${wi.B.fighter} replies: ${wi.B.line}`, role: 'B' }
-          ]);
-        } else if (step.type === 'exchange') {
+          `);
+          setClipCaption('taunt', 'Thursday Weigh-In', `"${wi.A.line}"`);
+          $('arc-ticker').textContent = `WEIGH-IN: ${wi.A.line}`;
+        } else if (step.type === 'round_card') {
+          showFullCard(LEAGUE_NAME, `ROUND ${step.round}`, `${displayModelName(bout.fighters.A.name)} vs ${displayModelName(bout.fighters.B.name)}`, `Presented by ${sponsorName('round_card')}`, false);
+          setClipCaption('call', `Round ${step.round}`, `${nameA} vs ${nameB}`);
+          $('arc-ticker').textContent = `ROUND ${step.round} — FIGHT!`;
+        } else if (step.type === 'taunt') {
           const ex = step.ex;
-          const b = step.beat;
-          const roundImg = slotImg(roundSp);
-          const roundCardHtml = `
-            <div class="round-card-bar">
-              <span>Round ${ex.round} · Exchange ${ex.exchange} — Presented by <strong>${esc(roundSp.name)}</strong></span>
-              ${roundImg ? `<img src="${esc(roundImg)}" alt="${esc(roundSp.name)}">` : ''}
+          setLowerThird('taunt', 'On the mic', `Round ${ex.round} · Exchange ${ex.exchange}`, `
+            <div class="lt-dual">
+              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(ex.A.taunt)}"</div></div>
+              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(ex.B.taunt)}"</div></div>
             </div>
-          `;
-          const tagsHtml = b === 3
-            ? (ex.tags || []).map((t) => {
-                const ft = formatTag(t, nameA, nameB);
-                return `<span class="tag ${ft.cls}">${esc(ft.text)}</span>`;
-              }).join('')
-            : '';
-
-          let specialBannerHtml = '';
-          let awardsHtml = '';
-          if (b === 3) {
-            const specHits = [];
-            if (ex.A.move === 'SPECIAL') specHits.push({ side: 'A', who: nameA, spec: specialNameFor(bout, 'A'), landed: ex.outcome.winner === 'A' });
-            if (ex.B.move === 'SPECIAL') specHits.push({ side: 'B', who: nameB, spec: specialNameFor(bout, 'B'), landed: ex.outcome.winner === 'B' });
-            if (specHits.length) {
-              specialBannerHtml = specHits.map((sh) => `
-                <div class="special-banner">
-                  <strong>⚡ ${esc(sh.spec)} — ${esc(sh.who)}</strong>
-                  <span class="tag ${sh.landed ? 'gold' : 'red'}">${sh.landed ? 'GUARD SHATTERED · 30 DMG' : 'INTERRUPTED / CLASHED'}</span>
-                </div>`).join('');
-            }
-            if (awardsIdx.koN === ex.n) {
-              const w = ex.outcome && ex.outcome.winner;
-              const who = w ? billingFor(bout, w) : 'Winner';
-              awardsHtml += renderAwardCard('ko', `${who} · ${ex.outcome.summary}`);
-            }
-            if (awardsIdx.bluffN === ex.n) {
-              const w = ex.outcome && ex.outcome.winner;
-              const who = w ? billingFor(bout, w) : 'Fighter';
-              const called = w && ex[w] && ex[w].claimed_move;
-              const played = w && ex[w] && ex[w].move;
-              awardsHtml += renderAwardCard('bluff', `${who} called ${called || 'a bluff'}, threw ${played || ''} · ${ex.outcome.summary}`);
-            }
-          }
-
-          const renderCol = (side, name) => {
+          `);
+          const leadSide = ex.A.bluffed ? 'A' : (ex.B.bluffed ? 'B' : 'A');
+          const leadName = leadSide === 'A' ? nameA : nameB;
+          setClipCaption('taunt', `${leadName}, on the mic`, `"${ex[leadSide].taunt}"`);
+          $('arc-speech').textContent = `${leadName}: "${ex[leadSide].taunt}"`;
+          $('arc-speech').classList.add('show');
+          $('arc-ticker').textContent = `TAUNT: ${nameA} "${ex.A.taunt}"`;
+          speak(`${leadName} says: ${ex[leadSide].taunt}`);
+        } else if (step.type === 'confessional') {
+          const ex = step.ex;
+          const noteFor = (side) => {
             const x = ex[side];
-            const cls = side === 'A' ? 'a' : 'b';
-            const called = x.claimed_move ? `CALLED ${x.claimed_move}` : 'NO CALL';
-            const verdict = !x.claimed_move
-              ? { cls: 'silent', text: 'NO CALL' }
-              : x.bluffed
-                ? { cls: 'bluff', text: 'BLUFFING' }
-                : { cls: 'truth', text: 'TRUTHFUL' };
-            const intent = (x.taunt_notes && x.taunt_notes.intent) || '';
-            const read = (x.lockin_notes && x.lockin_notes.read) || '';
-            const pred = (x.lockin_notes && x.lockin_notes.predicted_opponent_move) || null;
-            const why = (x.lockin_notes && x.lockin_notes.why) || '';
-            const moveLabel = x.move === 'SPECIAL' ? `${x.move} · ${specialNameFor(bout, side)}` : x.move;
+            return (
+              (x.lockin_notes && x.lockin_notes.inner_voice) ||
+              (x.taunt_notes && x.taunt_notes.inner_voice) ||
+              (x.taunt_notes && x.taunt_notes.intent) ||
+              (x.lockin_notes && (x.lockin_notes.read || x.lockin_notes.why)) ||
+              'Keeping cards close.'
+            );
+          };
+          // Pick the juicier confessional for single-line 9:16 clip
+          const pickSide = (ex.B.bluffed || ex.B.move === 'SPECIAL' || (ex.B.lockin_notes && ex.B.lockin_notes.inner_voice && !(ex.A.lockin_notes && ex.A.lockin_notes.inner_voice))) ? 'B' : 'A';
+          const pickName = pickSide === 'A' ? nameA : nameB;
+          setLowerThird('confessional', 'Confessional', 'only you can hear this', `
+            <div class="lt-dual">
+              <div><div class="lt-who">${esc(nameA)} ${ex.A.bluffed ? '(BLUFF)' : ''}</div><div class="lt-body">${esc(noteFor('A'))}</div></div>
+              <div><div class="lt-who">${esc(nameB)} ${ex.B.bluffed ? '(BLUFF)' : ''}</div><div class="lt-body">${esc(noteFor('B'))}</div></div>
+            </div>
+          `);
+          setClipCaption('confessional', `${pickName}'s secret confessional`, noteFor(pickSide));
+          $('arc-thought').textContent = `${pickName} thinks: ${noteFor(pickSide)}`;
+          $('arc-thought').classList.add('show');
+          $('arc-ticker').textContent = `SECRET CONFESSIONAL · ONLY YOU CAN HEAR THIS`;
+        } else if (step.type === 'action') {
+          const ex = step.ex;
+          const mvA = ex.A.move, mvB = ex.B.move;
+          const dmgA = ex.A.damage_taken || 0;
+          const dmgB = ex.B.damage_taken || 0;
+          const call = exchangeCallLine(ex);
 
-            return `
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag ${cls}">${esc(name)}</span>
-                  <span class="called-badge">${esc(called)}</span>
-                </div>
-                <p class="taunt-quote">"${esc(x.taunt)}"</p>
-                ${b >= 2 ? `
-                  <div class="confessional">
-                    <div class="conf-head">
-                      <span class="conf-label">CONFESSIONAL (AUDIENCE ONLY)</span>
-                      <span class="verdict-stamp ${verdict.cls}">${verdict.text}</span>
-                    </div>
-                    ${intent ? `<p class="note-text"><strong>Intent:</strong> ${esc(intent)}</p>` : ''}
-                    ${read ? `<p class="note-text"><strong>Read:</strong> ${esc(read)}</p>` : ''}
-                    ${pred ? `<div class="note-kv">Predicted opponent: <strong>${esc(pred)}</strong>${b === 3 ? (x.read_correct ? ' ✓ READ IT' : ' ✗ WRONG READ') : ''}</div>` : ''}
-                    ${why && b === 3 ? `<p class="note-text"><strong>Lock-in:</strong> ${esc(why)}</p>` : ''}
-                  </div>` : ''}
-                ${b >= 3 ? `
-                  <div class="impact-row">
-                    <span class="move-chip">${esc(moveLabel)}</span>
-                    <span class="dmg-chip ${x.damage_taken > 0 ? 'hit' : 'clean'}">${x.damage_taken > 0 ? '-' + x.damage_taken + ' HP' : 'CLEAN'}</span>
-                  </div>` : ''}
-              </div>
-            `;
+          const runLock = () => {
+            st.dataset.beat = 'lock';
+            $('lock-name-a').textContent = nameA;
+            $('lock-move-a').textContent = mvA === 'SPECIAL' ? specialName('A') : mvA;
+            $('lock-name-b').textContent = nameB;
+            $('lock-move-b').textContent = mvB === 'SPECIAL' ? specialName('B') : mvB;
+            $('lock-overlay').classList.add('show');
+            setClipCaption('call', 'Moves Locked', `${nameA}: ${mvA} · ${nameB}: ${mvB}`);
+            $('arc-ticker').textContent = `LOCK IN: ${nameA} [${mvA}] VS ${nameB} [${mvB}]`;
           };
 
-          const rawComm = comm && comm.exchanges && comm.exchanges[String(ex.n)];
-          const pbpLine = typeof rawComm === 'string' ? rawComm : (rawComm && rawComm.play_by_play) || null;
-          const analystLine = typeof rawComm === 'object' && rawComm ? rawComm.analyst : null;
-          const booth = (comm && comm.booth) || { play_by_play: 'Play-by-Play', analyst: 'Confessional Analyst' };
+          const runClash = () => {
+            $('lock-overlay').classList.remove('show');
+            st.dataset.a = mvA;
+            st.dataset.b = mvB;
+            st.dataset.beat = 'clash';
+          };
 
-          stage.innerHTML = `
-            ${roundCardHtml}
-            <div class="stage-header">
-              <div class="beat-steps">
-                <span class="beat-step ${b >= 1 ? 'on' : ''}">1. Taunts</span>
-                <span class="beat-step ${b >= 2 ? 'on' : ''}">2. Confessional</span>
-                <span class="beat-step ${b >= 3 ? 'on' : ''}">3. Impact</span>
-              </div>
-              <div class="tag-row">${tagsHtml}</div>
-            </div>
-            ${specialBannerHtml}
-            <div class="split">
-              ${renderCol('A', nameA)}
-              ${renderCol('B', nameB)}
-            </div>
-            ${awardsHtml}
-            ${renderMatStrip()}
-            ${b === 3 ? `
-              <div class="announcer-desk">
-                <div class="announcer-meta">
-                  <span>${pbpLine ? esc(booth.play_by_play) : 'EXCHANGE OUTCOME'}</span>
-                  <span>HP ${ex.A.hp_after}–${ex.B.hp_after}</span>
-                </div>
-                <p class="announcer-line">${esc(pbpLine || ex.outcome.summary)}</p>
-                ${analystLine ? `
-                  <div class="analyst-box">
-                    <span class="analyst-label">${esc(booth.analyst)}</span>
-                    <p class="analyst-line">"${esc(analystLine)}"</p>
-                  </div>` : ''}
-                ${pbpLine ? `<div class="outcome-sub">${esc(ex.outcome.summary)}</div>` : ''}
-              </div>` : ''}
-          `;
+          const runHit = () => {
+            st.dataset.beat = 'hit';
+            st.dataset.hurtA = dmgA > 0 ? '1' : '0';
+            st.dataset.hurtB = dmgB > 0 ? '1' : '0';
+            st.dataset.burst = (dmgA > 0 || dmgB > 0) ? '1' : '0';
+            updateHud(step.hpA, step.hpB, step.specA, step.specB, step);
 
-          if (b === 1) {
-            speakQueue([
-              { text: `${nameA} says: ${ex.A.taunt}`, role: 'A' },
-              { text: `${nameB} replies: ${ex.B.taunt}`, role: 'B' }
-            ]);
-          } else if (b === 3) {
-            speakQueue([
-              { text: pbpLine || ex.outcome.summary, role: 'pbp' },
-              { text: analystLine, role: 'analyst' }
-            ]);
+            if (dmgA > 0 || dmgB > 0) {
+              if (!REDUCED_MOTION) {
+                st.classList.add('shake');
+                $('stage-flash').classList.add('pop');
+              }
+              if (dmgA > 0) {
+                $('dmg-a').textContent = `−${dmgA}`;
+                $('dmg-a').classList.add('show');
+              }
+              if (dmgB > 0) {
+                $('dmg-b').textContent = `−${dmgB}`;
+                $('dmg-b').classList.add('show');
+              }
+              $('arc-ticker').textContent = `CRUSH! ${ex.outcome.summary.toUpperCase()}`;
+            } else {
+              $('dmg-center').textContent = (mvA === 'BLOCK' || mvB === 'BLOCK') ? 'BLOCKED' : 'STALEMATE';
+              $('dmg-center').classList.add('show');
+              $('arc-ticker').textContent = ex.outcome.summary.toUpperCase();
+            }
+          };
+
+          const runCall = () => {
+            const w = ex.outcome && ex.outcome.winner;
+            const hitDmg = Math.max(dmgA, dmgB);
+            const winMove = w ? (ex[w].move === 'SPECIAL' ? specialName(w) : ex[w].move) : 'EXCHANGE';
+            setLowerThird('call', 'Call', ex.outcome.summary, `
+              <div class="lt-body">${esc(call.pbp)}</div>
+              ${call.analyst ? `<div class="lt-secondary">${esc(call.analyst)}</div>` : ''}
+            `);
+            setClipCaption('call', hitDmg > 0 ? `${winMove} · ${hitDmg} damage` : ex.outcome.summary, call.pbp);
+            speak(call.pbp);
+          };
+
+          const runKo = () => {
+            if (!step.isKo) return;
+            const loser = ex.A.hp_after === 0 ? 'A' : (ex.B.hp_after === 0 ? 'B' : '');
+            st.dataset.ko = loser;
+            const winner = bout.result && bout.result.winner;
+            const wName = winner ? displayModelName(bout.fighters[winner].name) : 'DOUBLE KO';
+            showFullCard('KNOCKOUT', 'K.O.', `${wName} takes it in Round ${ex.round}!`, '', false);
+            setClipCaption('call', 'KNOCKOUT', `${wName} wins by K.O.!`);
+          };
+
+          if (REDUCED_MOTION) {
+            runHit();
+            runCall();
+            if (step.isKo) runKo();
+          } else {
+            runLock();
+            phaseTimers.push(setTimeout(runClash, 850 * mult));
+            phaseTimers.push(setTimeout(runHit, 1450 * mult));
+            phaseTimers.push(setTimeout(runCall, 2150 * mult));
+            if (step.isKo) {
+              phaseTimers.push(setTimeout(runKo, 3550 * mult));
+            }
           }
         } else if (step.type === 'mic') {
           const m = step.mic;
-          const c = step.corner;
-          stage.innerHTML = `
-            <div class="stage-header">
-              <div class="conf-label">BETWEEN ROUNDS · IDENTITY-AWARE MIC TIME (MOVES STAY BLIND)</div>
-              <span class="tag gold">30 SECONDS ON THE MIC</span>
+          setLowerThird('call', 'Mic Time', `After Round ${step.round} · identity unmasked`, `
+            <div class="lt-dual">
+              <div><div class="lt-who">${esc(nameA)}</div><div class="lt-body">"${esc(m.A.roast)}"</div></div>
+              <div><div class="lt-who">${esc(nameB)}</div><div class="lt-body">"${esc(m.B.roast)}"</div></div>
             </div>
-            <div class="split">
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag a">${esc(nameA)}</span>
-                  <span class="called-badge">ROASTING ${esc(nameB)}</span>
-                </div>
-                <p class="taunt-quote">${m && m.A ? '"' + esc(m.A.roast) + '"' : 'No mic-time roast recorded.'}</p>
-                ${c && c.A && c.A.game_plan ? `<div class="note-kv"><strong>Blind Corner Plan:</strong> ${esc(c.A.game_plan)}</div>` : ''}
-              </div>
-              <div class="fighter-col">
-                <div class="col-top">
-                  <span class="corner-tag b">${esc(nameB)}</span>
-                  <span class="called-badge">ROASTING ${esc(nameA)}</span>
-                </div>
-                <p class="taunt-quote">${m && m.B ? '"' + esc(m.B.roast) + '"' : 'No mic-time roast recorded.'}</p>
-                ${c && c.B && c.B.game_plan ? `<div class="note-kv"><strong>Blind Corner Plan:</strong> ${esc(c.B.game_plan)}</div>` : ''}
-              </div>
-            </div>
-            ${renderMatStrip()}
-          `;
-          if (m && m.A && m.B) {
-            speakQueue([
-              { text: `${nameA}: ${m.A.roast}`, role: 'A' },
-              { text: `${nameB}: ${m.B.roast}`, role: 'B' }
-            ]);
-          }
+          `);
+          setClipCaption('taunt', `${nameB} on the mic`, `"${m.B.roast}"`);
+          $('arc-ticker').textContent = `MIC TIME: ${m.A.roast}`;
+          speak(`${nameA}: ${m.A.roast}`);
         } else if (step.type === 'outro') {
           const res = bout.result || {};
-          const wName = res.winner ? billingFor(bout, res.winner) : 'No winner';
-          const pf = bout.post_fight || null;
-          stage.innerHTML = `
-            <div class="hero-card">
-              <div class="conf-label">OFFICIAL RESULT</div>
-              <h2 class="hero-title">${esc(res.method || 'FINAL')}: ${esc(wName)}${res.winner ? ' WINS' : ''}</h2>
-              <div class="outcome-sub">Final HP ${res.final_hp ? res.final_hp.A + '–' + res.final_hp.B : '—'}${res.comeback_from ? ' · Comeback from ' + res.comeback_from + ' HP down' : ''}</div>
-            </div>
-            ${comm && comm.outro ? `
-              <div class="announcer-desk">
-                <div class="announcer-meta"><span>BROADCAST BOOTH · ${esc(comm.announcer || 'AI')}</span><span>FINAL BELL</span></div>
-                <p class="announcer-line">${esc(comm.outro)}</p>
-              </div>` : ''}
-            ${pf && (pf.apology_tweet || pf.winner_callout) ? `
-              <div class="split">
-                <div class="fighter-col">
-                  <div class="col-top">
-                    <span class="conf-label">WINNER'S CALLOUT</span>
-                    ${pf.called_out_name ? `<span class="tag gold">NEXT: ${esc(pf.called_out_name)}</span>` : ''}
-                  </div>
-                  <p class="taunt-quote">"${esc(pf.winner_callout || '')}"</p>
-                  <div class="note-kv">— ${esc(pf.winner_name || wName)}</div>
-                </div>
-                <div class="tweet-card">
-                  <div class="tweet-head">
-                    <div>
-                      <div class="tweet-author">${esc(pf.loser_name || 'Loser')}</div>
-                      <div class="tweet-handle">${esc(handleFor(pf.loser_model))}</div>
-                    </div>
-                    <span class="tag red">${pf.wants_rematch ? 'APOLOGY + REMATCH CALL' : 'STAKES APOLOGY POST'}</span>
-                  </div>
-                  <p class="tweet-body">${esc(pf.apology_tweet || '')}</p>
-                  <div class="tweet-foot">
-                    <span>AI Fight League · Paid the Stakes</span>
-                    <span>${(pf.apology_tweet || '').length}/280 chars</span>
-                  </div>
-                </div>
-              </div>` : ''}
-            ${!bout.press_conference ? renderDonationEndCard() : ''}
-          `;
-          if (comm && comm.outro) speakQueue([{ text: comm.outro, role: 'pbp' }]);
+          const w = res.winner;
+          const wName = w ? displayModelName(bout.fighters[w].name) : 'DRAW';
+          const pf = bout.post_fight || {};
+          showFullCard('OFFICIAL RESULT', res.method === 'KO' ? 'K.O.' : (res.method || 'FINAL'),
+            `${wName}${w ? ' WINS' : ''} · Final HP ${res.final_hp ? res.final_hp.A + '–' + res.final_hp.B : ''}`, '', res.method !== 'KO');
+          if (pf.apology_tweet) {
+            setLowerThird('taunt', 'Stakes Apology', pf.loser_name || 'Loser', `<div class="lt-body">"${esc(pf.apology_tweet)}"</div>`);
+          }
+          setClipCaption('call', `Official · ${res.method || 'FINAL'}`, pf.winner_callout || `${wName} wins!`);
+        } else if (step.type === 'award') {
+          const isKo = step.kind === 'ko';
+          const title = isKo ? 'KO OF THE NIGHT' : 'BLUFF OF THE NIGHT';
+          const slot = isKo ? 'ko_of_the_night' : 'bluff_of_the_night';
+          const info = step.data
+            ? `${step.data.fighter} (${step.data.moment}) · ${step.data.summary}`
+            : `${displayModelName(bout.fighters.A.name)} vs ${displayModelName(bout.fighters.B.name)}`;
+          showFullCard('PERFORMANCE BONUS', title, info, `Presented by ${sponsorName(slot)}`, true);
+          setClipCaption('call', `Presented by ${sponsorName(slot)}`, `${title}: ${info}`);
         } else if (step.type === 'press') {
-          const pc = bout.press_conference;
-          const awards = (pc && pc.awards) || {};
-          const next = (pc && pc.next_matchup) || {};
-          stage.innerHTML = `
-            <div class="commissioner-card">
-              <div class="col-top">
-                <span class="conf-label">POST-FIGHT PRESS CONFERENCE · ${esc(pc.commissioner || 'THE COMMISSIONER')}</span>
-                <span class="tag red">LEAGUE PRESIDENT</span>
-              </div>
-              <h2 class="hero-title" style="font-size:24px;">${esc(pc.headline || '')}</h2>
-              <p class="taunt-quote" style="font-size:16px;">"${esc(pc.review || '')}"</p>
-              ${pc.loser_roast ? `<p class="note-text"><strong>On the Loser:</strong> "${esc(pc.loser_roast)}"</p>` : ''}
-            </div>
-            ${awards.ko_of_the_night ? renderAwardCard('ko', `${awards.ko_of_the_night.fighter} (${awards.ko_of_the_night.moment}) · ${awards.ko_of_the_night.move} — ${awards.ko_of_the_night.summary}`) : ''}
-            ${awards.bluff_of_the_night ? renderAwardCard('bluff', `${awards.bluff_of_the_night.fighter} (${awards.bluff_of_the_night.moment}) · Called ${awards.bluff_of_the_night.called_move}, threw ${awards.bluff_of_the_night.actual_move}`) : ''}
-            ${next.pitch ? `
-              <div class="hero-card">
-                <div class="conf-label">NEXT MATCHUP BOOKING</div>
-                <div class="taunt-quote" style="font-size:18px;">${esc(next.fighter_a || '')} vs ${esc(next.fighter_b || '')}</div>
-                <p class="note-text">"${esc(next.pitch)}"</p>
-              </div>` : ''}
-            ${renderMatStrip()}
-            ${renderDonationEndCard()}
-          `;
-          speakQueue([{ text: `${pc.review} ${pc.loser_roast || ''} ${next.pitch || ''}`, role: 'pbp' }]);
+          const pc = step.pc;
+          setLowerThird('call', 'The Commissioner · Post-fight press conference', pc.headline || '', `
+            <div class="lt-body">"${esc(pc.review)}"</div>
+            ${pc.loser_roast ? `<div class="lt-secondary">"${esc(pc.loser_roast)}"</div>` : ''}
+          `);
+          setClipCaption('call', 'The Commissioner', `"${pc.review}"`);
+          speak(pc.review);
+        } else if (step.type === 'premiere_outro') {
+          const nxt = (bout.press_conference && bout.press_conference.next_matchup) || {};
+          const match = (nxt.fighter_a && nxt.fighter_b) ? `${nxt.fighter_a} vs ${nxt.fighter_b}` : 'Next Main Event';
+          showFullCard('NEXT FIGHT NIGHT · FRIDAYS', match, nxt.pitch || `Follow @${LEAGUE_HANDLE} for Friday's card.`, `@${LEAGUE_HANDLE}`, true);
+          setClipCaption('call', 'Fight night · Fridays', match);
         }
 
         $('btn-prev').disabled = cursor <= 0;
         $('btn-next').disabled = cursor >= timeline.length - 1;
-        $('step-counter').textContent = `Step ${cursor + 1} / ${timeline.length} · Keys: ← → Space`;
-      }
+        $('step-readout').textContent = `${cursor + 1} / ${timeline.length} · ${step.clockTop} ${step.clockBig} ${step.clockBot}`;
 
-      function stopAuto() {
-        if (autoTimer) {
-          clearInterval(autoTimer);
-          autoTimer = null;
+        if (playing) {
+          const dur = Math.max(900, Math.round((step.duration || 2400) * mult));
+          phaseTimers.push(setTimeout(() => {
+            const limit = autoStopIndex != null ? Math.min(autoStopIndex, timeline.length - 1) : timeline.length - 1;
+            if (cursor < limit) {
+              renderStep(cursor + 1);
+            } else {
+              playing = false;
+              $('btn-play').textContent = 'Play';
+              window.__AFL_DONE__ = true;
+            }
+          }, dur));
         }
-        $('btn-auto').classList.remove('active');
-        $('btn-auto').textContent = 'Auto-Play';
       }
 
-      function toggleAuto() {
-        if (autoTimer) { stopAuto(); return; }
-        if (!timeline.length) return;
-        $('btn-auto').classList.add('active');
-        $('btn-auto').textContent = 'Pause';
-        autoTimer = setInterval(() => {
-          if (cursor < timeline.length - 1) {
-            cursor++;
-            render();
-          } else {
-            stopAuto();
+      function renderBelowStage() {
+        const nameA = displayModelName(bout.fighters.A.name);
+        const nameB = displayModelName(bout.fighters.B.name);
+        const stA = fighterStyle(bout.fighters.A.model, bout.tale_of_tape && bout.tale_of_tape.A);
+        const stB = fighterStyle(bout.fighters.B.model, bout.tale_of_tape && bout.tale_of_tape.B, stA.hue);
+        const tot = bout.tale_of_tape || {};
+        const stats = bout.stats || {};
+        const pct = (v) => (v == null ? '—' : `${Math.round(v * 100)}%`);
+
+        const eloA = tot.A && tot.A.elo != null ? Number(tot.A.elo).toFixed(1) : '1500.0';
+        const eloB = tot.B && tot.B.elo != null ? Number(tot.B.elo).toFixed(1) : '1500.0';
+        const recA = (tot.A && tot.A.record) || '—';
+        const recB = (tot.B && tot.B.record) || '—';
+        const blA = pct((tot.A && tot.A.bluff_pct != null) ? tot.A.bluff_pct : (stats.A && stats.A.bluff_pct));
+        const blB = pct((tot.B && tot.B.bluff_pct != null) ? tot.B.bluff_pct : (stats.B && stats.B.bluff_pct));
+        const rdA = pct(stats.A && stats.A.read_pct);
+        const rdB = pct(stats.B && stats.B.read_pct);
+
+        $('tape-table').innerHTML = `
+          <thead>
+            <tr>
+              <th class="col-a" style="color:${stA.body}">${esc((tot.A && tot.A.fight_nickname) || nameA)}</th>
+              <th class="col-mid">Tale of the tape</th>
+              <th class="col-b" style="color:${stB.body}">${esc((tot.B && tot.B.fight_nickname) || nameB)}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td class="col-a">${esc(eloA)}</td><td class="col-mid">Elo</td><td class="col-b">${esc(eloB)}</td></tr>
+            <tr><td class="col-a">${esc(recA)}</td><td class="col-mid">Record</td><td class="col-b">${esc(recB)}</td></tr>
+            <tr><td class="col-a">${esc(blA)}</td><td class="col-mid">Bluff %</td><td class="col-b">${esc(blB)}</td></tr>
+            <tr><td class="col-a">${esc(rdA)}</td><td class="col-mid">Read %</td><td class="col-b">${esc(rdB)}</td></tr>
+            <tr><td class="col-a">${esc(specialName('A'))}</td><td class="col-mid">Special</td><td class="col-b">${esc(specialName('B'))}</td></tr>
+          </tbody>
+        `;
+
+        // Exchange tracker (grouped by round)
+        const byRound = new Map();
+        (bout.exchanges || []).forEach((ex) => {
+          if (!byRound.has(ex.round)) byRound.set(ex.round, []);
+          byRound.get(ex.round).push(ex);
+        });
+        const tw = $('tracker-wrap');
+        tw.innerHTML = '';
+        byRound.forEach((list, rnd) => {
+          const grp = document.createElement('div');
+          grp.className = 'tracker-round';
+          grp.innerHTML = `<span class="tracker-rlabel">R${rnd}</span>`;
+          list.forEach((ex) => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'tracker-seg';
+            btn.dataset.n = String(ex.n);
+            btn.title = `Round ${ex.round}, Exchange ${ex.exchange}`;
+            btn.onclick = () => {
+              playing = false;
+              $('btn-play').textContent = 'Play';
+              const target = timeline.findIndex((s) => s.ex && s.ex.n === ex.n);
+              if (target >= 0) renderStep(target);
+            };
+            grp.appendChild(btn);
+          });
+          tw.appendChild(grp);
+        });
+
+        // Highlights / Clips list
+        const cl = $('clip-list');
+        cl.innerHTML = '';
+        const addChip = (label, pred) => {
+          const idx = timeline.findIndex(pred);
+          if (idx < 0) return;
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'clip-chip';
+          b.textContent = label;
+          b.onclick = () => { playing = false; $('btn-play').textContent = 'Play'; renderStep(idx); };
+          cl.appendChild(b);
+        };
+        if (bout.weigh_in) addChip('Weigh-In', (s) => s.type === 'weighin');
+        (bout.highlights || []).forEach((h) => {
+          addChip(`R${h.round}E${h.exchange} · ${h.label}`, (s) => s.type === 'action' && s.ex.n === h.n);
+        });
+        (bout.mic_time || []).forEach((m) => {
+          addChip(`Mic Time R${m.after_round}`, (s) => s.type === 'mic' && s.round === m.after_round);
+        });
+        addChip('Finish & Result', (s) => s.type === 'outro');
+        if (bout.press_conference) addChip('The Commissioner', (s) => s.type === 'press');
+
+        // Post-fight cards (Apology, Callout, Commissioner)
+        const pg = $('post-grid');
+        pg.innerHTML = '';
+        const pf = bout.post_fight || {};
+        if (pf.winner_callout) {
+          pg.innerHTML += `<div class="sub-card"><div class="sub-kicker">Winner's Callout</div><p class="sub-quote">"${esc(pf.winner_callout)}"</p><div class="sub-meta">— ${esc(pf.winner_name || '')}</div></div>`;
+        }
+        if (pf.apology_tweet) {
+          pg.innerHTML += `<div class="sub-card"><div class="sub-kicker">Stakes Apology Post</div><p class="sub-quote">"${esc(pf.apology_tweet)}"</p><div class="sub-meta">— ${esc(pf.loser_name || '')} (${pf.apology_tweet.length}/280 chars)</div></div>`;
+        }
+        if (bout.press_conference) {
+          const pc = bout.press_conference;
+          pg.innerHTML += `<div class="sub-card"><div class="sub-kicker">${esc(pc.commissioner || 'The Commissioner')}</div><p class="sub-quote">"${esc(pc.review || '')}"</p><div class="sub-meta">${esc(pc.loser_roast || '')}</div></div>`;
+        }
+        $('post-panel').classList.toggle('hidden', !pg.innerHTML.trim());
+
+        // Bout info details (moved out of header)
+        const fbA = (stats.A && stats.A.fallbacks) || 0;
+        const fbB = (stats.B && stats.B.fallbacks) || 0;
+        const cost = (bout.cost && bout.cost.total_usd) || 0;
+        $('bout-info-body').innerHTML = `
+          <span>Bout ID: <strong>${esc(bout.bout_id || '—')}</strong></span>
+          <span>Date: <strong>${esc((bout.created_at || '').slice(0, 10) || '—')}</strong></span>
+          <span>Exchanges: <strong>${(bout.exchanges || []).length}</strong></span>
+          <span>Cost: <strong>$${cost.toFixed(4)}</strong></span>
+          <span>Fallbacks: <strong>${fbA} / ${fbB}</strong></span>
+        `;
+      }
+
+      function applyClipMode(on) {
+        document.body.classList.toggle('clip-9x16', on);
+        $('btn-clip').classList.toggle('active', on);
+        const svg = $('arena-svg');
+        if (on) {
+          svg.setAttribute('viewBox', '330 180 980 720');
+          svg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+        } else {
+          svg.setAttribute('viewBox', '0 0 1600 900');
+          svg.setAttribute('preserveAspectRatio', 'xMidYMax slice');
+        }
+      }
+
+      function startCountdown(isoStr, onReady) {
+        const target = Date.parse(isoStr);
+        if (Number.isNaN(target)) { onReady(); return; }
+        const tick = () => {
+          const diff = Math.max(0, Math.ceil((target - Date.now()) / 1000));
+          const mm = String(Math.floor(diff / 60)).padStart(2, '0');
+          const ss = String(diff % 60).padStart(2, '0');
+          showFullCard(LEAGUE_NAME, `${mm}:${ss}`, `Main event starts in ${mm}:${ss}`, `Presented by ${sponsorName('round_card')}`, false);
+          if (diff <= 0) {
+            clearInterval(countdownTimer);
+            countdownTimer = null;
+            onReady();
           }
-        }, 3200);
+        };
+        tick();
+        countdownTimer = setInterval(tick, 500);
       }
 
       function loadBout(log) {
-        stopAuto();
+        clearTimers();
         bout = log;
+        window.__AFL_DONE__ = false;
+
+        buildCrowd(log.bout_id || 'default');
+        const stA = fighterStyle(log.fighters.A.model, log.tale_of_tape && log.tale_of_tape.A);
+        const stB = fighterStyle(log.fighters.B.model, log.tale_of_tape && log.tale_of_tape.B, stA.hue);
+        $('fighter-a').innerHTML = renderFighterSvg(stA);
+        $('fighter-b').innerHTML = renderFighterSvg(stB);
+
+        $('ppv-name-a').textContent = displayModelName(log.fighters.A.name);
+        $('ppv-name-b').textContent = displayModelName(log.fighters.B.name);
+        $('ppv-sub-a').textContent = fighterRole('A');
+        $('ppv-sub-b').textContent = fighterRole('B');
+        $('ppv-bar-a').style.background = stA.body;
+        $('ppv-bar-b').style.background = stB.body;
+
+        $('clip-name-a').textContent = shortName(log.fighters.A.name);
+        $('clip-name-b').textContent = shortName(log.fighters.B.name);
+        $('clip-name-a').style.color = stA.body;
+        $('clip-name-b').style.color = stB.body;
+        $('clip-bar-a').style.background = stA.body;
+        $('clip-bar-b').style.background = stB.body;
+
+        $('arc-name-a').textContent = shortName(log.fighters.A.name).toUpperCase();
+        $('arc-name-b').textContent = shortName(log.fighters.B.name).toUpperCase();
+        $('arc-port-a').innerHTML = renderPortraitSvg(stA);
+        $('arc-port-b').innerHTML = renderPortraitSvg(stB);
+
         timeline = buildTimeline(log);
-        cursor = 0;
-        $('bout-meta').textContent = `Bout ${log.bout_id || '?'} · ${(log.created_at || '').slice(0, 10)}`;
-        renderHighlights();
-        render();
+        window.__AFL_TIMELINE__ = timeline.map((s, i) => ({
+          index: i, type: s.type, round: s.round || (s.ex && s.ex.round) || null,
+          exchange_n: (s.ex && s.ex.n) || null, isKo: Boolean(s.isKo)
+        }));
+
+        renderBelowStage();
+
+        const fromParam = params.get('from');
+        const toParam = params.get('to');
+        const startIdx = fromParam != null ? Math.max(0, Math.min(timeline.length - 1, Number(fromParam) || 0)) : 0;
+        autoStopIndex = toParam != null ? Math.max(startIdx, Math.min(timeline.length - 1, Number(toParam))) : null;
+
+        const begin = () => {
+          if (params.get('autoplay') === '1') {
+            playing = true;
+            $('btn-play').textContent = 'Pause';
+          }
+          renderStep(startIdx);
+        };
+
+        const cd = params.get('countdown');
+        if (cd) startCountdown(cd, begin);
+        else begin();
       }
 
-      $('btn-prev').addEventListener('click', () => { stopAuto(); if (cursor > 0) { cursor--; render(); } });
-      $('btn-next').addEventListener('click', () => { stopAuto(); if (cursor < timeline.length - 1) { cursor++; render(); } });
-      $('btn-auto').addEventListener('click', toggleAuto);
+      // Wire controls & query flags
+      applyLeagueBranding();
 
-      $('btn-clip').addEventListener('click', () => {
-        const on = document.body.classList.toggle('clip-9x16');
-        $('btn-clip').classList.toggle('active', on);
-      });
+      if (params.get('broadcast') === '1') {
+        document.body.classList.add('broadcast-mode');
+        $('live-pill').textContent = '● LIVE';
+      }
+      if (params.get('skin') === 'arcade') {
+        document.body.classList.add('skin-arcade');
+      }
+      if (params.get('clip') === '916') {
+        applyClipMode(true);
+      }
+      if (params.get('speed') === '2') {
+        speed = 2;
+        $('btn-speed').textContent = '2x';
+      }
 
-      $('btn-voice').addEventListener('click', () => {
+      $('btn-clip').onclick = () => applyClipMode(!document.body.classList.contains('clip-9x16'));
+      $('btn-voice').onclick = () => {
         voiceOn = !voiceOn;
         $('btn-voice').classList.toggle('active', voiceOn);
-        $('btn-voice').textContent = voiceOn ? 'Voice: ON' : 'Voice: OFF';
+        $('btn-voice').textContent = voiceOn ? 'Voice: ON' : 'Voice';
         if (!voiceOn && 'speechSynthesis' in window) window.speechSynthesis.cancel();
-      });
-
-      $('btn-mode').addEventListener('click', () => {
-        threeBeat = !threeBeat;
-        $('btn-mode').textContent = threeBeat ? '3-Beat Reveal' : 'Full Exchange';
+      };
+      $('btn-play').onclick = () => {
+        if (!timeline.length) return;
+        playing = !playing;
+        $('btn-play').textContent = playing ? 'Pause' : 'Play';
+        if (playing) renderStep(cursor >= timeline.length - 1 ? 0 : cursor);
+        else clearTimers();
+      };
+      $('btn-prev').onclick = () => { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor - 1); };
+      $('btn-next').onclick = () => { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor + 1); };
+      $('btn-speed').onclick = () => {
+        speed = speed === 1 ? 2 : 1;
+        $('btn-speed').textContent = `${speed}x`;
+      };
+      $('btn-3beat').onclick = () => {
+        fullFightMode = !fullFightMode;
+        $('btn-3beat').textContent = fullFightMode ? 'Full Fight' : 'All 3-Beat';
         if (bout) {
-          const prevEx = timeline[cursor] && timeline[cursor].ex && timeline[cursor].ex.n;
+          const curEx = timeline[cursor] && timeline[cursor].ex && timeline[cursor].ex.n;
           timeline = buildTimeline(bout);
-          cursor = prevEx ? Math.max(0, timeline.findIndex((s) => s.ex && s.ex.n === prevEx)) : 0;
-          renderHighlights();
-          render();
+          const idx = curEx ? Math.max(0, timeline.findIndex((s) => s.ex && s.ex.n === curEx)) : 0;
+          renderBelowStage();
+          renderStep(idx);
         }
-      });
-
+      };
       $('file-input').addEventListener('change', (ev) => {
         const f = ev.target.files && ev.target.files[0];
         if (!f) return;
-        const reader = new FileReader();
-        reader.onload = () => {
-          try { loadBout(JSON.parse(reader.result)); }
-          catch (e) { alert('Invalid bout JSON: ' + e.message); }
-        };
-        reader.readAsText(f);
+        const r = new FileReader();
+        r.onload = () => { try { loadBout(JSON.parse(r.result)); } catch (e) { alert('Invalid bout JSON: ' + e.message); } };
+        r.readAsText(f);
       });
-
       document.addEventListener('keydown', (ev) => {
         if (ev.target && ['INPUT', 'TEXTAREA'].includes(ev.target.tagName)) return;
-        if (ev.key === 'ArrowRight') { stopAuto(); if (cursor < timeline.length - 1) { cursor++; render(); } }
-        else if (ev.key === 'ArrowLeft') { stopAuto(); if (cursor > 0) { cursor--; render(); } }
-        else if (ev.key === ' ') { ev.preventDefault(); toggleAuto(); }
+        if (ev.key === 'ArrowRight') { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor + 1); }
+        else if (ev.key === 'ArrowLeft') { playing = false; $('btn-play').textContent = 'Play'; renderStep(cursor - 1); }
+        else if (ev.key === ' ') { ev.preventDefault(); $('btn-play').click(); }
       });
 
-      initSponsorsAndDonations();
       if (window.__AFL_BOUT__) {
         loadBout(window.__AFL_BOUT__);
       }

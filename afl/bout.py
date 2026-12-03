@@ -30,14 +30,51 @@ def _strip_meta(d):
     return {k: v for k, v in d.items() if not k.startswith("_")}
 
 
+def _friendly_name(fighter) -> str:
+    raw = getattr(fighter, "name", "") or getattr(fighter, "model", "") or "Fighter"
+    if "/" not in raw:
+        return raw
+    slug = raw.split("/", 1)[-1].split(":", 1)[0]
+    parts = slug.split("-")
+    out, i = [], 0
+    brands = {
+        "gpt": "GPT", "deepseek": "DeepSeek", "claude": "Claude",
+        "gemini": "Gemini", "grok": "Grok", "qwen4": "Qwen 4",
+        "kimi": "Kimi", "mistral": "Mistral", "v4": "V4", "v4.1": "V4.1",
+    }
+    while i < len(parts):
+        p, low = parts[i], parts[i].lower()
+        if low == "gpt" and i + 1 < len(parts) and parts[i + 1][:1].isdigit():
+            out.append(f"GPT-{parts[i + 1]}")
+            i += 2
+            continue
+        if low in brands:
+            out.append(brands[low])
+        elif p[:1].isdigit():
+            out.append(p)
+        else:
+            out.append(p.capitalize())
+        i += 1
+    return " ".join(out) or raw
+
+
 def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = None,
              max_cost: float = 2.0, parallel: bool = True, card: dict | None = None,
-             on_event=None) -> dict:
-    """Run a full bout. Fighters are anonymous to each other (same prompt,
-    told only 'another AI'). Returns the log dict."""
+             identities: dict | None = None, on_event=None) -> dict:
+    """Run a full bout. Both fighters receive symmetric opponent identity
+    (name, optional nickname and record) while moves remain simultaneous and
+    blind. Returns the log dict."""
     seed = seed if seed is not None else random.randrange(2**31)
     random.seed(seed)
     F = {"A": fighter_a, "B": fighter_b}
+    ident = {}
+    for s in SIDES:
+        info = (identities or {}).get(s) or {}
+        ident[s] = {
+            "name": info.get("name") or _friendly_name(F[s]),
+            "nickname": info.get("nickname") or getattr(F[s], "nickname", None),
+            "record": info.get("record") or getattr(F[s], "record", None),
+        }
     hp = {s: rules["start_hp"] for s in SIDES}
     specials = {s: rules["special_uses"] for s in SIDES}
     plan = {s: "" for s in SIDES}
@@ -79,6 +116,12 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
         o = _other(side)
         v = {"round": rnd, "rounds": rules["rounds"], "exchange": ex,
              "exchanges_per_round": rules["exchanges_per_round"],
+             "my_name": ident[side]["name"],
+             "my_nickname": ident[side]["nickname"],
+             "my_record": ident[side]["record"],
+             "opp_name": ident[o]["name"],
+             "opp_nickname": ident[o]["nickname"],
+             "opp_record": ident[o]["record"],
              "my_hp": hp[side], "opp_hp": hp[o],
              "my_specials": specials[side], "opp_specials": specials[o],
              "my_plan": plan[side], "history": hist[side]}
