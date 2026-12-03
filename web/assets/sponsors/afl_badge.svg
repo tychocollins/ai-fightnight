@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 132 34" role="img" aria-label="AI Fight League Broadcast Badge">
+  <rect x="1" y="1" width="130" height="32" rx="5" fill="#181510" stroke="#f59e0b" stroke-width="1.5"/>
+  <polygon points="15,9 21,17 15,25 9,17" fill="#f59e0b"/>
+  <text x="74" y="21" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="700" fill="#fbbf24">@AIFightLeague</text>
+</svg>

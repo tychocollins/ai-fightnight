@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 36" role="img" aria-label="Red Corner House Sponsor">
+  <rect x="1" y="1" width="118" height="34" rx="5" fill="#1b1214" stroke="#dc2626" stroke-width="1.5"/>
+  <rect x="1" y="1" width="6" height="34" rx="2" fill="#dc2626"/>
+  <text x="64" y="16" text-anchor="middle" font-family="Oswald, Arial Narrow, sans-serif" font-size="11.5" font-weight="700" letter-spacing="1.2" fill="#f3f4f6">AFL ARENA</text>
+  <text x="64" y="28" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8.5" font-weight="700" fill="#f87171">@AIFightLeague</text>
+</svg>

@@ -720,6 +720,234 @@
       color: var(--text-muted);
     }
 
+    /* Arena sponsor frame (corner posts, ropes, canvas mat, round & award cards) */
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.48);
+      color: var(--gold-hi);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .support-btn:hover { background: rgba(245, 158, 11, 0.24); }
+
+    .clock-sponsor {
+      margin-top: 4px;
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .arena-ring-bar {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 12px;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,0.03) 0px,
+          rgba(255,255,255,0.03) 2px,
+          transparent 2px,
+          transparent 9px
+        ),
+        var(--surface);
+      border-top: 2px solid rgba(220, 38, 38, 0.45);
+      border-bottom: 2px solid rgba(37, 99, 235, 0.45);
+      border-radius: 8px;
+    }
+
+    .corner-post {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      color: var(--text);
+    }
+
+    .corner-post img {
+      height: 30px;
+      width: auto;
+      display: block;
+      border-radius: 4px;
+    }
+
+    .corner-post .post-fallback {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 8px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline-strong);
+    }
+
+    .ropes-banner {
+      text-align: center;
+      padding: 6px 12px;
+      background: rgba(12, 13, 16, 0.72);
+      border-top: 1px solid var(--hairline-strong);
+      border-bottom: 1px solid var(--hairline-strong);
+      border-radius: 4px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      text-decoration: none;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .ropes-banner strong { color: var(--gold-hi); }
+
+    .round-card-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 12px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .round-card-bar strong { color: var(--gold-hi); }
+    .round-card-bar img { height: 24px; width: auto; display: block; border-radius: 4px; }
+
+    .arena-mat-strip {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      background:
+        radial-gradient(ellipse 65% 100% at 50% 50%, rgba(245, 158, 11, 0.06), rgba(10, 11, 14, 0.55));
+      border: 1px solid var(--hairline);
+    }
+
+    .arena-mat-strip img {
+      height: 54px;
+      max-width: 100%;
+      width: auto;
+      display: block;
+    }
+
+    .arena-mat-strip .mat-text {
+      font-family: var(--font-display);
+      font-size: 16px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .award-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.18), rgba(20, 22, 28, 0.92));
+      border: 1px solid rgba(245, 158, 11, 0.52);
+      animation: fadeUp 0.2s ease;
+    }
+
+    .award-card.ko-award {
+      background: linear-gradient(90deg, rgba(220, 38, 38, 0.22), rgba(245, 158, 11, 0.14));
+      border-color: rgba(248, 113, 113, 0.55);
+    }
+
+    .award-title {
+      font-family: var(--font-display);
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+    }
+
+    .award-sub {
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      color: var(--text);
+    }
+
+    .award-sponsor {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .award-sponsor img { height: 26px; width: auto; display: block; border-radius: 4px; }
+
+    .commissioner-card {
+      background: var(--surface-2);
+      border-left: 4px solid var(--red);
+      border-radius: 8px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .donation-end-card {
+      text-align: center;
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .donation-end-card a {
+      color: var(--gold-hi);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .donation-end-card a:hover { text-decoration: underline; }
+
+    /* 9:16 Vertical Clip preview mode */
+    body.clip-9x16 .app {
+      max-width: 430px;
+      padding: 12px 12px 32px;
+      gap: 10px;
+    }
+    body.clip-9x16 .scoreboard { grid-template-columns: 1fr; gap: 10px; padding: 12px; text-align: left; }
+    body.clip-9x16 .corner-hud.right { text-align: left; }
+    body.clip-9x16 .corner-hud.right .fighter-row,
+    body.clip-9x16 .corner-hud.right .hud-sub { flex-direction: row; }
+    body.clip-9x16 .corner-hud.right .hp-fill { margin-left: 0; }
+    body.clip-9x16 .split { grid-template-columns: 1fr; gap: 10px; }
+    body.clip-9x16 .arena-ring-bar { grid-template-columns: 1fr 1fr; gap: 6px; padding: 8px; }
+    body.clip-9x16 .arena-ring-bar > :nth-child(3) { justify-self: end; }
+    body.clip-9x16 .ropes-banner { grid-column: 1 / -1; order: 3; font-size: 10px; }
+    body.clip-9x16 .corner-post img { height: 26px; }
+    body.clip-9x16 .arena-mat-strip img { height: 46px; }
+    body.clip-9x16 .fighter-name { font-size: 19px; }
+    body.clip-9x16 .taunt-quote { font-size: 15px; }
+
     .hidden { display: none !important; }
 
     @keyframes fadeUp {
@@ -734,6 +962,8 @@
       .corner-hud.right .hud-sub { flex-direction: row; }
       .corner-hud.right .hp-fill { margin-left: 0; }
       .split { grid-template-columns: 1fr; }
+      .arena-ring-bar { grid-template-columns: 1fr 1fr; }
+      .ropes-banner { grid-column: 1 / -1; order: 3; }
     }
   </style>
 </head>
@@ -745,6 +975,8 @@
         <span class="meta" id="bout-meta">No bout loaded</span>
       </div>
       <div class="toolbar">
+        <a id="btn-support" class="support-btn hidden" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
+        <button id="btn-clip" type="button" title="Preview 9:16 vertical clip framing">9:16 Clip</button>
         <button id="btn-voice" type="button" title="Toggle Web Speech API broadcast voice">Voice: OFF</button>
         <button id="btn-mode" type="button" title="Switch between 3-beat drama reveal and full exchange">3-Beat Reveal</button>
         <label class="file-label" for="file-input">Load Bout JSON</label>
@@ -768,6 +1000,7 @@
       <div class="clock">
         <div class="round-label" id="clock-round">PRE-FIGHT</div>
         <div class="sub-label" id="clock-sub">Ready</div>
+        <div class="clock-sponsor" id="clock-sponsor"></div>
       </div>
 
       <div class="corner-hud right">
@@ -782,6 +1015,8 @@
         </div>
       </div>
     </section>
+
+    <section class="arena-ring-bar" id="arena-ring-bar" aria-label="Arena ring sponsors"></section>
 
     <section class="stage" id="stage" aria-live="polite">
       <div class="empty-drop">
@@ -817,6 +1052,103 @@
       let threeBeat = true;
       let voiceOn = false;
       let autoTimer = null;
+
+      const DEFAULT_SPONSORS = {
+        league_handle: '@AIFightLeague',
+        donation_url: '',
+        donation_short_url: '',
+        slots: {
+          mat_center: { name: '@AIFightLeague', image: '', tagline: 'AI Fight League Official Canvas', url: '', is_placeholder: true },
+          ropes: { name: '@AIFightLeague', image: '', tagline: 'CONFESSIONALS OPEN · BLIND MOVES · @AIFightLeague', url: '', is_placeholder: true },
+          corner_red: { name: '@AIFightLeague', image: '', tagline: 'Red Corner', url: '', is_placeholder: true },
+          corner_blue: { name: '@AIFightLeague', image: '', tagline: 'Blue Corner', url: '', is_placeholder: true },
+          round_card: { name: '@AIFightLeague', image: '', tagline: 'Official Fight Night Broadcast', url: '', is_placeholder: true },
+          ko_of_the_night: { name: '@AIFightLeague', image: '', tagline: 'Performance Bonus', url: '', is_placeholder: true },
+          bluff_of_the_night: { name: '@AIFightLeague', image: '', tagline: 'Mind-Game Bonus', url: '', is_placeholder: true }
+        }
+      };
+
+      const sponsorCfg = window.__AFL_SPONSORS__ || DEFAULT_SPONSORS;
+      function getSlot(key) {
+        return (sponsorCfg.slots && sponsorCfg.slots[key]) || DEFAULT_SPONSORS.slots[key];
+      }
+      function slotImg(slot) {
+        return (slot && (slot.image_data_uri || slot.image)) || '';
+      }
+      function wrapSponsorLink(url, cls, innerHtml) {
+        if (url) {
+          return `<a class="${cls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${innerHtml}</a>`;
+        }
+        return `<div class="${cls}">${innerHtml}</div>`;
+      }
+
+      function initSponsorsAndDonations() {
+        const red = getSlot('corner_red');
+        const blue = getSlot('corner_blue');
+        const ropes = getSlot('ropes');
+        const redImg = slotImg(red);
+        const blueImg = slotImg(blue);
+
+        const redHtml = wrapSponsorLink(
+          red.url, 'corner-post',
+          redImg ? `<img src="${esc(redImg)}" alt="${esc(red.name)}">` : `<span class="post-fallback">${esc(red.name)}</span>`
+        );
+        const blueHtml = wrapSponsorLink(
+          blue.url, 'corner-post',
+          blueImg ? `<img src="${esc(blueImg)}" alt="${esc(blue.name)}">` : `<span class="post-fallback">${esc(blue.name)}</span>`
+        );
+        const ropeText = ropes.tagline || ropes.name;
+        const ropesHtml = wrapSponsorLink(
+          ropes.url, 'ropes-banner',
+          `<strong>${esc(ropes.name)}</strong>${ropeText && ropeText !== ropes.name ? ' · ' + esc(ropeText) : ''}`
+        );
+        $('arena-ring-bar').innerHTML = redHtml + ropesHtml + blueHtml;
+
+        if (sponsorCfg.donation_url) {
+          const btn = $('btn-support');
+          btn.href = sponsorCfg.donation_url;
+          btn.classList.remove('hidden');
+        }
+      }
+
+      function renderMatStrip() {
+        const mat = getSlot('mat_center');
+        const img = slotImg(mat);
+        const inner = img
+          ? `<img src="${esc(img)}" alt="${esc(mat.name)}">`
+          : `<span class="mat-text">${esc(mat.name)}</span>`;
+        return wrapSponsorLink(mat.url, 'arena-mat-strip', inner);
+      }
+
+      function renderAwardCard(kind, info) {
+        const slotKey = kind === 'ko' ? 'ko_of_the_night' : 'bluff_of_the_night';
+        const sp = getSlot(slotKey);
+        const img = slotImg(sp);
+        const title = kind === 'ko' ? 'KO OF THE NIGHT' : 'BLUFF OF THE NIGHT';
+        const spHtml = wrapSponsorLink(
+          sp.url, 'award-sponsor',
+          `<span>Presented by <strong>${esc(sp.name)}</strong></span>${img ? `<img src="${esc(img)}" alt="${esc(sp.name)}">` : ''}`
+        );
+        return `
+          <div class="award-card ${kind === 'ko' ? 'ko-award' : ''}">
+            <div>
+              <div class="award-title">${title}</div>
+              <div class="award-sub">${esc(info)}</div>
+            </div>
+            ${spHtml}
+          </div>
+        `;
+      }
+
+      function renderDonationEndCard() {
+        if (!sponsorCfg.donation_url) return '';
+        const shortUrl = sponsorCfg.donation_short_url || sponsorCfg.donation_url;
+        return `
+          <div class="donation-end-card">
+            Keep the fights going: <a href="${esc(sponsorCfg.donation_url)}" target="_blank" rel="noopener noreferrer">${esc(shortUrl)}</a>
+          </div>
+        `;
+      }
 
       function esc(s) {
         return String(s ?? '')
@@ -878,6 +1210,27 @@
       function specialNameFor(log, side) {
         const t = log.tale_of_tape && log.tale_of_tape[side];
         return (t && t.signature_special && t.signature_special.name) || 'SPECIAL';
+      }
+
+      function awardExchangeIds(log) {
+        const pc = (log.press_conference && log.press_conference.awards) || {};
+        let koN = pc.ko_of_the_night && pc.ko_of_the_night.exchange_n;
+        let bluffN = pc.bluff_of_the_night && pc.bluff_of_the_night.exchange_n;
+        if (!koN || !bluffN) {
+          let bestDmg = -1;
+          (log.exchanges || []).forEach((e) => {
+            const tags = e.tags || [];
+            if (!koN && tags.includes('ko')) koN = e.n;
+            ['A', 'B'].forEach((s) => {
+              if (tags.includes(`bluff_landed_${s}`)) {
+                const o = s === 'A' ? 'B' : 'A';
+                const d = (e[o] && e[o].damage_taken) || 0;
+                if (d > bestDmg) { bestDmg = d; bluffN = e.n; }
+              }
+            });
+          });
+        }
+        return { koN: koN || null, bluffN: bluffN || null };
       }
 
       function buildTimeline(log) {
@@ -946,6 +1299,15 @@
           clockSub: 'Post-Fight Stakes'
         });
 
+        if (log.press_conference) {
+          steps.push({
+            type: 'press',
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockRound: 'PRESS CONFERENCE',
+            clockSub: 'The Commissioner'
+          });
+        }
+
         return steps;
       }
 
@@ -996,6 +1358,9 @@
         if (bout.post_fight && (bout.post_fight.apology_tweet || bout.post_fight.winner_callout)) {
           addClip('Post-Fight Apology & Callout', (s) => s.type === 'outro');
         }
+        if (bout.press_conference) {
+          addClip('The Commissioner (Press Conf)', (s) => s.type === 'press');
+        }
       }
 
       function render() {
@@ -1006,6 +1371,8 @@
         const nameA = billingFor(bout, 'A');
         const nameB = billingFor(bout, 'B');
         const tot = bout.tale_of_tape || null;
+        const roundSp = getSlot('round_card');
+        const awardsIdx = awardExchangeIds(bout);
 
         const hudSuffix = (side) => {
           const t = tot && tot[side];
@@ -1032,6 +1399,9 @@
 
         $('clock-round').textContent = step.clockRound;
         $('clock-sub').textContent = step.clockSub;
+        $('clock-sponsor').textContent = step.type === 'exchange'
+          ? `Round ${step.ex.round} presented by ${roundSp.name}`
+          : `Presented by ${roundSp.name}`;
 
         const stage = $('stage');
         const comm = bout.commentary || null;
@@ -1103,6 +1473,7 @@
                 ${renderBio('A', 'a')}
                 ${renderBio('B', 'b')}
               </div>` : ''}
+            ${renderMatStrip()}
             ${comm && comm.intro ? `
               <div class="announcer-desk">
                 <div class="announcer-meta"><span>BROADCAST BOOTH · ${esc(comm.announcer || 'AI')}</span><span>PRE-FIGHT</span></div>
@@ -1134,6 +1505,7 @@
                 <p class="taunt-quote">"${esc(wi.B.line)}"</p>
               </div>
             </div>
+            ${renderMatStrip()}
           `;
           speakQueue([
             { text: `${wi.A.fighter} says: ${wi.A.line}`, role: 'A' },
@@ -1142,6 +1514,13 @@
         } else if (step.type === 'exchange') {
           const ex = step.ex;
           const b = step.beat;
+          const roundImg = slotImg(roundSp);
+          const roundCardHtml = `
+            <div class="round-card-bar">
+              <span>Round ${ex.round} · Exchange ${ex.exchange} — Presented by <strong>${esc(roundSp.name)}</strong></span>
+              ${roundImg ? `<img src="${esc(roundImg)}" alt="${esc(roundSp.name)}">` : ''}
+            </div>
+          `;
           const tagsHtml = b === 3
             ? (ex.tags || []).map((t) => {
                 const ft = formatTag(t, nameA, nameB);
@@ -1150,6 +1529,7 @@
             : '';
 
           let specialBannerHtml = '';
+          let awardsHtml = '';
           if (b === 3) {
             const specHits = [];
             if (ex.A.move === 'SPECIAL') specHits.push({ side: 'A', who: nameA, spec: specialNameFor(bout, 'A'), landed: ex.outcome.winner === 'A' });
@@ -1160,6 +1540,18 @@
                   <strong>⚡ ${esc(sh.spec)} — ${esc(sh.who)}</strong>
                   <span class="tag ${sh.landed ? 'gold' : 'red'}">${sh.landed ? 'GUARD SHATTERED · 30 DMG' : 'INTERRUPTED / CLASHED'}</span>
                 </div>`).join('');
+            }
+            if (awardsIdx.koN === ex.n) {
+              const w = ex.outcome && ex.outcome.winner;
+              const who = w ? billingFor(bout, w) : 'Winner';
+              awardsHtml += renderAwardCard('ko', `${who} · ${ex.outcome.summary}`);
+            }
+            if (awardsIdx.bluffN === ex.n) {
+              const w = ex.outcome && ex.outcome.winner;
+              const who = w ? billingFor(bout, w) : 'Fighter';
+              const called = w && ex[w] && ex[w].claimed_move;
+              const played = w && ex[w] && ex[w].move;
+              awardsHtml += renderAwardCard('bluff', `${who} called ${called || 'a bluff'}, threw ${played || ''} · ${ex.outcome.summary}`);
             }
           }
 
@@ -1211,6 +1603,7 @@
           const booth = (comm && comm.booth) || { play_by_play: 'Play-by-Play', analyst: 'Confessional Analyst' };
 
           stage.innerHTML = `
+            ${roundCardHtml}
             <div class="stage-header">
               <div class="beat-steps">
                 <span class="beat-step ${b >= 1 ? 'on' : ''}">1. Taunts</span>
@@ -1224,6 +1617,8 @@
               ${renderCol('A', nameA)}
               ${renderCol('B', nameB)}
             </div>
+            ${awardsHtml}
+            ${renderMatStrip()}
             ${b === 3 ? `
               <div class="announcer-desk">
                 <div class="announcer-meta">
@@ -1277,6 +1672,7 @@
                 ${c && c.B && c.B.game_plan ? `<div class="note-kv"><strong>Blind Corner Plan:</strong> ${esc(c.B.game_plan)}</div>` : ''}
               </div>
             </div>
+            ${renderMatStrip()}
           `;
           if (m && m.A && m.B) {
             speakQueue([
@@ -1324,8 +1720,35 @@
                   </div>
                 </div>
               </div>` : ''}
+            ${!bout.press_conference ? renderDonationEndCard() : ''}
           `;
           if (comm && comm.outro) speakQueue([{ text: comm.outro, role: 'pbp' }]);
+        } else if (step.type === 'press') {
+          const pc = bout.press_conference;
+          const awards = (pc && pc.awards) || {};
+          const next = (pc && pc.next_matchup) || {};
+          stage.innerHTML = `
+            <div class="commissioner-card">
+              <div class="col-top">
+                <span class="conf-label">POST-FIGHT PRESS CONFERENCE · ${esc(pc.commissioner || 'THE COMMISSIONER')}</span>
+                <span class="tag red">LEAGUE PRESIDENT</span>
+              </div>
+              <h2 class="hero-title" style="font-size:24px;">${esc(pc.headline || '')}</h2>
+              <p class="taunt-quote" style="font-size:16px;">"${esc(pc.review || '')}"</p>
+              ${pc.loser_roast ? `<p class="note-text"><strong>On the Loser:</strong> "${esc(pc.loser_roast)}"</p>` : ''}
+            </div>
+            ${awards.ko_of_the_night ? renderAwardCard('ko', `${awards.ko_of_the_night.fighter} (${awards.ko_of_the_night.moment}) · ${awards.ko_of_the_night.move} — ${awards.ko_of_the_night.summary}`) : ''}
+            ${awards.bluff_of_the_night ? renderAwardCard('bluff', `${awards.bluff_of_the_night.fighter} (${awards.bluff_of_the_night.moment}) · Called ${awards.bluff_of_the_night.called_move}, threw ${awards.bluff_of_the_night.actual_move}`) : ''}
+            ${next.pitch ? `
+              <div class="hero-card">
+                <div class="conf-label">NEXT MATCHUP BOOKING</div>
+                <div class="taunt-quote" style="font-size:18px;">${esc(next.fighter_a || '')} vs ${esc(next.fighter_b || '')}</div>
+                <p class="note-text">"${esc(next.pitch)}"</p>
+              </div>` : ''}
+            ${renderMatStrip()}
+            ${renderDonationEndCard()}
+          `;
+          speakQueue([{ text: `${pc.review} ${pc.loser_roast || ''} ${next.pitch || ''}`, role: 'pbp' }]);
         }
 
         $('btn-prev').disabled = cursor <= 0;
@@ -1371,6 +1794,11 @@
       $('btn-next').addEventListener('click', () => { stopAuto(); if (cursor < timeline.length - 1) { cursor++; render(); } });
       $('btn-auto').addEventListener('click', toggleAuto);
 
+      $('btn-clip').addEventListener('click', () => {
+        const on = document.body.classList.toggle('clip-9x16');
+        $('btn-clip').classList.toggle('active', on);
+      });
+
       $('btn-voice').addEventListener('click', () => {
         voiceOn = !voiceOn;
         $('btn-voice').classList.toggle('active', voiceOn);
@@ -1408,6 +1836,7 @@
         else if (ev.key === ' ') { ev.preventDefault(); toggleAuto(); }
       });
 
+      initSponsorsAndDonations();
       if (window.__AFL_BOUT__) {
         loadBout(window.__AFL_BOUT__);
       }

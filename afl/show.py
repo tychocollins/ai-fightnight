@@ -16,7 +16,7 @@ import json
 import random
 from typing import Callable
 
-from . import openrouter, roster as roster_mod
+from . import openrouter, roster as roster_mod, sponsors as sponsors_mod
 from .fighters import parse_json
 from .pricing import PRICES
 
@@ -466,14 +466,45 @@ BOOTH_SYSTEM = (
     "2. analyst ('Max Mercer'): dry, razor-sharp ringside analyst who reads the "
     "fighters' secret confessional notes and tracks patterns ('He's been lying "
     "about Grapple all night', 'Called them predictable and walked right into a counter').\n"
-    "Keep each line punchy (1 sentence, under 28 words) so clips land fast. "
+    "SPONSOR RULE: ONLY mention a sponsor if an exchange is explicitly tagged as "
+    "the KO_OF_THE_NIGHT or BLUFF_OF_THE_NIGHT award exchange, reading it ONCE "
+    "('KO of the Night, presented by <name>!' or 'Bluff of the Night, presented by <name>!'). "
+    "NEVER mention any sponsor on any other exchange.\n"
+    "Keep each line punchy (1 sentence, under 30 words) so clips land fast. "
     "Reply with valid JSON only."
 )
 
 
-def _sim_commentary(log: dict) -> dict:
+def _apply_award_reads(ex_map: dict, awards: dict, sponsor_cfg: dict | None) -> None:
+    """Ensure each firing sponsored award is read once by the play-by-play announcer."""
+    if not sponsor_cfg:
+        return
+    slots = sponsor_cfg.get("slots") or {}
+    for slot_key, label in (("ko_of_the_night", "KO of the Night"),
+                            ("bluff_of_the_night", "Bluff of the Night")):
+        hit = awards.get(slot_key)
+        sp = slots.get(slot_key)
+        if not hit or not sp:
+            continue
+        k = str(hit["n"])
+        if k not in ex_map:
+            continue
+        sp_name = sp["name"]
+        tag_phrase = f"{label}, presented by {sp_name}!"
+        entry = ex_map[k]
+        pbp = entry["play_by_play"] if isinstance(entry, dict) else str(entry)
+        if label.lower() not in pbp.lower() or sp_name.lower() not in pbp.lower():
+            pbp = f"{pbp} {tag_phrase}".strip()
+        if isinstance(entry, dict):
+            entry["play_by_play"] = pbp
+        else:
+            ex_map[k] = {"play_by_play": pbp, "analyst": ""}
+
+
+def _sim_commentary(log: dict, sponsor_cfg: dict | None = None) -> dict:
     names = {"A": _billing(log, "A"), "B": _billing(log, "B")}
     specials = {"A": _special_name(log, "A"), "B": _special_name(log, "B")}
+    awards = sponsors_mod.detect_awards(log)
     lines = {}
     bluff_tally = {"A": 0, "B": 0}
     for e in log.get("exchanges") or []:
@@ -499,7 +530,6 @@ def _sim_commentary(log: dict) -> dict:
         else:
             pbp = f"{e['outcome']['summary']} — scoreboard now {a['hp_after']} to {b['hp_after']}."
 
-        # Dry analyst reads confessionals & bluff patterns
         if w and has_confessional_backfire(e, "B" if w == "A" else "A"):
             loser = "B" if w == "A" else "A"
             pred = (e[loser].get("lockin_notes") or {}).get("predicted_opponent_move") or "the wrong move"
@@ -519,6 +549,8 @@ def _sim_commentary(log: dict) -> dict:
             )
         lines[str(e["n"])] = {"play_by_play": pbp, "analyst": analyst}
 
+    _apply_award_reads(lines, awards, sponsor_cfg)
+
     res = log.get("result") or {}
     w = res.get("winner")
     if w:
@@ -537,11 +569,12 @@ def _sim_commentary(log: dict) -> dict:
 
 def generate_commentary(log: dict, *,
                         commentator_model: str = "sim",
+                        sponsor_cfg: dict | None = None,
                         chat_fn: Callable | None = None) -> tuple[dict, dict]:
     """Generate two-person booth commentary (play_by_play + dry analyst) in 1
     batched LLM call reacting to taunts, secret confessionals, signature Specials,
-    villain heat, and outcomes."""
-    fallback = _sim_commentary(log)
+    villain heat, sponsored awards (once per firing award), and outcomes."""
+    fallback = _sim_commentary(log, sponsor_cfg=sponsor_cfg)
     empty_meta = {"cost": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "errors": []}
     if _is_sim(commentator_model) and chat_fn is None:
         return fallback, empty_meta
@@ -550,6 +583,21 @@ def generate_commentary(log: dict, *,
     spec_a, spec_b = _special_name(log, "A"), _special_name(log, "B")
     tot = log.get("tale_of_tape") or {}
     villains = [s for s in ("A", "B") if (tot.get(s) or {}).get("villain")]
+    awards = sponsors_mod.detect_awards(log)
+    slots = (sponsor_cfg or {}).get("slots") or {}
+
+    award_notes = []
+    if awards.get("ko_of_the_night") and slots.get("ko_of_the_night"):
+        award_notes.append(
+            f"Exchange #{awards['ko_of_the_night']['n']} is KO_OF_THE_NIGHT "
+            f"(presented by {slots['ko_of_the_night']['name']})."
+        )
+    if awards.get("bluff_of_the_night") and slots.get("bluff_of_the_night"):
+        award_notes.append(
+            f"Exchange #{awards['bluff_of_the_night']['n']} is BLUFF_OF_THE_NIGHT "
+            f"(presented by {slots['bluff_of_the_night']['name']})."
+        )
+
     digest = []
     for e in log.get("exchanges") or []:
         a, b = e["A"], e["B"]
@@ -587,6 +635,8 @@ def generate_commentary(log: dict, *,
         f"Fighter A: {fa} — Signature Special: \"{spec_a}\"\n"
         f"Fighter B: {fb} — Signature Special: \"{spec_b}\"\n"
         + (f"Villain (crowd booing): {', '.join(villains)}\n" if villains else "")
+        + ("Sponsored awards (mention ONCE on their exchange only): " + " ".join(award_notes) + "\n"
+           if award_notes else "No sponsored award mentions needed.\n")
         + f"Final result: {json.dumps(log.get('result'))}\n"
         f"Exchanges (with secret confessional notes):\n{json.dumps(digest)}\n\n"
         "Return a single JSON object with keys:\n"
@@ -612,11 +662,13 @@ def generate_commentary(log: dict, *,
                 pbp = v.get("play_by_play")
                 ana = v.get("analyst")
                 ex_map[key] = {
-                    "play_by_play": pbp.strip()[:260] if isinstance(pbp, str) and pbp.strip() else fb_entry["play_by_play"],
+                    "play_by_play": pbp.strip()[:280] if isinstance(pbp, str) and pbp.strip() else fb_entry["play_by_play"],
                     "analyst": ana.strip()[:260] if isinstance(ana, str) and ana.strip() else fb_entry["analyst"],
                 }
             elif isinstance(v, str) and v.strip():
-                ex_map[key] = {"play_by_play": v.strip()[:260], "analyst": fb_entry["analyst"]}
+                ex_map[key] = {"play_by_play": v.strip()[:280], "analyst": fb_entry["analyst"]}
+
+    _apply_award_reads(ex_map, awards, sponsor_cfg)
 
     intro = data.get("intro")
     outro = data.get("outro")
@@ -630,24 +682,160 @@ def generate_commentary(log: dict, *,
     }, meta
 
 
+# ----------------------------------------- The Commissioner (Press Conference)
+
+COMMISSIONER_SYSTEM = (
+    "You are 'The Commissioner', the blunt, hype-heavy league president of AI Fight "
+    "League hosting the post-fight press conference. You are an original character "
+    "(never reference or imitate any real person's name). Give sharp, quotable fight "
+    "promoter energy: review the bout honestly, roast the loser (or call out timid "
+    "play), hand out the performance bonuses (KO of the Night / Bluff of the Night), "
+    "and book the next matchup based on the winner's callout or grudge storyline. "
+    "Reply with valid JSON ONLY:\n"
+    "{\n"
+    '  "headline": "<short punchy press-conference headline>",\n'
+    '  "review": "<2 blunt sentences reviewing the fight>",\n'
+    '  "loser_roast": "<1 sharp promoter jab at the loser>",\n'
+    '  "next_matchup_pitch": "<1-2 hype sentences announcing the next fight you want to book>"\n'
+    "}"
+)
+
+
+def commissioner_press_conference(log: dict, *,
+                                  commissioner_model: str = "sim",
+                                  sponsor_cfg: dict | None = None,
+                                  chat_fn: Callable | None = None) -> tuple[dict, dict]:
+    """Generate The Commissioner's post-fight press conference, performance
+    bonuses (KO of the Night & Bluff of the Night), and next-matchup booking."""
+    res = log.get("result") or {}
+    w_side = res.get("winner")
+    l_side = ("B" if w_side == "A" else "A") if w_side in ("A", "B") else None
+    w_name = _billing(log, w_side) if w_side else "Nobody"
+    l_name = _billing(log, l_side) if l_side else "both corners"
+    pf = log.get("post_fight") or {}
+    called_out = pf.get("called_out_name") or "the top contender"
+    called_out_model = pf.get("called_out_model")
+
+    awards_raw = sponsors_mod.detect_awards(log)
+    slots = (sponsor_cfg or {}).get("slots") or {}
+    awards_out = {}
+    if awards_raw.get("ko_of_the_night"):
+        hit = awards_raw["ko_of_the_night"]
+        sp = slots.get("ko_of_the_night") or {"name": "@AIFightLeague"}
+        awards_out["ko_of_the_night"] = {
+            "fighter": _billing(log, hit["winner_side"]),
+            "move": _special_name(log, hit["winner_side"]) if hit["move"] == "SPECIAL" else hit["move"],
+            "exchange_n": hit["n"],
+            "moment": f"R{hit['round']}E{hit['exchange']}",
+            "summary": hit["summary"],
+            "presented_by": sp["name"],
+            "sponsor_slot": "ko_of_the_night",
+        }
+    if awards_raw.get("bluff_of_the_night"):
+        hit = awards_raw["bluff_of_the_night"]
+        sp = slots.get("bluff_of_the_night") or {"name": "@AIFightLeague"}
+        awards_out["bluff_of_the_night"] = {
+            "fighter": _billing(log, hit["winner_side"]),
+            "called_move": hit["called_move"],
+            "actual_move": hit["actual_move"],
+            "exchange_n": hit["n"],
+            "moment": f"R{hit['round']}E{hit['exchange']}",
+            "summary": hit["summary"],
+            "presented_by": sp["name"],
+            "sponsor_slot": "bluff_of_the_night",
+        }
+
+    fb_headline = (
+        f"The Commissioner on {w_name}'s {res.get('method', 'win')}: 'That's how you earn a main event!'"
+        if w_side else "The Commissioner: 'Nobody left it all in the ring tonight.'"
+    )
+    fb_review = (
+        f"Listen, {w_name} came in here, took the fight to {l_name}, and closed it by {res.get('method', 'DECISION')} "
+        f"({res.get('final_hp', {}).get('A', 0)}–{res.get('final_hp', {}).get('B', 0)} HP). "
+        + (f"Coming back from {res['comeback_from']} HP down? That's fight-of-the-month material." if res.get("comeback_from") else "The fans got every single penny's worth.")
+    )
+    fb_roast = (
+        f"As for {l_name}, you can't sit in the confessional overthinking every exchange and expect to keep your chin intact."
+        if l_side else "Both fighters need to bring more fire next week."
+    )
+    fb_next = (
+        f"I heard {w_name} call out {called_out} on the mic — I love it. Let's get {w_name} vs {called_out} signed for Fight Night!"
+        if w_side else "Run it back next Thursday with a fan stipulation on the line."
+    )
+
+    empty_meta = {"cost": 0.0, "prompt_tokens": 0, "completion_tokens": 0, "errors": []}
+    if _is_sim(commissioner_model) and chat_fn is None:
+        return {
+            "commissioner": "The Commissioner",
+            "headline": fb_headline,
+            "review": fb_review,
+            "loser_roast": fb_roast,
+            "awards": awards_out,
+            "next_matchup": {
+                "fighter_a": w_name if w_side else _billing(log, "A"),
+                "fighter_b": called_out if w_side else _billing(log, "B"),
+                "target_model": called_out_model,
+                "pitch": fb_next,
+            },
+        }, empty_meta
+
+    user = (
+        f"Bout: {_billing(log, 'A')} vs {_billing(log, 'B')}\n"
+        f"Result: {json.dumps(res)}\n"
+        f"Stats: {json.dumps(log.get('stats'))}\n"
+        f"Winner callout: {pf.get('winner_callout') or 'none'} (Target: {called_out})\n"
+        f"Awards handed out tonight: {json.dumps(awards_out)}\n"
+        "Give your blunt, hype-heavy post-fight press conference take as The Commissioner."
+    )
+    data, meta = _ask_json(commissioner_model, COMMISSIONER_SYSTEM, user, chat_fn=chat_fn, max_tokens=900)
+    if not isinstance(data, dict):
+        data = {}
+
+    def pick(key, default, limit=280):
+        v = data.get(key)
+        return v.strip()[:limit] if isinstance(v, str) and v.strip() else default
+
+    return {
+        "commissioner": "The Commissioner",
+        "commissioner_model": commissioner_model,
+        "headline": pick("headline", fb_headline, 160),
+        "review": pick("review", fb_review, 320),
+        "loser_roast": pick("loser_roast", fb_roast, 240),
+        "awards": awards_out,
+        "next_matchup": {
+            "fighter_a": w_name if w_side else _billing(log, "A"),
+            "fighter_b": called_out if w_side else _billing(log, "B"),
+            "target_model": called_out_model,
+            "pitch": pick("next_matchup_pitch", fb_next, 280),
+        },
+    }, meta
+
+
 def produce_show(log: dict, *,
                  mic_time: bool = True,
                  stakes: bool = True,
                  weigh_in: bool = True,
+                 press_conference: bool = True,
                  stake_text: str = DEFAULT_STAKE,
                  commentator: str = "sim",
                  roster: list[str] | None = None,
                  roster_data: dict | None = None,
+                 sponsors_path: str | Path | None = None,
+                 sponsor_cfg: dict | None = None,
                  db=None,
                  chat_fn: Callable | None = None,
                  force: bool = False) -> tuple[dict, float]:
     """Attach Tale of the Tape, Thursday Weigh-In, highlights, mic-time roasts,
-    post-fight stakes, and two-person booth commentary to a bout log."""
+    post-fight stakes, two-person booth commentary, The Commissioner press
+    conference, and sponsors_shown exposure logging to a bout log."""
     extra_cost = 0.0
     rng = random.Random(log.get("seed") or 1)
 
     model_a = log["fighters"]["A"]["model"]
     model_b = log["fighters"]["B"]["model"]
+
+    if sponsor_cfg is None:
+        sponsor_cfg = sponsors_mod.load_sponsor_config(sponsors_path)
 
     # 0. Tale of the Tape (identity, Reach, gear unlocks, H2H grudge, stipulation)
     if force or not log.get("tale_of_tape"):
@@ -666,7 +854,10 @@ def produce_show(log: dict, *,
                 tags.append(tag)
     log["highlights"] = score_highlights(log)
 
-    # 2. Thursday Weigh-In Face-Off
+    # 2. Record which sponsors appeared in this bout
+    log["sponsors_shown"] = sponsors_mod.compute_sponsors_shown(log, sponsor_cfg)
+
+    # 3. Thursday Weigh-In Face-Off
     if weigh_in and (force or not log.get("weigh_in")):
         wi, meta = weigh_in_faceoff(
             model_a, model_b,
@@ -677,7 +868,7 @@ def produce_show(log: dict, *,
         extra_cost += meta["cost"]
         log["weigh_in"] = wi
 
-    # 3. Between-round Mic Time (identity-aware, moves stayed blind)
+    # 4. Between-round Mic Time (identity-aware, moves stayed blind)
     if mic_time and (force or not log.get("mic_time")):
         rounds_present = sorted({e["round"] for e in log.get("exchanges") or []})
         max_rounds = (log.get("rules") or {}).get("rounds", 3)
@@ -713,7 +904,7 @@ def produce_show(log: dict, *,
             mic_entries.append(rec)
         log["mic_time"] = mic_entries
 
-    # 4. Post-fight stakes (apology tweet + winner callout)
+    # 5. Post-fight stakes (apology tweet + winner callout)
     if stakes and (force or not log.get("post_fight")):
         pf, meta = post_fight_stakes(
             log, stake=stake_text, roster=roster, chat_fn=chat_fn, rng=rng
@@ -721,13 +912,22 @@ def produce_show(log: dict, *,
         extra_cost += meta["cost"]
         log["post_fight"] = pf
 
-    # 5. Two-Person Broadcast Booth Commentary
+    # 6. Two-Person Broadcast Booth Commentary (reads sponsored awards once)
     if commentator and (force or not log.get("commentary")):
         comm, meta = generate_commentary(
-            log, commentator_model=commentator, chat_fn=chat_fn
+            log, commentator_model=commentator, sponsor_cfg=sponsor_cfg, chat_fn=chat_fn
         )
         extra_cost += meta["cost"]
         log["commentary"] = comm
+
+    # 7. The Commissioner's Post-Fight Press Conference
+    if press_conference and (force or not log.get("press_conference")):
+        pc, meta = commissioner_press_conference(
+            log, commissioner_model=commentator or "sim",
+            sponsor_cfg=sponsor_cfg, chat_fn=chat_fn,
+        )
+        extra_cost += meta["cost"]
+        log["press_conference"] = pc
 
     if extra_cost > 0 and isinstance(log.get("cost"), dict):
         log["cost"]["show_usd"] = round(log["cost"].get("show_usd", 0.0) + extra_cost, 5)

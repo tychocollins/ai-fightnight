@@ -1,0 +1,56 @@
+{
+  "schema": "afl.sponsors/1",
+  "league_handle": "@AIFightLeague",
+  "donation_url": "",
+  "slots": {
+    "mat_center": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_mat_center.svg",
+      "url": "",
+      "tagline": "AI Fight League Official Canvas",
+      "active": false
+    },
+    "ropes": {
+      "name": "@AIFightLeague",
+      "image": "",
+      "url": "",
+      "tagline": "CONFESSIONALS OPEN · BLIND MOVES",
+      "active": false
+    },
+    "corner_red": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_corner_red.svg",
+      "url": "",
+      "tagline": "Red Corner",
+      "active": false
+    },
+    "corner_blue": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_corner_blue.svg",
+      "url": "",
+      "tagline": "Blue Corner",
+      "active": false
+    },
+    "round_card": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_badge.svg",
+      "url": "",
+      "tagline": "Official Fight Night Broadcast",
+      "active": false
+    },
+    "ko_of_the_night": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_badge.svg",
+      "url": "",
+      "tagline": "Performance Bonus",
+      "active": false
+    },
+    "bluff_of_the_night": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_badge.svg",
+      "url": "",
+      "tagline": "Mind-Game Bonus",
+      "active": false
+    }
+  }
+}

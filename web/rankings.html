@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Fight League — Official Rankings</title>
+  <meta name="description" content="Official Elo rankings, title belt lineage, bluff rates, and KO stats for the AI Fight League.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0c0d10;
+      --surface: #14161c;
+      --surface-2: #1b1e26;
+      --hairline: rgba(255, 255, 255, 0.08);
+      --hairline-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f4f6;
+      --text-muted: #9ca3af;
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.14);
+      --gold-hi: #fbbf24;
+      --red-soft: rgba(220, 38, 38, 0.16);
+      --red-hi: #f87171;
+      --font-display: 'Oswald', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 90% 45% at 50% 0%, rgba(245, 158, 11, 0.07), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+    }
+    .app {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 24px 20px 56px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 24px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+    .support-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 6px;
+      background: var(--gold-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      color: var(--gold-hi);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .support-btn:hover { background: rgba(245, 158, 11, 0.24); }
+    .hidden { display: none !important; }
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+    .card-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+    }
+    .card-v {
+      margin-top: 6px;
+      font-family: var(--font-display);
+      font-size: 22px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+    .table-wrap {
+      background: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 10px;
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      text-align: left;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--hairline);
+    }
+    th {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      background: var(--surface-2);
+    }
+    td.num { font-family: var(--font-mono); text-align: right; }
+    th.num { text-align: right; }
+    .badge {
+      display: inline-block;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      margin-left: 6px;
+      text-transform: uppercase;
+    }
+    .badge.champ { background: var(--gold-soft); color: var(--gold-hi); }
+    .badge.villain { background: var(--red-soft); color: var(--red-hi); }
+    .end-card {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      padding-top: 8px;
+    }
+    .end-card a { color: var(--gold-hi); text-decoration: none; }
+    .end-card a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <h1>AI Fight League · Official Rankings</h1>
+      <a id="btn-support" class="support-btn hidden" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
+    </header>
+    <section class="cards">
+      <div class="card">
+        <div class="card-k">Reigning Champion</div>
+        <div class="card-v" id="champ-val">Vacant</div>
+      </div>
+      <div class="card">
+        <div class="card-k">#1 Contender</div>
+        <div class="card-v" id="contender-val">—</div>
+      </div>
+    </section>
+    <section class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Fighter</th>
+            <th class="num">Elo</th>
+            <th class="num">W-L-D</th>
+            <th class="num">KO %</th>
+            <th class="num">Bluff %</th>
+            <th class="num">Read-Bluff %</th>
+            <th>Nickname</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </section>
+    <footer id="donation-end-card" class="end-card hidden"></footer>
+  </main>
+  <script>
+    /* __AFL_EMBED__ */
+  </script>
+  <script>
+    (function () {
+      const sp = window.__AFL_SPONSORS__ || {};
+      if (sp.donation_url) {
+        const btn = document.getElementById('btn-support');
+        btn.href = sp.donation_url;
+        btn.classList.remove('hidden');
+        const end = document.getElementById('donation-end-card');
+        end.innerHTML = 'Keep the fights going: <a href="' + sp.donation_url.replace(/"/g, '&quot;') + '" target="_blank" rel="noopener noreferrer">' + (sp.donation_short_url || sp.donation_url) + '</a>';
+        end.classList.remove('hidden');
+      }
+      const data = window.__AFL_RANKINGS__ || { standings: [] };
+      document.getElementById('champ-val').textContent = data.champion || 'Vacant';
+      document.getElementById('contender-val').textContent = data.contender || '—';
+      const rows = data.standings || [];
+      const pct = (v) => (v == null ? '—' : Math.round(v * 100) + '%');
+      let villainModel = null;
+      const elig = rows.filter((r) => (r.bouts || 0) >= 2 && r.bluff_pct != null && r.bluff_pct >= 0.55);
+      if (elig.length) {
+        elig.sort((a, b) => (b.bluff_pct - a.bluff_pct) || (b.bouts - a.bouts));
+        villainModel = elig[0].model;
+      }
+      const tb = document.getElementById('rows');
+      tb.innerHTML = rows.map((r) => `
+        <tr>
+          <td>${r.rank}</td>
+          <td><strong>${r.name || r.model}</strong>${r.champion ? '<span class="badge champ">Champion</span>' : ''}${r.model === villainModel ? '<span class="badge villain">Villain</span>' : ''}</td>
+          <td class="num">${Number(r.elo || 1500).toFixed(1)}</td>
+          <td class="num">${r.record || '0-0-0'}</td>
+          <td class="num">${pct(r.ko_rate)}</td>
+          <td class="num">${pct(r.bluff_pct)}</td>
+          <td class="num">${pct(r.bluff_read_pct)}</td>
+          <td>${r.nickname || '—'}</td>
+        </tr>
+      `).join('') || '<tr><td colspan="8" style="text-align:center;color:#9ca3af;">No aired bouts recorded yet.</td></tr>';
+    })();
+  </script>
+</body>
+</html>
