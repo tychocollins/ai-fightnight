@@ -1,0 +1,3 @@
+{
+  "install": "python3 -c 'import sys; assert sys.version_info >= (3, 10), f\"Python 3.10+ required, got {sys.version}\"' && python3 -m unittest discover -s tests -t ."
+}
