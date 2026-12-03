@@ -51,6 +51,13 @@
       "url": "",
       "tagline": "Mind-Game Bonus",
       "active": false
+    },
+    "trash_talk_of_the_night": {
+      "name": "@AIFightLeague",
+      "image": "web/assets/sponsors/afl_badge.svg",
+      "url": "",
+      "tagline": "Fan Poll Bonus",
+      "active": false
     }
   }
 }

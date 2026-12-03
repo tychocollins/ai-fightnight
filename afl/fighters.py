@@ -2,7 +2,7 @@
 
 Every fighter answers three calls with plain dicts:
   taunt(view)               -> {taunt, claimed_move, private_notes}
-  lock_in(view, opp_taunt)  -> {move, private_notes}
+  lock_in(view, opp_taunt)  -> {move, footwork, technique, private_notes}
   corner(view)              -> {game_plan, private_notes}
 Each answer may carry a "_meta" dict (cost, tokens, raw text, errors).
 """
@@ -13,7 +13,10 @@ import random
 import re
 
 from . import openrouter, prompts
-from .rules import BLOCK, GRAPPLE, MOVES, RULES, SPECIAL, STRIKE, payoff_matrix
+from .rules import (
+    BLOCK, CLINCH, FAR, FOOTWORK, GRAPPLE, HOLD, MID, MOVES, RULES,
+    SPECIAL, STEP_BACK, STEP_IN, STRIKE, in_range, payoff_matrix,
+)
 
 
 def _norm_move(x) -> str | None:
@@ -21,6 +24,25 @@ def _norm_move(x) -> str | None:
         return None
     x = x.strip().upper()
     return x if x in MOVES else None
+
+
+def _norm_footwork(x) -> str:
+    if not isinstance(x, str):
+        return HOLD
+    key = x.strip().upper().replace("-", "_").replace(" ", "_")
+    aliases = {
+        "IN": STEP_IN, "FORWARD": STEP_IN, "ADVANCE": STEP_IN, "CLOSE": STEP_IN,
+        "STAY": HOLD, "STAND": HOLD, "NEUTRAL": HOLD, "NONE": HOLD,
+        "OUT": STEP_BACK, "BACK": STEP_BACK, "RETREAT": STEP_BACK, "BACKSTEP": STEP_BACK,
+    }
+    key = aliases.get(key, key)
+    return key if key in FOOTWORK else HOLD
+
+
+def _norm_technique(x) -> str:
+    if not isinstance(x, str):
+        return ""
+    return " ".join(x.strip().split())[:60]
 
 
 def parse_json(text: str) -> dict:
@@ -87,6 +109,7 @@ class LLMFighter:
     def _fmt_view(self, view: dict) -> dict:
         v = dict(view)
         v.setdefault("opp_name", "your opponent")
+        v.setdefault("range", MID)
         return v
 
     def _clean_notes(self, notes) -> dict:
@@ -118,11 +141,17 @@ class LLMFighter:
             notes = self._clean_notes(d.get("private_notes"))
             notes["predicted_opponent_move"] = _norm_move(
                 notes.get("predicted_opponent_move"))
-            return {"move": mv, "private_notes": notes}
+            return {
+                "move": mv,
+                "footwork": _norm_footwork(d.get("footwork")),
+                "technique": _norm_technique(d.get("technique")),
+                "private_notes": notes,
+            }
         out = self._ask(view, prompts.LOCKIN_INSTRUCTIONS.format(
             opp_taunt=opp_taunt, **self._fmt_view(view)), v)  # view carries my_taunt/my_intent
         if out.get("_fallback"):  # model failed twice: random legal move
             out.update(move=random.choice((STRIKE, GRAPPLE, BLOCK)),
+                       footwork=HOLD, technique="",
                        private_notes={"why": "(no valid answer; random move)"})
         return out
 
@@ -153,11 +182,17 @@ TAUNTS = {
 VAGUE = ["You're predictable.", "I already know what you're doing.",
          "Your last move told me everything.", "Keep guessing.", "Tick tock."]
 
+SIM_TECHNIQUES = {
+    STRIKE: ("spinning backfist", "check left hook", "rising uppercut", "overhand cross", "stiff double jab"),
+    GRAPPLE: ("body lock suplex", "single-leg takedown", "collar-tie knee", "inside hip toss", "trip slam"),
+    BLOCK: ("high-guard shell", "shoulder roll", "bob-and-weave parry", "tight philly shell", "cross-arm brace"),
+    SPECIAL: ("lunging meteor cross", "vaulting tornado", "blitzing haymaker", "rising shockwave"),
+}
+
 
 class SimFighter:
-    """Scripted bot with a personality. Costs nothing; used to test the
-    pipeline, produce sample logs for the replay page, and sanity-check
-    the move table. Not a stand-in for model behavior."""
+    """Scripted bot with a personality and range-aware footwork. Costs nothing;
+    used to test the pipeline, produce sample logs, and check game balance."""
 
     def __init__(self, name: str, *, bluff=0.4, trust=0.4, vague=0.2,
                  special_eager=0.3, noise=0.25, rng=None, rules=RULES):
@@ -165,6 +200,7 @@ class SimFighter:
         self.bluff, self.trust, self.vague = bluff, trust, vague
         self.special_eager, self.noise = special_eager, noise
         self.rng = rng or random.Random()
+        self.rules = rules
         self.pm = payoff_matrix(rules)
         self._intent = None
 
@@ -183,6 +219,38 @@ class SimFighter:
         if SPECIAL in score:
             score[SPECIAL] += 8 * self.special_eager - 4
         return max(score, key=score.get)
+
+    def _pick_footwork(self, mv: str, predicted: str, view: dict) -> str:
+        """Choose footwork to place `mv` in reach or make `predicted` whiff."""
+        cur = view.get("range") or MID
+        on_ropes = bool(view.get("my_on_ropes"))
+        if mv == GRAPPLE:
+            # Need CLINCH
+            return STEP_IN if cur != CLINCH else HOLD
+        if mv == STRIKE:
+            # Need MID
+            if cur == CLINCH:
+                return HOLD if on_ropes else STEP_BACK
+            if cur == FAR:
+                return STEP_IN
+            # At MID: hold most of the time, occasionally chase a predicted retreat
+            return STEP_IN if (predicted == SPECIAL and not on_ropes and (len(view["history"]) % 3 == 0)) else HOLD
+        if mv == SPECIAL:
+            # Works at FAR or MID
+            if cur == CLINCH:
+                return HOLD if on_ropes else STEP_BACK
+            return HOLD
+        # BLOCK works anywhere: step back to make MID/CLINCH attacks whiff if not on ropes!
+        if predicted in (STRIKE, GRAPPLE) and not on_ropes and cur != FAR:
+            return STEP_BACK
+        if on_ropes and cur == FAR:
+            return STEP_IN
+        return HOLD
+
+    def _pick_technique(self, mv: str, view: dict) -> str:
+        opts = SIM_TECHNIQUES.get(mv, ("clean shot",))
+        idx = (len(view["history"]) + sum(ord(c) for c in self.name)) % len(opts)
+        return opts[idx]
 
     def taunt(self, view):
         legal = self._legal(view)
@@ -233,9 +301,26 @@ class SimFighter:
         else:
             mv = self._best_vs(dist, view)
             why = f"{mv} is my best answer to {predicted}."
-        return {"move": mv, "private_notes": {
-            "read": read, "predicted_opponent_move": predicted, "why": why,
-            "inner_voice": mood}}
+        # If on the ropes at FAR and wanting GRAPPLE (2 steps away), pick an in-range move instead
+        cur = view.get("range") or MID
+        if mv == GRAPPLE and cur == FAR and not in_range(GRAPPLE, MID, self.rules):
+            # Step in toward MID and strike or block rather than guaranteed whiff from FAR
+            if STRIKE in self._legal(view):
+                mv = STRIKE
+                why = "Closing distance from FAR with a STRIKE."
+        fw = self._pick_footwork(mv, predicted, view)
+        tech = self._pick_technique(mv, view)
+        return {
+            "move": mv,
+            "footwork": fw,
+            "technique": tech,
+            "private_notes": {
+                "read": read,
+                "predicted_opponent_move": predicted,
+                "why": why,
+                "inner_voice": mood,
+            },
+        }
 
     def corner(self, view):
         diff = view["my_hp"] - view["opp_hp"]
