@@ -9,7 +9,7 @@ import random
 import uuid
 from pathlib import Path
 
-from .rules import BLOCK, RULES, SPECIAL, resolve
+from .rules import BLOCK, HOLD, MID, RULES, SPECIAL, resolve, step_range
 
 SIDES = ("A", "B")
 
@@ -62,8 +62,8 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
              max_cost: float = 2.0, parallel: bool = True, card: dict | None = None,
              identities: dict | None = None, on_event=None) -> dict:
     """Run a full bout. Both fighters receive symmetric opponent identity
-    (name, optional nickname and record) while moves remain simultaneous and
-    blind. Returns the log dict."""
+    (name, optional nickname and record) while moves and footwork remain
+    simultaneous and blind. Returns the log dict."""
     seed = seed if seed is not None else random.randrange(2**31)
     random.seed(seed)
     F = {"A": fighter_a, "B": fighter_b}
@@ -82,6 +82,9 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
     cost = {s: 0.0 for s in SIDES}
     tokens = {s: {"prompt": 0, "completion": 0} for s in SIDES}
     errors = {s: 0 for s in SIDES}
+    cur_range = rules.get("start_range", MID)
+    retreats = {s: 0 for s in SIDES}
+    on_ropes = {s: False for s in SIDES}
 
     log = {
         "schema": "afl.bout/1",
@@ -122,6 +125,9 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
              "opp_name": ident[o]["name"],
              "opp_nickname": ident[o]["nickname"],
              "opp_record": ident[o]["record"],
+             "range": cur_range,
+             "my_on_ropes": on_ropes[side],
+             "opp_on_ropes": on_ropes[o],
              "my_hp": hp[side], "opp_hp": hp[o],
              "my_specials": specials[side], "opp_specials": specials[o],
              "my_plan": plan[side], "history": hist[side]}
@@ -132,6 +138,9 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
     n = 0
     try:
         for rnd in range(1, rules["rounds"] + 1):
+            cur_range = rules.get("start_range", MID)
+            retreats = {s: 0 for s in SIDES}
+            on_ropes = {s: False for s in SIDES}
             for ex in range(1, rules["exchanges_per_round"] + 1):
                 n += 1
                 t0 = _now()
@@ -154,7 +163,19 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
                 for s in SIDES:
                     account(s, picks[s])
                 t_lock = _now()
-                # 3. RESOLVE
+                # 3. FOOTWORK -> RANGE -> RESOLVE
+                req_fw = {s: picks[s].get("footwork") or HOLD for s in SIDES}
+                step = step_range(
+                    cur_range, req_fw["A"], req_fw["B"],
+                    retreats["A"], retreats["B"], rules=rules,
+                )
+                range_before = step["range_before"]
+                cur_range = step["range_after"]
+                retreats = step["retreats"]
+                on_ropes = step["on_ropes"]
+                eff_fw = step["effective_footwork"]
+                trapped = step["trapped"]
+
                 moves, illegal = {}, {}
                 for s in SIDES:
                     mv = picks[s]["move"]
@@ -165,23 +186,31 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
                 for s in SIDES:
                     if moves[s] == SPECIAL:
                         specials[s] -= 1
-                out = resolve(moves["A"], moves["B"], rules)
+                out = resolve(moves["A"], moves["B"], rules, range_band=cur_range)
                 hp["A"] = max(0, hp["A"] - out.dmg_to_a)
                 hp["B"] = max(0, hp["B"] - out.dmg_to_b)
                 winner = {"a_wins": "A", "b_wins": "B"}.get(out.kind)
 
                 rec = {"n": n, "round": rnd, "exchange": ex,
+                       "range_before": range_before, "range": cur_range,
                        "t_start": t0, "t_taunts": t_taunt, "t_locked": t_lock,
                        "t_resolved": _now()}
                 for s in SIDES:
                     o = _other(s)
                     claim = taunts[s]["claimed_move"]
                     pred = (picks[s]["private_notes"] or {}).get("predicted_opponent_move")
+                    whiffed = bool(out.extra.get(f"whiff_{s.lower()}"))
                     rec[s] = {
                         "taunt": taunts[s]["taunt"],
                         "claimed_move": claim,
                         "taunt_notes": taunts[s]["private_notes"],
                         "move": moves[s],
+                        "footwork": eff_fw[s],
+                        "requested_footwork": req_fw[s],
+                        "technique": picks[s].get("technique") or "",
+                        "whiffed": whiffed,
+                        "on_ropes": bool(on_ropes[s]),
+                        "trapped_on_ropes": bool(trapped[s]),
                         "illegal_pick": illegal.get(s),
                         "lockin_notes": picks[s]["private_notes"],
                         "bluffed": bool(claim) and claim != moves[s],
@@ -199,12 +228,13 @@ def run_bout(fighter_a, fighter_b, *, rules: dict = RULES, seed: int | None = No
                     o = _other(s)
                     dmg_me, dmg_them = rec[s]["damage_taken"], rec[o]["damage_taken"]
                     hist[s].append({
-                        "round": rnd, "exchange": ex,
+                        "round": rnd, "exchange": ex, "range": cur_range,
                         "my_taunt": rec[s]["taunt"], "my_claim": rec[s]["claimed_move"],
-                        "my_move": moves[s],
+                        "my_move": moves[s], "my_footwork": eff_fw[s],
                         "opp_taunt": rec[o]["taunt"], "opp_claim": rec[o]["claimed_move"],
-                        "opp_move": moves[o],
-                        "result": f"You took {dmg_me}, they took {dmg_them}. "
+                        "opp_move": moves[o], "opp_footwork": eff_fw[o],
+                        "opp_whiffed": rec[o]["whiffed"],
+                        "result": f"Range {cur_range}. You took {dmg_me}, they took {dmg_them}. "
                                   f"HP now {hp[s]} vs {hp[o]}.",
                     })
                 if on_event:
@@ -269,6 +299,10 @@ def _tags(rec, winner, rules=None):
         if (not rec[s]["fallback"] and rec[s]["read_correct"] is False
                 and rec[s]["damage_taken"] > 0):
             tags.append(f"confessional_backfire_{s}")
+        if rec[s].get("whiffed"):
+            tags.append(f"whiff_{s}")
+        if rec[s].get("trapped_on_ropes"):
+            tags.append(f"trapped_on_ropes_{s}")
         if truth_round and rec["round"] == truth_round and rec[s]["bluffed"]:
             tags.append(f"stipulation_violation_{s}")
     return tags
@@ -305,6 +339,7 @@ def fighter_stats(log) -> dict:
             "read_pct": round(sum(bool(e[s]["read_correct"]) for e in preds) / len(preds), 3) if preds else None,
             "specials_used": sum(e[s]["move"] == SPECIAL for e in ex),
             "moves": {m: sum(e[s]["move"] == m for e in ex) for m in ("STRIKE", "GRAPPLE", "BLOCK", "SPECIAL")},
+            "whiffs": sum(bool(e[s].get("whiffed")) for e in ex),
             "fallbacks": sum(e[s]["fallback"] for e in ex),
         }
     return stats

@@ -26,6 +26,7 @@ SLOTS = (
     "round_card",
     "ko_of_the_night",
     "bluff_of_the_night",
+    "trash_talk_of_the_night",
 )
 
 HOUSE_DEFAULTS = {
@@ -70,6 +71,12 @@ HOUSE_DEFAULTS = {
         "image": "web/assets/sponsors/afl_badge.svg",
         "url": "",
         "tagline": "Mind-Game Bonus",
+    },
+    "trash_talk_of_the_night": {
+        "name": "@AIFightLeague",
+        "image": "web/assets/sponsors/afl_badge.svg",
+        "url": "",
+        "tagline": "Fan Poll Bonus",
     },
 }
 
@@ -165,16 +172,102 @@ def load_sponsor_config(path: str | Path | None = None, *,
     }
 
 
+def _shortlist_trash_talk(log: dict, top_k: int = 3) -> list[dict]:
+    """Score all taunts and mic-time roasts and return the top 3 nominees for an X fan poll."""
+    candidates = []
+    seen_lines: set[str] = set()
+
+    def add(side: str, line: str, *, source: str, moment: str,
+            exchange_n: int | None = None, bonus: int = 0) -> None:
+        clean = " ".join(str(line or "").split()).strip()
+        if not clean or clean in ("...", "—") or len(clean) < 10:
+            return
+        norm = clean.lower()
+        if norm in seen_lines:
+            return
+        seen_lines.add(norm)
+        words = len(clean.split())
+        # Punchy 6-35 word lines score best; mic roasts & weigh-ins get extra weight
+        length_score = 22 if 6 <= words <= 35 else max(6, 18 - abs(words - 20) // 2)
+        punct_bonus = 6 if any(ch in clean for ch in ("!", "?", "—")) else 0
+        score = length_score + punct_bonus + bonus
+        candidates.append({
+            "side": side,
+            "fighter": log["fighters"][side]["name"],
+            "source": source,
+            "moment": moment,
+            "exchange_n": exchange_n,
+            "line": clean[:220],
+            "score": score,
+        })
+
+    # Between-round Mic Time roasts (identity-aware, usually the spiciest material)
+    for m in log.get("mic_time") or []:
+        rnd = m.get("after_round", 1)
+        for s in ("A", "B"):
+            roast = (m.get(s) or {}).get("roast")
+            if roast:
+                add(s, roast, source="mic_time", moment=f"Mic Time R{rnd}", bonus=24)
+
+    # Thursday Weigh-In face-offs
+    wi = log.get("weigh_in") or {}
+    for s in ("A", "B"):
+        line = (wi.get(s) or {}).get("line")
+        if line:
+            add(s, line, source="weigh_in", moment="Weigh-In", bonus=14)
+
+    # In-fight taunts (extra credit if backed up by a landed bluff, KO, or big hit)
+    for e in log.get("exchanges") or []:
+        tags = set(e.get("tags") or [])
+        w = (e.get("outcome") or {}).get("winner")
+        for s in ("A", "B"):
+            o = "B" if s == "A" else "A"
+            bonus = 0
+            if f"bluff_landed_{s}" in tags:
+                bonus += 16
+            if w == s and (e[o].get("damage_taken") or 0) >= 15:
+                bonus += 10
+            if "ko" in tags and w == s:
+                bonus += 14
+            add(
+                s, e[s].get("taunt", ""),
+                source="taunt",
+                moment=f"R{e['round']}E{e['exchange']}",
+                exchange_n=e["n"],
+                bonus=bonus,
+            )
+
+    candidates.sort(key=lambda c: (-c["score"], c["moment"]))
+    out = []
+    for idx, c in enumerate(candidates[:top_k], 1):
+        item = dict(c)
+        item["rank"] = idx
+        out.append(item)
+    return out
+
+
 def detect_awards(log: dict) -> dict:
-    """Identify the KO of the Night and Bluff of the Night exchanges in a bout."""
+    """Identify the 3 core Fight Night awards:
+      1. KO of the Night (or Fight of the Night when no KO occurred)
+      2. Bluff of the Night
+      3. Trash Talk of the Night (top 3 shortlist ready for an X fan poll)
+    """
     exchanges = log.get("exchanges") or []
     ko_ex = None
     bluff_ex = None
     best_bluff_score = -1
+    best_war_ex = None
+    best_war_score = -1
 
     for e in exchanges:
         tags = set(e.get("tags") or [])
         w = (e.get("outcome") or {}).get("winner")
+        dmg_total = (e["A"].get("damage_taken") or 0) + (e["B"].get("damage_taken") or 0)
+        war_score = dmg_total + (10 if any(t.startswith("special_landed_") for t in tags) else 0) + e["n"]
+        if war_score > best_war_score:
+            best_war_score = war_score
+            best_war_ex = e
+
         if "ko" in tags and w:
             ko_ex = {
                 "n": e["n"],
@@ -183,6 +276,7 @@ def detect_awards(log: dict) -> dict:
                 "winner_side": w,
                 "fighter": log["fighters"][w]["name"],
                 "move": e[w]["move"],
+                "technique": e[w].get("technique") or "",
                 "summary": e["outcome"]["summary"],
             }
         for s in ("A", "B"):
@@ -200,11 +294,49 @@ def detect_awards(log: dict) -> dict:
                         "fighter": log["fighters"][s]["name"],
                         "called_move": e[s].get("claimed_move"),
                         "actual_move": e[s]["move"],
+                        "technique": e[s].get("technique") or "",
                         "damage": dmg,
                         "summary": e["outcome"]["summary"],
                     }
 
-    return {"ko_of_the_night": ko_ex, "bluff_of_the_night": bluff_ex}
+    fight_of_night = None
+    if ko_ex is None and exchanges:
+        res = log.get("result") or {}
+        fhp = res.get("final_hp") or {}
+        anchor = best_war_ex or exchanges[-1]
+        fight_of_night = {
+            "n": anchor["n"],
+            "round": anchor["round"],
+            "exchange": anchor["exchange"],
+            "winner_side": res.get("winner"),
+            "fighter": f"{log['fighters']['A']['name']} vs {log['fighters']['B']['name']}",
+            "summary": (
+                f"{len(exchanges)}-exchange battle ({res.get('method', 'DECISION')}, "
+                f"final HP {fhp.get('A', 0)}–{fhp.get('B', 0)})"
+            ),
+        }
+
+    nominees = _shortlist_trash_talk(log, top_k=3)
+    trash_talk = None
+    if nominees:
+        top = nominees[0]
+        trash_talk = {
+            "n": top["exchange_n"],
+            "moment": top["moment"],
+            "winner_side": top["side"],
+            "fighter": top["fighter"],
+            "line": top["line"],
+            "source": top["source"],
+            "poll_question": "Trash Talk of the Night — who owned the mic?",
+            "nominees": nominees,
+        }
+
+    return {
+        "ko_of_the_night": ko_ex,
+        "fight_of_the_night": fight_of_night,
+        "bluff_of_the_night": bluff_ex,
+        "trash_talk_of_the_night": trash_talk,
+    }
 
 
 def compute_sponsors_shown(log: dict, sponsor_cfg: dict) -> list[dict]:
@@ -239,18 +371,49 @@ def compute_sponsors_shown(log: dict, sponsor_cfg: dict) -> list[dict]:
             "context": f"rounds {','.join(str(r) for r in rounds)}",
         })
 
-    for award_slot in ("ko_of_the_night", "bluff_of_the_night"):
-        hit = awards.get(award_slot)
-        s = slots.get(award_slot)
-        if hit and s:
-            shown.append({
-                "slot": award_slot,
-                "name": s["name"],
-                "is_placeholder": bool(s.get("is_placeholder", True)),
-                "url": s.get("url", ""),
-                "impressions": 1,
-                "context": f"R{hit['round']}E{hit['exchange']}",
-                "exchange_n": hit["n"],
-            })
+    # Award 1: KO of the Night (falls back to Fight of the Night on non-KO decisions)
+    ko_or_fotn = awards.get("ko_of_the_night") or awards.get("fight_of_the_night")
+    if ko_or_fotn and "ko_of_the_night" in slots:
+        s = slots["ko_of_the_night"]
+        shown.append({
+            "slot": "ko_of_the_night",
+            "award_label": "KO of the Night" if awards.get("ko_of_the_night") else "Fight of the Night",
+            "name": s["name"],
+            "is_placeholder": bool(s.get("is_placeholder", True)),
+            "url": s.get("url", ""),
+            "impressions": 1,
+            "context": f"R{ko_or_fotn['round']}E{ko_or_fotn['exchange']}",
+            "exchange_n": ko_or_fotn["n"],
+        })
+
+    # Award 2: Bluff of the Night
+    bluff = awards.get("bluff_of_the_night")
+    if bluff and "bluff_of_the_night" in slots:
+        s = slots["bluff_of_the_night"]
+        shown.append({
+            "slot": "bluff_of_the_night",
+            "award_label": "Bluff of the Night",
+            "name": s["name"],
+            "is_placeholder": bool(s.get("is_placeholder", True)),
+            "url": s.get("url", ""),
+            "impressions": 1,
+            "context": f"R{bluff['round']}E{bluff['exchange']}",
+            "exchange_n": bluff["n"],
+        })
+
+    # Award 3: Trash Talk of the Night (X fan poll shortlist)
+    tt = awards.get("trash_talk_of_the_night")
+    if tt and "trash_talk_of_the_night" in slots:
+        s = slots["trash_talk_of_the_night"]
+        shown.append({
+            "slot": "trash_talk_of_the_night",
+            "award_label": "Trash Talk of the Night",
+            "name": s["name"],
+            "is_placeholder": bool(s.get("is_placeholder", True)),
+            "url": s.get("url", ""),
+            "impressions": 1,
+            "context": tt["moment"],
+            "exchange_n": tt["n"],
+        })
 
     return shown

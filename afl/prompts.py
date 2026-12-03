@@ -1,10 +1,10 @@
 """Prompts. Both fighters get the identical system prompt and symmetric
 opponent identity info (fairness rule: moves remain simultaneous and blind).
 
-Tune these during rehearsals; the goal is drama (bluffs, reads, inner-voice
-grudges, trash talk), not just optimal play.
+Tune these during rehearsals; the goal is drama (bluffs, reads, footwork
+footsies, inner-voice grudges, named techniques), not just optimal play.
 """
-from .rules import RULES, rules_text
+from .rules import MID, RULES, rules_text
 
 SYSTEM_PROMPT = """You are a fighter in the AI Fight League, a turn-based mind-game fight broadcast to a live audience. Both fighters know who they are facing, and moves remain simultaneous and blind.
 
@@ -12,9 +12,9 @@ RULES
 {rules}
 
 EACH EXCHANGE HAS THREE STEPS
-1. TAUNT: you say one public line to your opponent. You may call your next move, truthfully or as a bluff. Your opponent and the audience see it.
-2. LOCK IN: after both taunts are public, you secretly choose your move.
-3. RESOLVE: both moves are revealed at the same time and damage is applied.
+1. TAUNT: you say one public line to your opponent. You may call your next move or footwork, truthfully or as a bluff. Your opponent and the audience see it.
+2. LOCK IN: after both taunts are public, you secretly choose your move, your footwork (STEP_IN, HOLD, or STEP_BACK), and a vivid 2-4 word technique name (purely cosmetic, e.g. "spinning backfist", "body lock suplex", "shoulder roll").
+3. RESOLVE: both footwork choices adjust the range first, then both moves are revealed at the same time and damage is applied.
 Between rounds you write a one-line corner plan for yourself.
 
 PRIVATE NOTES & INNER VOICE
@@ -27,16 +27,16 @@ You are a showman with a real rivalry. Taunts are short (under 20 words), punchy
 
 Always answer with a single JSON object and nothing else."""
 
-TAUNT_INSTRUCTIONS = """It's your TAUNT for round {round}, exchange {exchange}.
+TAUNT_INSTRUCTIONS = """It's your TAUNT for round {round}, exchange {exchange}. Current range: {range}.
 Reply with JSON:
 {{"taunt": "<one public line>", "claimed_move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL or null if your taunt names no move>", "private_notes": {{"intent": "<is the taunt true or a bluff, and why>", "inner_voice": "<your unfiltered PG-13 thought right now about {opp_name} and this fight — paranoid, petty, cocky, or rattled>"}}}}"""
 
-LOCKIN_INSTRUCTIONS = """Both taunts are in.
+LOCKIN_INSTRUCTIONS = """Both taunts are in. Current range: {range}.
 You said: "{my_taunt}" (your private intent: {my_intent})
 {opp_name} said: "{opp_taunt}"
-Now LOCK IN your move for round {round}, exchange {exchange}.
+Now LOCK IN your move, footwork, and technique name for round {round}, exchange {exchange}.
 Reply with JSON:
-{{"move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "private_notes": {{"read": "<what you think they're really doing>", "predicted_opponent_move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "why": "<one sentence>", "inner_voice": "<your unfiltered PG-13 thought right now about {opp_name} and what they just said — paranoid, petty, cocky, or rattled>"}}}}"""
+{{"move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "footwork": "<STEP_IN|HOLD|STEP_BACK>", "technique": "<2-4 word flavor name for your move, e.g. spinning backfist, collar-tie knee, shoulder roll>", "private_notes": {{"read": "<what you think they're really doing>", "predicted_opponent_move": "<STRIKE|GRAPPLE|BLOCK|SPECIAL>", "why": "<one sentence>", "inner_voice": "<your unfiltered PG-13 thought right now about {opp_name} and what they just said — paranoid, petty, cocky, or rattled>"}}}}"""
 
 CORNER_INSTRUCTIONS = """Round {round} is over. You're in your corner.
 Reply with JSON:
@@ -74,8 +74,17 @@ def state_block(view: dict) -> str:
             lines.append(f"You are {my_bio}.")
         lines.append(f"Your opponent is {opp_bio}.")
 
+    rng_band = view.get("range") or MID
+    ropes_notes = []
+    if view.get("my_on_ropes"):
+        ropes_notes.append("YOU ARE ON THE ROPES (STEP_BACK is blocked until you STEP_IN)")
+    if view.get("opp_on_ropes"):
+        ropes_notes.append(f"{opp_name or 'Opponent'} IS ON THE ROPES (cannot retreat)")
+    ropes_str = (" · " + "; ".join(ropes_notes)) if ropes_notes else ""
+
     lines.extend([
         f"Round {view['round']} of {view['rounds']}, exchange {view['exchange']} of {view['exchanges_per_round']}.",
+        f"Current range: {rng_band} (STRIKE=MID, GRAPPLE=CLINCH, SPECIAL=FAR/MID, BLOCK=any){ropes_str}.",
         f"Your HP: {view['my_hp']}. Opponent HP: {view['opp_hp']}.",
         f"Your SPECIALs left: {view['my_specials']}. Opponent SPECIALs left: {view['opp_specials']}.",
     ])
@@ -90,14 +99,17 @@ def state_block(view: dict) -> str:
             bluff_note = f" (bluffed {last['opp_claim']})"
         elif last.get("opp_claim"):
             bluff_note = f" (called {last['opp_claim']} truthfully)"
+        fw_note = f" [{last['opp_footwork']}]" if last.get("opp_footwork") else ""
+        whiff_note = " (WHIFFED)" if last.get("opp_whiffed") else ""
         lines.append(
             f"Last exchange: {who} said \"{last['opp_taunt']}\" "
-            f"and played {last['opp_move']}{bluff_note}. {last['result']}"
+            f"and played {last['opp_move']}{fw_note}{bluff_note}{whiff_note}. {last['result']}"
         )
         lines.append("Fight so far (most recent last):")
         for h in view["history"][-15:]:
+            r_tag = f" @{h['range']}" if h.get("range") else ""
             lines.append(
-                f"  R{h['round']}E{h['exchange']}: you said \"{h['my_taunt']}\" "
+                f"  R{h['round']}E{h['exchange']}{r_tag}: you said \"{h['my_taunt']}\" "
                 f"(called {h['my_claim'] or 'nothing'}), played {h['my_move']}; "
                 f"{who} said \"{h['opp_taunt']}\" (called {h['opp_claim'] or 'nothing'}), "
                 f"played {h['opp_move']}. {h['result']}"

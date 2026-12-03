@@ -273,6 +273,62 @@
       opacity: 0.9;
     }
 
+    /* Footwork range spacing (CLINCH / MID / FAR / ON ROPES) */
+    .f-range {
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateX(0px);
+    }
+    .stage[data-range="CLINCH"] #fighter-a .f-range,
+    .stage[data-range="CLINCH"] #fighter-b .f-range { transform: translateX(92px); }
+    .stage[data-range="FAR"] #fighter-a .f-range,
+    .stage[data-range="FAR"] #fighter-b .f-range { transform: translateX(-110px); }
+    .stage[data-ropes-a="1"] #fighter-a .f-range { transform: translateX(-165px); }
+    .stage[data-ropes-b="1"] #fighter-b .f-range { transform: translateX(-165px); }
+
+    /* Named technique motion variants per move */
+    .stage[data-beat="clash"][data-a="STRIKE"][data-var-a="v1"] #fighter-a .f-jab,
+    .stage[data-beat="hit"][data-a="STRIKE"][data-var-a="v1"] #fighter-a .f-jab,
+    .stage[data-beat="clash"][data-b="STRIKE"][data-var-b="v1"] #fighter-b .f-jab,
+    .stage[data-beat="hit"][data-b="STRIKE"][data-var-b="v1"] #fighter-b .f-jab {
+      animation: jabUppercut 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="STRIKE"][data-var-a="v2"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="STRIKE"][data-var-a="v2"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="STRIKE"][data-var-b="v2"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="STRIKE"][data-var-b="v2"] #fighter-b .f-move {
+      animation: moveBackfist 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="STRIKE"][data-var-a="v3"] #fighter-a .f-jab,
+    .stage[data-beat="hit"][data-a="STRIKE"][data-var-a="v3"] #fighter-a .f-jab,
+    .stage[data-beat="clash"][data-b="STRIKE"][data-var-b="v3"] #fighter-b .f-jab,
+    .stage[data-beat="hit"][data-b="STRIKE"][data-var-b="v3"] #fighter-b .f-jab {
+      animation: jabOverhand 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="GRAPPLE"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="GRAPPLE"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="GRAPPLE"][data-var-b="v1"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="GRAPPLE"][data-var-b="v1"] #fighter-b .f-move {
+      animation: moveSuplex 0.95s ease-in-out forwards;
+    }
+    .stage[data-beat="clash"][data-a="BLOCK"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="BLOCK"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="BLOCK"][data-var-b="v1"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="BLOCK"][data-var-b="v1"] #fighter-b .f-move {
+      transform: translate(-18px, 16px) rotate(-9deg);
+    }
+    .stage[data-beat="clash"][data-a="SPECIAL"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-a="SPECIAL"][data-var-a="v1"] #fighter-a .f-move,
+    .stage[data-beat="clash"][data-b="SPECIAL"][data-var-b="v1"] #fighter-b .f-move,
+    .stage[data-beat="hit"][data-b="SPECIAL"][data-var-b="v1"] #fighter-b .f-move {
+      animation: moveSpecialVault 1.05s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Out-of-range whiff stumble */
+    .stage[data-beat="hit"][data-whiff-a="1"] #fighter-a .f-move,
+    .stage[data-beat="hit"][data-whiff-b="1"] #fighter-b .f-move {
+      animation: moveWhiff 0.72s ease-out forwards;
+    }
+
     /* Recoil & KO fall */
     .stage[data-beat="hit"][data-hurt-a="1"] #fighter-a .f-hurt,
     .stage[data-beat="hit"][data-hurt-b="1"] #fighter-b .f-hurt {
@@ -296,6 +352,12 @@
       82% { transform: translateX(136px); }
       100% { transform: translateX(110px); }
     }
+    @keyframes moveBackfist {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(60px, -10px) rotate(-14deg); }
+      58% { transform: translate(152px, -6px) rotate(12deg); }
+      100% { transform: translate(106px, 0) rotate(0deg); }
+    }
     @keyframes jabCombo {
       0% { transform: translateX(0); }
       22% { transform: translateX(52px); }
@@ -305,11 +367,29 @@
       88% { transform: translate(70px, -4px); }
       100% { transform: translateX(42px); }
     }
+    @keyframes jabUppercut {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      30% { transform: translate(22px, 30px) rotate(24deg); }
+      65% { transform: translate(66px, -42px) rotate(-30deg); }
+      100% { transform: translate(40px, -14px) rotate(-10deg); }
+    }
+    @keyframes jabOverhand {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      28% { transform: translate(-10px, -32px) rotate(-28deg); }
+      62% { transform: translate(76px, 14px) rotate(18deg); }
+      100% { transform: translate(46px, 4px) rotate(6deg); }
+    }
     @keyframes moveGrapple {
       0% { transform: translate(0, 0) rotate(0deg); }
       45% { transform: translate(175px, 10px) rotate(12deg); }
       75% { transform: translate(160px, 16px) rotate(8deg); }
       100% { transform: translate(145px, 8px) rotate(6deg); }
+    }
+    @keyframes moveSuplex {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      35% { transform: translate(140px, 22px) rotate(14deg); }
+      68% { transform: translate(128px, -28px) rotate(-16deg); }
+      100% { transform: translate(118px, 0) rotate(-4deg); }
     }
     @keyframes moveSpecial {
       0% { transform: translate(0, 0) scaleY(1); }
@@ -318,12 +398,57 @@
       82% { transform: translate(168px, 0) scaleY(1); }
       100% { transform: translate(152px, 0) scaleY(1); }
     }
+    @keyframes moveSpecialVault {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-18px, 24px) rotate(-8deg); }
+      56% { transform: translate(162px, -62px) rotate(10deg); }
+      82% { transform: translate(176px, 8px) rotate(6deg); }
+      100% { transform: translate(148px, 0) rotate(0deg); }
+    }
+    @keyframes moveWhiff {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      42% { transform: translate(86px, 14px) rotate(19deg); }
+      72% { transform: translate(54px, 8px) rotate(11deg); }
+      100% { transform: translate(24px, 0) rotate(4deg); }
+    }
     @keyframes hurtRecoil {
       0% { transform: translate(0, 0) rotate(0deg); }
       35% { transform: translate(-44px, -10px) rotate(-14deg); }
       70% { transform: translate(-28px, 4px) rotate(-8deg); }
       100% { transform: translate(-12px, 0) rotate(-3deg); }
     }
+
+    .range-pill {
+      position: absolute;
+      top: 12.1cqw;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 0.35cqw 1.15cqw;
+      border-radius: 99px;
+      background: rgba(14, 16, 24, 0.86);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-family: var(--font-sub);
+      font-size: 1.15cqw;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .range-pill.ropes {
+      background: rgba(229, 57, 53, 0.9);
+      border-color: rgba(254, 202, 202, 0.6);
+      color: #fff;
+    }
+    .lock-box .lb-tech {
+      font-family: var(--font-sub);
+      font-size: 1.15cqw;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-top: 0.25cqw;
+    }
+    body.clip-9x16 .lock-box .lb-tech { font-size: 2.5cqw; }
 
     /* Crowd camera flashes */
     .cam-flash { opacity: 0.18; animation: camBlink 3.4s ease-in-out infinite; }
@@ -1250,6 +1375,7 @@
           </div>
 
           <div class="live-pill" id="live-pill">● REPLAY</div>
+          <div class="range-pill" id="range-pill">MID RANGE</div>
           <div class="arena-ring-bar" id="corner-sponsor"></div>
           <div class="lower-third" id="lower-third"></div>
         </div>
@@ -1315,8 +1441,8 @@
 
         <!-- Shared Overlays (Move Lock, Damage Pops, Full-Stage Cards) -->
         <div class="lock-overlay" id="lock-overlay">
-          <div class="lock-box"><div class="lb-name" id="lock-name-a">A</div><div class="lb-move" id="lock-move-a">STRIKE</div></div>
-          <div class="lock-box"><div class="lb-name" id="lock-name-b">B</div><div class="lb-move" id="lock-move-b">BLOCK</div></div>
+          <div class="lock-box"><div class="lb-name" id="lock-name-a">A</div><div class="lb-move" id="lock-move-a">STRIKE</div><div class="lb-tech" id="lock-tech-a"></div></div>
+          <div class="lock-box"><div class="lb-name" id="lock-name-b">B</div><div class="lb-move" id="lock-move-b">BLOCK</div><div class="lb-tech" id="lock-tech-b"></div></div>
         </div>
 
         <div class="dmg-pop left" id="dmg-a"></div>
@@ -1505,6 +1631,7 @@
 
       function renderFighterSvg(style) {
         return `
+          <g class="f-range">
           <g class="f-move">
             <g class="f-hurt">
               <g class="f-bob">
@@ -1539,6 +1666,7 @@
                 <g transform="translate(0, 51)">${visorSvg(style.visor, style.accent)}</g>
               </g>
             </g>
+          </g>
           </g>
         `;
       }
@@ -1770,7 +1898,7 @@
           clockBot: 'RESULT', duration: 3200
         });
 
-        // Full-stage Award Cards after outro
+        // Full-stage Award Cards after outro (3 core awards: KO/Fight, Bluff, Trash Talk)
         const aw = (log.press_conference && log.press_conference.awards) || {};
         const det = detectHighlights(log);
         if (aw.ko_of_the_night || det.koN) {
@@ -1779,12 +1907,25 @@
             hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
             clockTop: 'AWARD', clockBig: 'KO', clockBot: 'BONUS', duration: 2400
           });
+        } else if (aw.fight_of_the_night || exchanges.length) {
+          steps.push({
+            type: 'award', kind: 'fotn', data: aw.fight_of_the_night || null,
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'AWARD', clockBig: 'FOTN', clockBot: 'BONUS', duration: 2400
+          });
         }
         if (aw.bluff_of_the_night || det.bluffN) {
           steps.push({
             type: 'award', kind: 'bluff', data: aw.bluff_of_the_night || null,
             hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
             clockTop: 'AWARD', clockBig: 'BLF', clockBot: 'BONUS', duration: 2400
+          });
+        }
+        if (aw.trash_talk_of_the_night) {
+          steps.push({
+            type: 'award', kind: 'trash', data: aw.trash_talk_of_the_night,
+            hpA: prevHpA, hpB: prevHpB, specA: prevSpecA, specB: prevSpecB,
+            clockTop: 'AWARD', clockBig: 'MIC', clockBot: 'POLL', duration: 2600
           });
         }
 
@@ -1839,11 +1980,52 @@
         $('clip-progress-fill').style.width = progress + '%';
       }
 
+      function techniqueVariant(move, tech) {
+        const t = String(tech || '').toLowerCase();
+        if (move === 'STRIKE') {
+          if (t.includes('uppercut') || t.includes('rising')) return 'v1';
+          if (t.includes('backfist') || t.includes('spin')) return 'v2';
+          if (t.includes('overhand') || t.includes('hook') || t.includes('cross')) return 'v3';
+          return 'v0';
+        }
+        if (move === 'GRAPPLE') {
+          if (t.includes('suplex') || t.includes('slam') || t.includes('toss')) return 'v1';
+          return 'v0';
+        }
+        if (move === 'BLOCK') {
+          if (t.includes('roll') || t.includes('bob') || t.includes('weave') || t.includes('slip')) return 'v1';
+          return 'v0';
+        }
+        if (move === 'SPECIAL') {
+          if (t.includes('vault') || t.includes('tornado') || t.includes('rising')) return 'v1';
+          return 'v0';
+        }
+        return 'v0';
+      }
+
+      function updateRangeVisual(rangeBand, ropesA, ropesB, trappedA, trappedB) {
+        const st = $('stage');
+        const rb = rangeBand || 'MID';
+        st.dataset.range = rb;
+        st.dataset.ropesA = ropesA ? '1' : '0';
+        st.dataset.ropesB = ropesB ? '1' : '0';
+        const pill = $('range-pill');
+        if (pill) {
+          const trapped = trappedA || trappedB || ropesA || ropesB;
+          pill.classList.toggle('ropes', Boolean(trapped));
+          pill.textContent = trapped ? `${rb} · ON THE ROPES!` : `${rb} RANGE`;
+        }
+      }
+
       function resetStageState() {
         const st = $('stage');
         st.dataset.beat = 'idle';
         st.dataset.a = '';
         st.dataset.b = '';
+        st.dataset.varA = 'v0';
+        st.dataset.varB = 'v0';
+        st.dataset.whiffA = '0';
+        st.dataset.whiffB = '0';
         st.dataset.hurtA = '0';
         st.dataset.hurtB = '0';
         st.dataset.burst = '0';
@@ -1920,6 +2102,14 @@
         const startSpB = step.type === 'action' ? step.prevSpecB : step.specB;
         updateHud(startHpA, startHpB, startSpA, startSpB, step);
         updateTracker(step.ex ? step.ex.n : null);
+        if (step.ex) {
+          updateRangeVisual(
+            step.type === 'action' ? (step.ex.range_before || step.ex.range || 'MID') : (step.ex.range_before || 'MID'),
+            false, false, false, false
+          );
+        } else {
+          updateRangeVisual('MID', false, false, false, false);
+        }
 
         const st = $('stage');
         const mult = 1 / speed;
@@ -1981,30 +2171,43 @@
         } else if (step.type === 'action') {
           const ex = step.ex;
           const mvA = ex.A.move, mvB = ex.B.move;
+          const techA = ex.A.technique || '';
+          const techB = ex.B.technique || '';
+          const fwA = (ex.A.footwork || '').replace('_', ' ');
+          const fwB = (ex.B.footwork || '').replace('_', ' ');
           const dmgA = ex.A.damage_taken || 0;
           const dmgB = ex.B.damage_taken || 0;
+          const whiffA = Boolean(ex.A.whiffed);
+          const whiffB = Boolean(ex.B.whiffed);
           const call = exchangeCallLine(ex);
 
           const runLock = () => {
             st.dataset.beat = 'lock';
             $('lock-name-a').textContent = nameA;
             $('lock-move-a').textContent = mvA === 'SPECIAL' ? specialName('A') : mvA;
+            $('lock-tech-a').textContent = [techA, fwA].filter(Boolean).join(' · ');
             $('lock-name-b').textContent = nameB;
             $('lock-move-b').textContent = mvB === 'SPECIAL' ? specialName('B') : mvB;
+            $('lock-tech-b').textContent = [techB, fwB].filter(Boolean).join(' · ');
             $('lock-overlay').classList.add('show');
-            setClipCaption('call', 'Moves Locked', `${nameA}: ${mvA} · ${nameB}: ${mvB}`);
-            $('arc-ticker').textContent = `LOCK IN: ${nameA} [${mvA}] VS ${nameB} [${mvB}]`;
+            setClipCaption('call', `${ex.range || 'MID'} · Moves Locked`, `${nameA}: ${techA || mvA} · ${nameB}: ${techB || mvB}`);
+            $('arc-ticker').textContent = `LOCK IN (${ex.range || 'MID'}): ${nameA} [${mvA}] VS ${nameB} [${mvB}]`;
           };
 
           const runClash = () => {
             $('lock-overlay').classList.remove('show');
+            updateRangeVisual(ex.range || 'MID', ex.A.on_ropes, ex.B.on_ropes, ex.A.trapped_on_ropes, ex.B.trapped_on_ropes);
             st.dataset.a = mvA;
             st.dataset.b = mvB;
+            st.dataset.varA = techniqueVariant(mvA, techA);
+            st.dataset.varB = techniqueVariant(mvB, techB);
             st.dataset.beat = 'clash';
           };
 
           const runHit = () => {
             st.dataset.beat = 'hit';
+            st.dataset.whiffA = whiffA ? '1' : '0';
+            st.dataset.whiffB = whiffB ? '1' : '0';
             st.dataset.hurtA = dmgA > 0 ? '1' : '0';
             st.dataset.hurtB = dmgB > 0 ? '1' : '0';
             st.dataset.burst = (dmgA > 0 || dmgB > 0) ? '1' : '0';
@@ -2016,16 +2219,16 @@
                 $('stage-flash').classList.add('pop');
               }
               if (dmgA > 0) {
-                $('dmg-a').textContent = `−${dmgA}`;
+                $('dmg-a').textContent = whiffA ? `WHIFF −${dmgA}` : `−${dmgA}`;
                 $('dmg-a').classList.add('show');
               }
               if (dmgB > 0) {
-                $('dmg-b').textContent = `−${dmgB}`;
+                $('dmg-b').textContent = whiffB ? `WHIFF −${dmgB}` : `−${dmgB}`;
                 $('dmg-b').classList.add('show');
               }
               $('arc-ticker').textContent = `CRUSH! ${ex.outcome.summary.toUpperCase()}`;
             } else {
-              $('dmg-center').textContent = (mvA === 'BLOCK' || mvB === 'BLOCK') ? 'BLOCKED' : 'STALEMATE';
+              $('dmg-center').textContent = (whiffA || whiffB) ? 'WHIFF!' : ((mvA === 'BLOCK' || mvB === 'BLOCK') ? 'BLOCKED' : 'STALEMATE');
               $('dmg-center').classList.add('show');
               $('arc-ticker').textContent = ex.outcome.summary.toUpperCase();
             }
@@ -2034,8 +2237,8 @@
           const runCall = () => {
             const w = ex.outcome && ex.outcome.winner;
             const hitDmg = Math.max(dmgA, dmgB);
-            const winMove = w ? (ex[w].move === 'SPECIAL' ? specialName(w) : ex[w].move) : 'EXCHANGE';
-            setLowerThird('call', 'Call', ex.outcome.summary, `
+            const winMove = w ? ((ex[w].move === 'SPECIAL' ? specialName(w) : (ex[w].technique || ex[w].move))) : 'EXCHANGE';
+            setLowerThird('call', 'Call', `${ex.range || 'MID'} · ${ex.outcome.summary}`, `
               <div class="lt-body">${esc(call.pbp)}</div>
               ${call.analyst ? `<div class="lt-secondary">${esc(call.analyst)}</div>` : ''}
             `);
@@ -2054,6 +2257,7 @@
           };
 
           if (REDUCED_MOTION) {
+            updateRangeVisual(ex.range || 'MID', ex.A.on_ropes, ex.B.on_ropes, ex.A.trapped_on_ropes, ex.B.trapped_on_ropes);
             runHit();
             runCall();
             if (step.isKo) runKo();
@@ -2089,13 +2293,19 @@
           }
           setClipCaption('call', `Official · ${res.method || 'FINAL'}`, pf.winner_callout || `${wName} wins!`);
         } else if (step.type === 'award') {
-          const isKo = step.kind === 'ko';
-          const title = isKo ? 'KO OF THE NIGHT' : 'BLUFF OF THE NIGHT';
-          const slot = isKo ? 'ko_of_the_night' : 'bluff_of_the_night';
+          const titles = {
+            ko: ['PERFORMANCE BONUS', 'KO OF THE NIGHT', 'ko_of_the_night'],
+            fotn: ['PERFORMANCE BONUS', 'FIGHT OF THE NIGHT', 'ko_of_the_night'],
+            bluff: ['MIND-GAME BONUS', 'BLUFF OF THE NIGHT', 'bluff_of_the_night'],
+            trash: ['X FAN POLL · 3 NOMINEES', 'TRASH TALK OF THE NIGHT', 'trash_talk_of_the_night'],
+          };
+          const [kicker, title, slot] = titles[step.kind] || titles.bluff;
           const info = step.data
-            ? `${step.data.fighter} (${step.data.moment}) · ${step.data.summary}`
+            ? (step.kind === 'trash'
+                ? `"${step.data.line}" — ${step.data.fighter} (${step.data.moment})`
+                : `${step.data.fighter} (${step.data.moment}) · ${step.data.summary}`)
             : `${displayModelName(bout.fighters.A.name)} vs ${displayModelName(bout.fighters.B.name)}`;
-          showFullCard('PERFORMANCE BONUS', title, info, `Presented by ${sponsorName(slot)}`, true);
+          showFullCard(kicker, title, info, `Presented by ${sponsorName(slot)}`, true);
           setClipCaption('call', `Presented by ${sponsorName(slot)}`, `${title}: ${info}`);
         } else if (step.type === 'press') {
           const pc = step.pc;
@@ -2218,7 +2428,7 @@
         addChip('Finish & Result', (s) => s.type === 'outro');
         if (bout.press_conference) addChip('The Commissioner', (s) => s.type === 'press');
 
-        // Post-fight cards (Apology, Callout, Commissioner)
+        // Post-fight cards (Apology, Callout, Commissioner, Trash Talk X Poll)
         const pg = $('post-grid');
         pg.innerHTML = '';
         const pf = bout.post_fight || {};
@@ -2231,6 +2441,11 @@
         if (bout.press_conference) {
           const pc = bout.press_conference;
           pg.innerHTML += `<div class="sub-card"><div class="sub-kicker">${esc(pc.commissioner || 'The Commissioner')}</div><p class="sub-quote">"${esc(pc.review || '')}"</p><div class="sub-meta">${esc(pc.loser_roast || '')}</div></div>`;
+          const tt = pc.awards && pc.awards.trash_talk_of_the_night;
+          if (tt && Array.isArray(tt.nominees) && tt.nominees.length) {
+            const listHtml = tt.nominees.map((n) => `<div><strong>${n.rank}. ${esc(n.fighter)}</strong> (${esc(n.moment)}): "${esc(n.line)}"</div>`).join('');
+            pg.innerHTML += `<div class="sub-card"><div class="sub-kicker">Trash Talk of the Night · X Poll · Presented by ${esc(tt.presented_by || sponsorName('trash_talk_of_the_night'))}</div><div class="sub-quote" style="display:flex;flex-direction:column;gap:6px;font-size:13px;">${listHtml}</div></div>`;
+          }
         }
         $('post-panel').classList.toggle('hidden', !pg.innerHTML.trim());
 
