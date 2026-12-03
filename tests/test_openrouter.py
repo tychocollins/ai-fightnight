@@ -92,6 +92,9 @@ def _scripted_reply(body):
 
 
 class OpenRouterHTTPTest(unittest.TestCase):
+    def setUp(self):
+        openrouter._REASONING_REQUIRED.clear()
+
     def test_missing_api_key_raises(self):
         with mock.patch.dict(os.environ, {}, clear=True):
             with self.assertRaises(openrouter.OpenRouterError):
@@ -114,7 +117,61 @@ class OpenRouterHTTPTest(unittest.TestCase):
         self.assertEqual(first["headers"].get("x-title"), "AI Fight League")
         self.assertEqual(first["body"]["response_format"], {"type": "json_object"})
         self.assertEqual(first["body"]["usage"], {"include": True})
-        self.assertEqual(first["body"]["reasoning"], {"effort": "low", "exclude": True})
+        self.assertEqual(first["body"]["reasoning"], {"enabled": False})
+        self.assertEqual(first["body"]["max_tokens"], 1200)
+
+    def test_reasoning_mandatory_400_falls_back_to_minimal_with_headroom(self):
+        def mandatory_reasoning(req):
+            if req["body"]["reasoning"] == {"enabled": False}:
+                return 400, {"error": "Reasoning is mandatory for this model"}
+            return _scripted_reply(req["body"])
+
+        with _MockOpenRouterServer(mandatory_reasoning) as srv:
+            with mock.patch.object(openrouter, "API_URL", srv.url), \
+                 mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+                res1 = openrouter.chat("mock/thinker", [{"role": "user", "content": "TAUNT"}])
+                res2 = openrouter.chat("mock/thinker", [{"role": "user", "content": "TAUNT"}])
+
+        self.assertEqual(res1["cost"], 0.0005)
+        self.assertEqual(res2["cost"], 0.0005)
+        # Call 1 tried enabled:False -> 400 -> retried with minimal + 6000;
+        # Call 2 used cached _REASONING_REQUIRED directly (3 total HTTP calls, not 4).
+        self.assertEqual(len(srv.requests), 3)
+        self.assertEqual(srv.requests[0]["body"]["reasoning"], {"enabled": False})
+        self.assertEqual(srv.requests[1]["body"]["reasoning"], {"effort": "minimal", "exclude": True})
+        self.assertEqual(srv.requests[1]["body"]["max_tokens"], 6000)
+        self.assertEqual(srv.requests[2]["body"]["reasoning"], {"effort": "minimal", "exclude": True})
+        self.assertEqual(srv.requests[2]["body"]["max_tokens"], 6000)
+
+    def test_empty_truncated_reply_bumps_max_tokens_on_retry(self):
+        attempts = {"n": 0}
+
+        def truncated_then_ok(req):
+            attempts["n"] += 1
+            if attempts["n"] == 1:
+                return 200, {
+                    "model": req["body"]["model"],
+                    "choices": [{"message": {"content": ""}, "finish_reason": "length"}],
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 1200, "cost": 0.0002},
+                }
+            return _scripted_reply(req["body"])
+
+        with _MockOpenRouterServer(truncated_then_ok) as srv:
+            with mock.patch.object(openrouter, "API_URL", srv.url), \
+                 mock.patch.dict(os.environ, {"OPENROUTER_API_KEY": "test-key"}):
+                fighter = LLMFighter("mock/alpha")
+                out = fighter.taunt({
+                    "round": 1, "rounds": 3, "exchange": 1, "exchanges_per_round": 5,
+                    "my_hp": 100, "opp_hp": 100, "my_specials": 2, "opp_specials": 2,
+                    "my_plan": "", "history": [],
+                })
+
+        self.assertFalse(out.get("_fallback", False))
+        self.assertEqual(attempts["n"], 2)
+        self.assertEqual(srv.requests[0]["body"]["max_tokens"], 1200)
+        self.assertEqual(srv.requests[1]["body"]["max_tokens"], 2400)
+        roles = [m["role"] for m in srv.requests[1]["body"]["messages"]]
+        self.assertNotIn("assistant", roles)
 
     def test_retries_on_429_then_succeeds(self):
         attempts = {"n": 0}

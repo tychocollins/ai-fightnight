@@ -222,6 +222,9 @@ def _tags(rec, winner):
             tags.append(f"called_shot_{s}")        # told them, still landed
         if rec[o]["bluffed"] and rec[s]["read_correct"] and winner == s:
             tags.append(f"read_the_bluff_{s}")
+        if (not rec[s]["fallback"] and rec[s]["read_correct"] is False
+                and rec[s]["damage_taken"] > 0):
+            tags.append(f"confessional_backfire_{s}")
     return tags
 
 
