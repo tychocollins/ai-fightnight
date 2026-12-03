@@ -1447,8 +1447,9 @@
     <header class="topbar">
       <a class="brand-link" id="brand-title" href="#">AI FIGHT LEAGUE</a>
       <nav class="nav-tabs" aria-label="Primary navigation">
-        <a class="nav-btn active" id="nav-replay" href="#">Replay</a>
+        <a class="nav-btn active" id="nav-replay" href="index.html">Replay</a>
         <a class="nav-btn" id="nav-rankings" href="rankings.html">Rankings</a>
+        <a class="nav-btn" id="nav-how" href="how-it-works.html">How It Works</a>
         <button class="nav-btn movie-btn" id="btn-movie" type="button">Watch Movie 2x</button>
         <button class="nav-btn" id="btn-clip" type="button">9:16 Clip</button>
         <button class="nav-btn" id="btn-sfx" type="button">SFX</button>
@@ -1658,6 +1659,11 @@
       <div class="panel hidden" id="post-panel">
         <h2 class="panel-title">Post-Fight</h2>
         <div class="post-grid" id="post-grid"></div>
+      </div>
+
+      <div class="panel hidden" id="archive-panel">
+        <h2 class="panel-title">Official Fight Archive</h2>
+        <div class="clip-list" id="archive-links"></div>
       </div>
 
       <details class="bout-info" id="bout-info">
@@ -2742,13 +2748,34 @@
         const fbA = (stats.A && stats.A.fallbacks) || 0;
         const fbB = (stats.B && stats.B.fallbacks) || 0;
         const cost = (bout.cost && bout.cost.total_usd) || 0;
+        const rootPrefix = window.__AFL_ROOT__ || '';
+        const rawHref = window.__AFL_LOG_HREF__ || '';
+        if (rootPrefix) {
+          $('brand-title').href = `${rootPrefix}index.html`;
+          $('nav-replay').href = `${rootPrefix}index.html`;
+          $('nav-rankings').href = `${rootPrefix}rankings.html`;
+          $('nav-how').href = `${rootPrefix}how-it-works.html`;
+        }
         $('bout-info-body').innerHTML = `
           <span>Bout ID: <strong>${esc(bout.bout_id || '—')}</strong></span>
           <span>Date: <strong>${esc((bout.created_at || '').slice(0, 10) || '—')}</strong></span>
           <span>Exchanges: <strong>${(bout.exchanges || []).length}</strong></span>
           <span>Cost: <strong>$${cost.toFixed(4)}</strong></span>
           <span>Fallbacks: <strong>${fbA} / ${fbB}</strong></span>
+          ${rawHref ? `<span>Raw Log: <a href="${esc(rawHref)}" download style="color:var(--gold);font-weight:700;">Download JSON</a></span>` : ''}
         `;
+
+        // Official Fight Archive switcher (populated on published site)
+        const arch = window.__AFL_ARCHIVE__ || [];
+        const ap = $('archive-panel');
+        const al = $('archive-links');
+        if (arch.length && ap && al) {
+          al.innerHTML = arch.map((item) => {
+            const active = item.bout_id === bout.bout_id;
+            return `<a class="clip-chip" href="${esc(rootPrefix + item.replay_href)}" style="text-decoration:none;${active ? 'border-color:var(--gold);color:var(--gold);' : ''}">${esc(item.date)} · ${esc(item.title)} (${esc(item.method)})</a>`;
+          }).join('');
+          ap.classList.remove('hidden');
+        }
       }
 
       function applyClipMode(on) {

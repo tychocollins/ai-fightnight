@@ -98,6 +98,9 @@ jobs:
           fi
 
           if [[ "$MODE" == "bout" ]]; then
+            if [[ -f roster.json ]]; then
+              cmd+=(--roster roster.json)
+            fi
             if [[ "$AIRED" == "true" ]]; then
               cmd+=(--aired)
             fi
@@ -113,6 +116,16 @@ jobs:
 
           echo "Running: ${cmd[*]}"
           "${cmd[@]}"
+
+          # Security check: verify no API key or Authorization header ever appears in generated logs/HTML
+          python3 - <<'PY'
+          from pathlib import Path
+          from tools.build_site import assert_no_secrets
+          for p in Path("logs").rglob("*"):
+              if p.is_file():
+                  assert_no_secrets(p.read_text(encoding="utf-8", errors="ignore"), label=str(p))
+          print("Secret hygiene check passed for all files in logs/.")
+          PY
 
       - name: Write job summary
         if: always()
