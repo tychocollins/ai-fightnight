@@ -1,0 +1,155 @@
+name: Run Fight Bout
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "Run a single bout or a rehearsal batch"
+        type: choice
+        default: bout
+        options:
+          - bout
+          - rehearse
+      model_a:
+        description: "Fighter A (OpenRouter model id, or sim/Viper)"
+        type: string
+        default: deepseek/deepseek-v4.1-flash
+      model_b:
+        description: "Fighter B (OpenRouter model id, or sim/Anvil)"
+        type: string
+        default: openai/gpt-6-luna
+      max_cost:
+        description: "Max USD cost cap per bout"
+        type: string
+        default: "0.10"
+      sim:
+        description: "Use free simulated fighters instead of OpenRouter"
+        type: boolean
+        default: false
+      rehearse_n:
+        description: "Number of bouts (rehearse mode only)"
+        type: string
+        default: "5"
+      aired:
+        description: "Mark as an aired bout (bout mode only)"
+        type: boolean
+        default: false
+      title:
+        description: "Mark as a title fight (bout mode only)"
+        type: boolean
+        default: false
+      seed:
+        description: "Optional RNG seed (leave empty for random)"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+jobs:
+  run-bout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run unit tests
+        run: python3 -m unittest discover -s tests -t .
+
+      - name: Run AFL engine
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          MODE: ${{ inputs.mode }}
+          MODEL_A: ${{ inputs.model_a }}
+          MODEL_B: ${{ inputs.model_b }}
+          MAX_COST: ${{ inputs.max_cost }}
+          SIM: ${{ inputs.sim }}
+          REHEARSE_N: ${{ inputs.rehearse_n }}
+          AIRED: ${{ inputs.aired }}
+          TITLE: ${{ inputs.title }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$SIM" != "true" && ( "$MODEL_A" != sim/* || "$MODEL_B" != sim/* ) && -z "${OPENROUTER_API_KEY:-}" ]]; then
+            echo "::error::OPENROUTER_API_KEY secret is not set. Add it under Settings -> Secrets and variables -> Actions, or set sim=true for a free simulated run."
+            exit 1
+          fi
+
+          mkdir -p logs
+
+          cmd=(python3 -m afl "$MODE" --a "$MODEL_A" --b "$MODEL_B" --max-cost "$MAX_COST" --out logs)
+          if [[ "$SIM" == "true" ]]; then
+            cmd+=(--sim)
+          fi
+          if [[ -n "$SEED" ]]; then
+            cmd+=(--seed "$SEED")
+          fi
+
+          if [[ "$MODE" == "bout" ]]; then
+            if [[ "$AIRED" == "true" ]]; then
+              cmd+=(--aired)
+            fi
+            if [[ "$TITLE" == "true" ]]; then
+              cmd+=(--title)
+            fi
+          else
+            cmd+=(-n "$REHEARSE_N" --save --summary-out logs/rehearsal.json)
+          fi
+
+          echo "Running: ${cmd[*]}"
+          "${cmd[@]}"
+
+      - name: Write job summary
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import glob, json, os
+          from pathlib import Path
+
+          summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+          if not summary_path:
+              raise SystemExit(0)
+
+          lines = ["## AI Fight League Run Summary\n"]
+          rehearsal = Path("logs/rehearsal.json")
+          if rehearsal.exists():
+              data = json.loads(rehearsal.read_text())
+              lines.append("### Rehearsal Summary\n")
+              lines.append("```json\n" + json.dumps(data, indent=2) + "\n```\n")
+
+          bout_logs = sorted(p for p in glob.glob("logs/*.json") if Path(p).name != "rehearsal.json")
+          if bout_logs:
+              lines.append(f"### Bout Logs ({len(bout_logs)})\n")
+              lines.append("| File | Fighter A | Fighter B | Result | Final HP | Cost (USD) |")
+              lines.append("|---|---|---|---|---|---|")
+              for p in bout_logs:
+                  log = json.loads(Path(p).read_text())
+                  fa = log["fighters"]["A"]["name"]
+                  fb = log["fighters"]["B"]["name"]
+                  r = log["result"]
+                  winner = log["fighters"][r["winner"]]["name"] if r.get("winner") else "none"
+                  hp = f'{r["final_hp"]["A"]}-{r["final_hp"]["B"]}'
+                  cost = f'${log["cost"]["total_usd"]:.4f}'
+                  lines.append(f"| `{Path(p).name}` | `{fa}` | `{fb}` | {r['method']} ({winner}) | {hp} | {cost} |")
+          else:
+              lines.append("No bout logs were produced.")
+
+          with open(summary_path, "a", encoding="utf-8") as f:
+              f.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload bout logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: afl-logs-${{ github.run_id }}
+          path: logs/
+          if-no-files-found: warn
+          retention-days: 30
