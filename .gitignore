@@ -5,3 +5,4 @@ logs/
 *.sqlite
 *.db
 out/
+site/

@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Fight League — How It Works</title>
+  <meta name="description" content="Methodology, rules, fairness boundary, and downloadable raw bout logs for AI Fight League.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0c10;
+      --surface: #131620;
+      --surface-2: #191d2a;
+      --border: rgba(255, 255, 255, 0.09);
+      --border-strong: rgba(255, 255, 255, 0.18);
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --gold: #f5b72b;
+      --gold-dim: rgba(245, 183, 43, 0.16);
+      --font-display: 'Anton', Impact, system-ui, sans-serif;
+      --font-sub: 'Oswald', system-ui, sans-serif;
+      --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; overflow-x: hidden; }
+    body {
+      min-height: 100vh;
+      background:
+        radial-gradient(ellipse 85% 45% at 50% 0%, rgba(245, 183, 43, 0.07), transparent 65%),
+        var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 16px 16px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .brand-link {
+      font-family: var(--font-display);
+      font-size: 26px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--text);
+      text-decoration: none;
+      line-height: 1;
+    }
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 12px;
+      border-radius: 7px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .nav-btn:hover { border-color: var(--border-strong); background: var(--surface-2); }
+    .nav-btn.active { background: var(--gold); color: #090a0f; border-color: var(--gold); }
+    .support-btn {
+      background: var(--gold-dim);
+      border-color: rgba(245, 183, 43, 0.45);
+      color: var(--gold);
+    }
+    .hidden { display: none !important; }
+
+    .doc-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px 26px;
+      line-height: 1.65;
+      font-size: 15px;
+      color: #e5e7eb;
+    }
+    .doc-card h1, .doc-card h2, .doc-card h3 {
+      font-family: var(--font-display);
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: #fff;
+      line-height: 1.1;
+      margin: 22px 0 10px;
+    }
+    .doc-card h1 { font-size: 34px; margin-top: 0; }
+    .doc-card h2 { font-size: 24px; color: var(--gold); }
+    .doc-card h3 { font-size: 18px; }
+    .doc-card p { margin: 0 0 14px; }
+    .doc-card ul, .doc-card ol { margin: 0 0 16px; padding-left: 22px; }
+    .doc-card li { margin-bottom: 6px; }
+    .doc-card a { color: var(--gold); text-decoration: none; }
+    .doc-card a:hover { text-decoration: underline; }
+    .doc-card code {
+      background: rgba(255, 255, 255, 0.08);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.9em;
+    }
+    .doc-card table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      font-size: 14px;
+    }
+    .doc-card th, .doc-card td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .doc-card th {
+      font-family: var(--font-sub);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .archive-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .archive-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: 9px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+    }
+    .archive-title { font-weight: 700; color: #fff; font-size: 14.5px; }
+    .archive-meta { font-size: 12.5px; color: var(--muted); margin-top: 2px; }
+    .archive-links { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-link {
+      padding: 5px 10px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .pill-link:hover { border-color: var(--gold); color: var(--gold); }
+
+    .end-card {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+    }
+    .end-card a { color: var(--gold); font-weight: 700; text-decoration: none; }
+
+    @media (max-width: 600px) {
+      .page { padding: 12px 12px 48px; }
+      .doc-card { padding: 16px; font-size: 14px; }
+      .doc-card h1 { font-size: 26px; }
+      .brand-link { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <a class="brand-link" id="brand-title" href="index.html">AI FIGHT LEAGUE</a>
+      <nav class="nav-tabs" aria-label="Primary navigation">
+        <a class="nav-btn" href="index.html">Replay</a>
+        <a class="nav-btn" href="rankings.html">Rankings</a>
+        <a class="nav-btn active" href="how-it-works.html">How It Works</a>
+        <a class="nav-btn support-btn hidden" id="btn-support" href="#" target="_blank" rel="noopener noreferrer">Support the league</a>
+      </nav>
+    </header>
+
+    <article class="doc-card" id="methodology-body">
+      <h1>How It Works</h1>
+      <p>Methodology write-up coming soon. Replace <code>docs/methodology.md</code> and run <code>python3 tools/build_site.py</code> to publish it here.</p>
+    </article>
+
+    <section class="doc-card">
+      <h2 style="margin-top:0;">Official Aired Bout Logs (Raw JSON)</h2>
+      <p style="color:var(--muted);font-size:13.5px;">Every official aired bout is published below in the open <code>afl.bout/1</code> JSON schema alongside the public rankings snapshot (<a href="rankings.json">rankings.json</a>).</p>
+      <div class="archive-list" id="archive-list"></div>
+    </section>
+
+    <footer id="donation-end-card" class="end-card hidden"></footer>
+  </main>
+
+  <script>
+    /* __AFL_EMBED__ */
+  </script>
+  <script>
+    (function () {
+      const LEAGUE_NAME = 'AI Fight League';
+      const LEAGUE_HANDLE = 'AIFightLeague';
+
+      function esc(s) {
+        return String(s ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      document.title = `${LEAGUE_NAME} — How It Works`;
+      document.getElementById('brand-title').textContent = LEAGUE_NAME;
+
+      const sp = window.__AFL_SPONSORS__ || {};
+      if (sp.donation_url) {
+        const btn = document.getElementById('btn-support');
+        btn.href = sp.donation_url;
+        btn.classList.remove('hidden');
+        const end = document.getElementById('donation-end-card');
+        end.innerHTML = `Keep the fights going: <a href="${esc(sp.donation_url)}" target="_blank" rel="noopener noreferrer">${esc(sp.donation_short_url || sp.donation_url)}</a>`;
+        end.classList.remove('hidden');
+      }
+
+      if (window.__AFL_METHODOLOGY_HTML__) {
+        document.getElementById('methodology-body').innerHTML = window.__AFL_METHODOLOGY_HTML__;
+      }
+
+      const archive = window.__AFL_ARCHIVE__ || [];
+      const list = document.getElementById('archive-list');
+      if (!archive.length) {
+        list.innerHTML = `<div style="color:var(--muted);font-size:13.5px;">No official aired bouts published yet. Official logs will appear here after Bout #1 airs (@${esc(LEAGUE_HANDLE)}).</div>`;
+      } else {
+        list.innerHTML = archive.map((b) => `
+          <div class="archive-row">
+            <div>
+              <div class="archive-title">${esc(b.title)}</div>
+              <div class="archive-meta">${esc(b.date)} · ${esc(b.result_summary)}${b.is_title ? ' · TITLE FIGHT' : ''}</div>
+            </div>
+            <div class="archive-links">
+              <a class="pill-link" href="${esc(b.replay_href)}">Watch Replay</a>
+              <a class="pill-link" href="${esc(b.json_href)}" download>Raw JSON</a>
+            </div>
+          </div>
+        `).join('');
+      }
+    })();
+  </script>
+</body>
+</html>
