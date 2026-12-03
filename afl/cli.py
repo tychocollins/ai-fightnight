@@ -1,8 +1,14 @@
 """Command line.
 
   python -m afl balance
-  python -m afl bout --sim
-  python -m afl bout --a deepseek/deepseek-v4.1-flash --b google/gemma-4-31b-it:free
+  python -m afl bout --sim [--show] [--stipulation no_specials]
+  python -m afl bout --a deepseek/deepseek-v4.1-flash --b openai/gpt-6-luna --show
+  python -m afl debut openai/gpt-6-luna
+  python -m afl debut-roster [--sim]
+  python -m afl roster [--db league.db]
+  python -m afl weighin --a deepseek/deepseek-v4.1-flash --b openai/gpt-6-luna
+  python -m afl produce logs/bout.json --commentator anthropic/claude-haiku-5.5
+  python -m afl replay logs/bout.json --out replay.html
   python -m afl rehearse --sim -n 50
   python -m afl estimate
   python -m afl record logs/*.json --aired [--title]
@@ -19,7 +25,7 @@ import random
 import sys
 from pathlib import Path
 
-from . import balance, rankings, replay, show
+from . import balance, rankings, replay, roster as roster_mod, rules as rules_mod, show
 from .bout import run_bout, save_log
 from .fighters import LLMFighter, SimFighter
 from .pricing import estimate_table
@@ -33,13 +39,13 @@ SIM_STYLES = {
 }
 
 
-def make_fighter(spec: str, args, rng):
+def make_fighter(spec: str, args, rng, rules: dict = rules_mod.RULES):
     if args.sim or spec.startswith("sim/"):
         name = spec.split("/", 1)[-1] if spec.startswith("sim/") else spec
         style = SIM_STYLES.get(name, {})
         return SimFighter(name, rng=random.Random(rng.random()), **style)
     return LLMFighter(spec, max_tokens=args.max_tokens,
-                      reasoning_max_tokens=args.reasoning_tokens)
+                      reasoning_max_tokens=args.reasoning_tokens, rules=rules)
 
 
 def play_by_play(rec):
@@ -53,6 +59,23 @@ def play_by_play(rec):
 
 
 def _print_show_recap(log):
+    tot = log.get("tale_of_tape") or {}
+    if tot.get("A") and tot.get("B"):
+        print("\n--- TALE OF THE TAPE ---")
+        for s in ("A", "B"):
+            c = tot[s]
+            spec = (c.get("signature_special") or {}).get("name", "SPECIAL")
+            gear = ", ".join(g["label"] for g in (c.get("gear") or [])) or "Standard issue"
+            print(f"  {s}: {c['billing']} ({c['starting_tier']}) | Reach: {c['reach']} | "
+                  f"Record: {c['record']} (Elo {c['elo']:.0f}) | Special: {spec} | Gear: {gear}")
+        h2h = (tot.get("head_to_head") or {}).get("summary")
+        if h2h:
+            print(f"  History: {h2h}")
+    wi = log.get("weigh_in") or {}
+    if wi.get("A") and wi.get("B"):
+        print("\n--- THURSDAY WEIGH-IN FACE-OFF ---")
+        print(f"  {wi['A']['fighter']}: \"{wi['A']['line']}\"")
+        print(f"  {wi['B']['fighter']}: \"{wi['B']['line']}\"")
     if log.get("mic_time"):
         print("\n--- MIC TIME ROASTS (identity-aware, moves stayed blind) ---")
         for m in log["mic_time"]:
@@ -69,35 +92,45 @@ def _print_show_recap(log):
             print(f"  Apology tweet ({pf.get('loser_name')}): \"{pf['apology_tweet']}\"")
     comm = log.get("commentary") or {}
     if comm.get("outro"):
-        print(f"\n--- ANNOUNCER ({comm.get('announcer', 'AI')}) ---")
+        print(f"\n--- BROADCAST BOOTH ({comm.get('announcer', 'AI')}) ---")
         print(f"  {comm['outro']}")
 
 
 def cmd_bout(args):
     rng = random.Random(args.seed)
-    A, B = make_fighter(args.a, args, rng), make_fighter(args.b, args, rng)
-    log = run_bout(A, B, seed=args.seed, max_cost=args.max_cost,
-                   card={"aired": args.aired, "title": args.title},
-                   on_event=None if args.quiet else play_by_play)
+    rules = rules_mod.apply_stipulation(rules_mod.RULES, args.stipulation)
+    A = make_fighter(args.a, args, rng, rules=rules)
+    B = make_fighter(args.b, args, rng, rules=rules)
+    card = {"aired": args.aired, "title": args.title}
+    if args.stipulation:
+        card["stipulation"] = args.stipulation
+    log = run_bout(A, B, rules=rules, seed=args.seed, max_cost=args.max_cost,
+                   card=card, on_event=None if args.quiet else play_by_play)
+
+    roster_data = roster_mod.load_roster(args.roster) if args.roster else None
+    db = rankings.connect(args.db) if args.db else None
     if args.show or args.commentator:
         comm = args.commentator or ("sim" if args.sim else "anthropic/claude-haiku-5.5")
         show.produce_show(
             log,
             mic_time=True,
             stakes=True,
+            weigh_in=True,
             stake_text=args.stake,
             commentator=comm,
+            roster_data=roster_data,
+            db=db,
         )
         if not args.quiet:
             _print_show_recap(log)
     else:
         log["highlights"] = show.score_highlights(log)
+
     path = save_log(log, args.out)
     if args.replay_out:
         rpath = replay.write_replay(log, args.replay_out)
         print(f"Replay: {rpath}")
-    if args.db:
-        db = rankings.connect(args.db)
+    if db is not None:
         print(rankings.record_bout(db, log, aired=args.aired, title=args.title,
                                    log_path=str(path)))
     r = log["result"]
@@ -106,15 +139,91 @@ def cmd_bout(args):
           f"Cost ${log['cost']['total_usd']:.4f}. Log: {path}")
 
 
+def cmd_debut(args):
+    data = roster_mod.load_roster(args.roster)
+    profile, cost = roster_mod.debut_fighter(
+        args.model, tier=args.tier, reach=args.reach, sim=args.sim
+    )
+    data["fighters"][args.model] = profile
+    out = roster_mod.save_roster(data, args.roster)
+    print(f"Debuted {roster_mod.boxer_title(args.model, profile)} "
+          f"[{profile['starting_tier']}, Reach {profile['reach']}] (cost ${cost:.4f})")
+    print(f"  Walkout: {profile['walkout_vibe']}")
+    print(f"  Entrance: \"{profile['entrance_line']}\"")
+    print(f"  Outfit: {profile['outfit']['gear_style']} — {profile['outfit']['visual_description']}")
+    print(f"  Signature Special: {profile['signature_special']['name']} — "
+          f"{profile['signature_special']['description']}")
+    print(f"Saved to {out}")
+
+
+def cmd_debut_roster(args):
+    data = roster_mod.load_roster(args.roster)
+    total_cost = 0.0
+    count = 0
+    for tier, mid, reach in roster_mod.LAUNCH_ROSTER:
+        if not args.force and mid in data["fighters"]:
+            print(f"Skipping {mid} (already debuted as {roster_mod.boxer_title(mid, data['fighters'][mid])})")
+            continue
+        profile, cost = roster_mod.debut_fighter(mid, tier=tier, reach=reach, sim=args.sim)
+        data["fighters"][mid] = profile
+        total_cost += cost
+        count += 1
+        print(f"Debuted {roster_mod.boxer_title(mid, profile):<42} [{tier:<9}] "
+              f"Special: {profile['signature_special']['name']} (${cost:.4f})")
+    out = roster_mod.save_roster(data, args.roster)
+    print(f"\nDebuted {count} fighter(s) into {out} (total cost ${total_cost:.4f}).")
+
+
+def cmd_roster(args):
+    data = roster_mod.load_roster(args.roster)
+    db = rankings.connect(args.db) if args.db and Path(args.db).exists() else None
+    fighters = data.get("fighters") or {}
+    if not fighters:
+        print(f"No fighters debuted in {args.roster} yet. Run `python3 -m afl debut-roster` first.")
+        return
+    print(f"{'tier':<10} {'fighter':<38} {'reach':<11} {'special':<22} gear")
+    for tier_order in ("main", "contender", "undercard"):
+        for mid, prof in fighters.items():
+            if prof.get("starting_tier", "undercard") != tier_order:
+                continue
+            gear_info = roster_mod.unlocked_gear(mid, db=db)
+            gear_str = ", ".join(g["label"] for g in gear_info["items"]) or "-"
+            billing = roster_mod.boxer_title(mid, prof)
+            spec = (prof.get("signature_special") or {}).get("name", "-")
+            print(f"{tier_order:<10} {billing[:38]:<38} {prof.get('reach','-'):<11} "
+                  f"{spec[:22]:<22} {gear_str}")
+
+
+def cmd_weighin(args):
+    roster_data = roster_mod.load_roster(args.roster) if args.roster else None
+    db = rankings.connect(args.db) if args.db and Path(args.db).exists() else None
+    stip = rules_mod.STIPULATIONS.get(args.stipulation) if args.stipulation else None
+    stip_obj = {"id": args.stipulation, "label": stip["label"], "description": stip["description"]} if stip else None
+    tot = roster_mod.build_tale_of_tape(args.a, args.b, roster=roster_data, db=db, stipulation=stip_obj)
+    wi, meta = show.weigh_in_faceoff(
+        args.a, args.b, tale_of_tape=tot, sim=args.sim,
+    )
+    print(f"=== THURSDAY WEIGH-IN: {tot['A']['billing']} vs {tot['B']['billing']} ===")
+    print(f"History: {tot['head_to_head']['summary']}")
+    print(f"  {wi['A']['fighter']}: \"{wi['A']['line']}\"")
+    print(f"  {wi['B']['fighter']}: \"{wi['B']['line']}\"")
+    print(f"(cost ${meta['cost']:.4f})")
+
+
 def cmd_produce(args):
     src = Path(args.log)
     log = json.loads(src.read_text(encoding="utf-8"))
+    roster_data = roster_mod.load_roster(args.roster) if args.roster else None
+    db = rankings.connect(args.db) if args.db and Path(args.db).exists() else None
     _, extra = show.produce_show(
         log,
         mic_time=not args.no_mic_time,
         stakes=not args.no_stakes,
+        weigh_in=not args.no_weigh_in,
         stake_text=args.stake,
         commentator=args.commentator,
+        roster_data=roster_data,
+        db=db,
         force=args.force,
     )
     dest = Path(args.out) if args.out else src
@@ -132,6 +241,11 @@ def cmd_replay(args):
     log = json.loads(src.read_text(encoding="utf-8"))
     if not log.get("highlights"):
         log["highlights"] = show.score_highlights(log)
+    if args.roster and not log.get("tale_of_tape"):
+        roster_data = roster_mod.load_roster(args.roster)
+        log["tale_of_tape"] = roster_mod.build_tale_of_tape(
+            log["fighters"]["A"]["model"], log["fighters"]["B"]["model"], roster=roster_data
+        )
     out = Path(args.out) if args.out else src.with_suffix(".html")
     rpath = replay.write_replay(log, out)
     print(f"Wrote broadcast replay to {rpath}")
@@ -139,14 +253,16 @@ def cmd_replay(args):
 
 def cmd_rehearse(args):
     rng = random.Random(args.seed)
+    rules = rules_mod.apply_stipulation(rules_mod.RULES, args.stipulation)
     methods, winners, lengths = collections.Counter(), collections.Counter(), []
     moves, tags = collections.Counter(), collections.Counter()
     bluffs = calls = reads = preds = 0
     dmg = []
     total_cost = 0.0
     for i in range(args.n):
-        A, B = make_fighter(args.a, args, rng), make_fighter(args.b, args, rng)
-        log = run_bout(A, B, seed=rng.randrange(2**31), max_cost=args.max_cost,
+        A = make_fighter(args.a, args, rng, rules=rules)
+        B = make_fighter(args.b, args, rng, rules=rules)
+        log = run_bout(A, B, rules=rules, seed=rng.randrange(2**31), max_cost=args.max_cost,
                        card={"rehearsal": True, "index": i})
         if args.save:
             save_log(log, args.out)
@@ -234,14 +350,18 @@ def main(argv=None):
         s.add_argument("--max-cost", type=float, default=2.0, help="USD cap per bout")
         s.add_argument("--max-tokens", type=int, default=1200)
         s.add_argument("--reasoning-tokens", type=int, default=0,
-                       help="reasoning cap; 0 = effort minimal")
+                       help="reasoning cap; 0 = disabled (auto-fallback for reasoning-only models)")
+        s.add_argument("--stipulation", choices=sorted(rules_mod.STIPULATIONS), default=None,
+                       help="optional fan-voted rule stipulation")
         s.add_argument("--quiet", action="store_true")
         if name == "bout":
             s.add_argument("--aired", action="store_true", help="counts for rankings")
             s.add_argument("--title", action="store_true", help="title fight")
             s.add_argument("--db", help="record into this rankings db, e.g. league.db")
+            s.add_argument("--roster", default="roster.json",
+                           help="fighter identity roster JSON (default: roster.json)")
             s.add_argument("--show", action="store_true",
-                           help="add mic-time roasts, post-fight stakes, and AI commentator")
+                           help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, and two-person booth")
             s.add_argument("--commentator", default=None,
                            help="commentator model id (or 'sim'); implies --show")
             s.add_argument("--stake", default=show.DEFAULT_STAKE,
@@ -252,19 +372,50 @@ def main(argv=None):
             s.add_argument("-n", type=int, default=50)
             s.add_argument("--save", action="store_true", help="save every log")
             s.add_argument("--summary-out")
-    pr = sub.add_parser("produce", help="add mic-time roasts, stakes, and commentary to an existing bout log")
+
+    db_cmd = sub.add_parser("debut", help="interview one model so it designs its own persona, outfit, and Signature Special")
+    db_cmd.add_argument("model", help="OpenRouter model id (or sim name)")
+    db_cmd.add_argument("--roster", default="roster.json")
+    db_cmd.add_argument("--tier", choices=("main", "contender", "undercard"), default=None)
+    db_cmd.add_argument("--reach", default=None, help="context window label, e.g. '1M tokens'")
+    db_cmd.add_argument("--sim", action="store_true")
+
+    dr = sub.add_parser("debut-roster", help="debut all 12 models in the launch roster into roster.json")
+    dr.add_argument("--roster", default="roster.json")
+    dr.add_argument("--sim", action="store_true")
+    dr.add_argument("--force", action="store_true", help="re-interview already debuted fighters")
+
+    rs = sub.add_parser("roster", help="display the fighter roster, nicknames, signature Specials, and unlocked gear")
+    rs.add_argument("--roster", default="roster.json")
+    rs.add_argument("--db", default="league.db")
+
+    wi = sub.add_parser("weighin", help="run a Thursday weigh-in face-off between two fighters")
+    wi.add_argument("--a", required=True)
+    wi.add_argument("--b", required=True)
+    wi.add_argument("--roster", default="roster.json")
+    wi.add_argument("--db", default="league.db")
+    wi.add_argument("--stipulation", choices=sorted(rules_mod.STIPULATIONS), default=None)
+    wi.add_argument("--sim", action="store_true")
+
+    pr = sub.add_parser("produce", help="add Tale of the Tape, weigh-in, mic-time roasts, stakes, and booth commentary to an existing bout log")
     pr.add_argument("log", help="path to an afl.bout/1 JSON log")
     pr.add_argument("--out", help="output JSON path (default: overwrite input)")
+    pr.add_argument("--roster", default="roster.json")
+    pr.add_argument("--db", default="league.db")
     pr.add_argument("--commentator", default="sim",
-                    help="OpenRouter model id for ringside announcer, or 'sim'")
+                    help="OpenRouter model id for broadcast booth, or 'sim'")
     pr.add_argument("--stake", default=show.DEFAULT_STAKE)
     pr.add_argument("--no-mic-time", action="store_true")
     pr.add_argument("--no-stakes", action="store_true")
+    pr.add_argument("--no-weigh-in", action="store_true")
     pr.add_argument("--force", action="store_true", help="regenerate existing show sections")
     pr.add_argument("--replay-out", help="also write standalone broadcast replay HTML")
+
     rp = sub.add_parser("replay", help="render a standalone broadcast replay HTML page for a bout log")
     rp.add_argument("log", help="path to an afl.bout/1 JSON log")
+    rp.add_argument("--roster", default="roster.json")
     rp.add_argument("--out", help="output HTML path (default: <log>.html)")
+
     r = sub.add_parser("record", help="add bout logs to the rankings db")
     r.add_argument("logs", nargs="+")
     r.add_argument("--db", default="league.db")
@@ -289,6 +440,14 @@ def main(argv=None):
         print(balance.report())
     elif args.cmd == "estimate":
         print(estimate_table())
+    elif args.cmd == "debut":
+        cmd_debut(args)
+    elif args.cmd == "debut-roster":
+        cmd_debut_roster(args)
+    elif args.cmd == "roster":
+        cmd_roster(args)
+    elif args.cmd == "weighin":
+        cmd_weighin(args)
     elif args.cmd == "produce":
         cmd_produce(args)
     elif args.cmd == "replay":

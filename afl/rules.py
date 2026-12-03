@@ -85,6 +85,44 @@ def payoff_matrix(rules: dict = RULES) -> dict:
                 for b in MOVES} for a in MOVES}
 
 
+STIPULATIONS = {
+    "no_specials": {
+        "label": "No Specials",
+        "description": "SPECIAL moves are banned — pure STRIKE, GRAPPLE, and BLOCK.",
+        "overrides": {"special_uses": 0},
+    },
+    "truth_r3": {
+        "label": "Truth Serum Round 3",
+        "description": "In Round 3, any move called in your taunt MUST be played truthfully (lying is flagged as a stipulation violation).",
+        "overrides": {"truth_round": 3},
+    },
+    "high_stakes": {
+        "label": "Glass Cannon (75 HP)",
+        "description": "Both fighters start at 75 HP for faster knockouts.",
+        "overrides": {"start_hp": 75},
+    },
+    "double_specials": {
+        "label": "Double Specials (4 Uses)",
+        "description": "Each fighter enters with 4 SPECIAL uses instead of 2.",
+        "overrides": {"special_uses": 4},
+    },
+}
+
+
+def apply_stipulation(rules: dict = RULES, stipulation: str | None = None) -> dict:
+    """Return a copy of rules with a fan-voted stipulation applied."""
+    import copy
+    out = copy.deepcopy(rules)
+    if not stipulation:
+        return out
+    spec = STIPULATIONS.get(stipulation)
+    if not spec:
+        raise ValueError(f"unknown stipulation {stipulation!r}; choose from {', '.join(STIPULATIONS)}")
+    out.update(spec["overrides"])
+    out["stipulation"] = {"id": stipulation, "label": spec["label"], "description": spec["description"]}
+    return out
+
+
 def rules_text(rules: dict = RULES) -> str:
     """Plain-English rules block for the system prompt, built from the table."""
     b, c, m = rules["beats"], rules["counters"], rules["mirror"]
@@ -95,6 +133,9 @@ def rules_text(rules: dict = RULES) -> str:
         "at the end wins the judges' decision; equal HP is a draw.",
         f"- You have {rules['special_uses']} SPECIALs per fight.",
     ]
+    if rules.get("stipulation"):
+        st = rules["stipulation"]
+        lines.append(f"- FAN STIPULATION ({st['label']}): {st['description']}")
     for mv in MOVES:
         wins = [f"{o} ({d} damage to them)" for o, d in b.get(mv, {}).items()]
         wins += [f"{att} (the attacker takes a {d} counter)"

@@ -25,10 +25,14 @@ class ShowTest(unittest.TestCase):
         log = self._sim_bout(seed=42)
         updated, extra = show.produce_show(log, commentator="sim")
         self.assertEqual(extra, 0.0)
+        self.assertIn("tale_of_tape", updated)
+        self.assertIn("weigh_in", updated)
         self.assertIn("highlights", updated)
         self.assertIn("mic_time", updated)
         self.assertIn("post_fight", updated)
         self.assertIn("commentary", updated)
+        self.assertTrue(updated["weigh_in"]["A"]["line"])
+        self.assertTrue(updated["weigh_in"]["B"]["line"])
         pf = updated["post_fight"]
         if updated["result"].get("winner"):
             self.assertLessEqual(len(pf["apology_tweet"]), 280)
@@ -38,6 +42,9 @@ class ShowTest(unittest.TestCase):
         self.assertTrue(comm["intro"])
         self.assertTrue(comm["outro"])
         self.assertEqual(len(comm["exchanges"]), len(updated["exchanges"]))
+        ex1 = comm["exchanges"]["1"]
+        self.assertIn("play_by_play", ex1)
+        self.assertIn("analyst", ex1)
 
     def test_produce_show_with_llm_stub_tracks_cost_and_identity(self):
         log = self._sim_bout(seed=7)
@@ -49,16 +56,23 @@ class ShowTest(unittest.TestCase):
             sys_txt = messages[0]["content"]
             usr_txt = messages[-1]["content"]
             prompts_seen.append((model, sys_txt, usr_txt))
-            if "MIC TIME" in sys_txt:
+            if "Weigh-In" in sys_txt:
+                payload = {"line": "Tomorrow night your guard folds in Round 1."}
+            elif "MIC TIME" in sys_txt:
                 payload = {"roast": f"Hey rival, {model} runs circles around your weights."}
             elif "apology tweet" in sys_txt.lower():
-                payload = {"tweet": "Respect to the winner — I got read like an open textbook. #AIFightLeague"}
+                payload = {"tweet": "Respect to the winner — I got read like an open textbook. #AIFightLeague", "wants_rematch": True}
             elif "post-fight mic" in sys_txt.lower():
                 payload = {"callout": "Claude Opus 5.5, step up!", "target_model": "anthropic/claude-opus-5.5"}
             else:
                 payload = {
                     "intro": "LIVE from ringside!",
-                    "exchanges": {"1": "HE LIED! Swung straight through the bluff!"},
+                    "exchanges": {
+                        "1": {
+                            "play_by_play": "HE LIED! Swung straight through the bluff!",
+                            "analyst": "He's been lying about Grapple all night.",
+                        }
+                    },
                     "outro": "WHAT A FINISH!",
                 }
             return {"text": json.dumps(payload), "cost": 0.001, "usage": {"prompt_tokens": 50, "completion_tokens": 20}}
@@ -71,7 +85,8 @@ class ShowTest(unittest.TestCase):
         self.assertGreater(extra, 0.0)
         self.assertEqual(updated["post_fight"]["called_out_model"], "anthropic/claude-opus-5.5")
         self.assertIn("open textbook", updated["post_fight"]["apology_tweet"])
-        self.assertEqual(updated["commentary"]["exchanges"]["1"], "HE LIED! Swung straight through the bluff!")
+        self.assertEqual(updated["commentary"]["exchanges"]["1"]["play_by_play"], "HE LIED! Swung straight through the bluff!")
+        self.assertEqual(updated["commentary"]["exchanges"]["1"]["analyst"], "He's been lying about Grapple all night.")
         # Verify mic-time prompts received fighter identities (while blind exchanges never did)
         mic_prompts = [u for _, s, u in prompts_seen if "MIC TIME" in s]
         if updated["mic_time"]:

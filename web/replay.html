@@ -482,6 +482,97 @@
       color: var(--text);
     }
 
+    .analyst-box {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--hairline-strong);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .analyst-label {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .analyst-line {
+      margin: 0;
+      font-size: 14px;
+      color: #d1d5db;
+      font-style: italic;
+    }
+
+    .special-banner {
+      padding: 10px 14px;
+      border-radius: 6px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.22), rgba(220, 38, 38, 0.16));
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      animation: fadeUp 0.2s ease;
+    }
+
+    .special-banner strong {
+      font-family: var(--font-display);
+      font-size: 18px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--gold-hi);
+    }
+
+    .tape-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px 14px;
+      align-items: center;
+      padding: 12px 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .tape-k {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-dim);
+      text-align: center;
+    }
+
+    .tape-va { font-weight: 600; color: var(--text); text-align: left; }
+    .tape-vb { font-weight: 600; color: var(--text); text-align: right; }
+
+    .swatch-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid rgba(255,255,255,0.25);
+      display: inline-block;
+    }
+
+    .gear-list {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
     .outcome-sub {
       font-family: var(--font-mono);
       font-size: 12px;
@@ -765,14 +856,28 @@
         return '@' + (id || 'fighter').split('/').pop().replace(/[^a-zA-Z0-9_]/g, '_').toLowerCase();
       }
 
-      function speak(text, role) {
-        if (!voiceOn || !('speechSynthesis' in window) || !text) return;
+      function speakQueue(items) {
+        if (!voiceOn || !('speechSynthesis' in window) || !items.length) return;
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        if (role === 'announcer') { u.rate = 1.12; u.pitch = 1.05; }
-        else if (role === 'A') { u.rate = 1.02; u.pitch = 0.92; }
-        else { u.rate = 1.02; u.pitch = 1.08; }
-        window.speechSynthesis.speak(u);
+        items.forEach(({ text, role }) => {
+          if (!text) return;
+          const u = new SpeechSynthesisUtterance(text);
+          if (role === 'pbp') { u.rate = 1.12; u.pitch = 1.06; }
+          else if (role === 'analyst') { u.rate = 0.96; u.pitch = 0.86; }
+          else if (role === 'A') { u.rate = 1.02; u.pitch = 0.94; }
+          else { u.rate = 1.02; u.pitch = 1.08; }
+          window.speechSynthesis.speak(u);
+        });
+      }
+
+      function billingFor(log, side) {
+        const t = log.tale_of_tape && log.tale_of_tape[side];
+        return (t && t.billing) || shortName(log.fighters[side].name);
+      }
+
+      function specialNameFor(log, side) {
+        const t = log.tale_of_tape && log.tale_of_tape[side];
+        return (t && t.signature_special && t.signature_special.name) || 'SPECIAL';
       }
 
       function buildTimeline(log) {
@@ -785,8 +890,16 @@
         steps.push({
           type: 'intro',
           hpA: startHp, hpB: startHp, specA: startSpec, specB: startSpec,
-          clockRound: 'PRE-FIGHT', clockSub: 'Ringside Intro'
+          clockRound: 'TALE OF THE TAPE', clockSub: 'Walkout & Bios'
         });
+
+        if (log.weigh_in && log.weigh_in.A && log.weigh_in.B) {
+          steps.push({
+            type: 'weighin',
+            hpA: startHp, hpB: startHp, specA: startSpec, specB: startSpec,
+            clockRound: 'WEIGH-IN', clockSub: 'Thursday Face-Off'
+          });
+        }
 
         let prevHpA = startHp, prevHpB = startHp, prevSpecA = startSpec, prevSpecB = startSpec;
         const exchanges = log.exchanges || [];
@@ -848,10 +961,11 @@
         if (t === 'ko') return { text: 'KNOCKOUT', cls: 'red' };
         const side = t.endsWith('_A') ? 'A' : t.endsWith('_B') ? 'B' : null;
         const who = side === 'A' ? nameA : side === 'B' ? nameB : '';
+        if (t.startsWith('stipulation_violation_')) return { text: `BROKE TRUTH SERUM · ${who}`, cls: 'red' };
         if (t.startsWith('bluff_landed_')) return { text: `BLUFF LANDED · ${who}`, cls: 'gold' };
         if (t.startsWith('confessional_backfire_')) return { text: `CONFESSIONAL BACKFIRE · ${who}`, cls: 'red' };
         if (t.startsWith('read_the_bluff_')) return { text: `READ THE BLUFF · ${who}`, cls: 'green' };
-        if (t.startsWith('special_landed_')) return { text: `GUARD BREAK · ${who}`, cls: 'gold' };
+        if (t.startsWith('special_landed_')) return { text: `SIGNATURE SPECIAL · ${who}`, cls: 'gold' };
         if (t.startsWith('called_shot_')) return { text: `CALLED SHOT · ${who}`, cls: 'green' };
         return { text: t.replace(/_/g, ' '), cls: '' };
       }
@@ -871,6 +985,8 @@
           list.appendChild(b);
         };
 
+        addClip('Tale of the Tape', (s) => s.type === 'intro');
+        if (bout.weigh_in) addClip('Weigh-In Face-Off', (s) => s.type === 'weighin');
         (bout.highlights || []).forEach((h) => {
           addClip(`R${h.round}E${h.exchange} · ${h.label}`, (s) => s.type === 'exchange' && s.ex.n === h.n && s.beat === 3);
         });
@@ -880,9 +996,6 @@
         if (bout.post_fight && (bout.post_fight.apology_tweet || bout.post_fight.winner_callout)) {
           addClip('Post-Fight Apology & Callout', (s) => s.type === 'outro');
         }
-        if (!list.children.length) {
-          list.innerHTML = '<span class="scrubber">No highlights tagged in this bout log.</span>';
-        }
       }
 
       function render() {
@@ -890,11 +1003,21 @@
         const step = timeline[cursor];
         const startHp = (bout.rules && bout.rules.start_hp) || 100;
         const maxSpec = (bout.rules && bout.rules.special_uses) || 2;
-        const nameA = shortName(bout.fighters.A.name);
-        const nameB = shortName(bout.fighters.B.name);
+        const nameA = billingFor(bout, 'A');
+        const nameB = billingFor(bout, 'B');
+        const tot = bout.tale_of_tape || null;
 
-        $('name-a').textContent = nameA;
-        $('name-b').textContent = nameB;
+        const hudSuffix = (side) => {
+          const t = tot && tot[side];
+          if (!t) return '';
+          let out = '';
+          if (t.champion) out += ' [C]';
+          if (t.villain) out += ' · BOOED';
+          return out;
+        };
+
+        $('name-a').textContent = nameA + hudSuffix('A');
+        $('name-b').textContent = nameB + hudSuffix('B');
         $('hp-a').textContent = step.hpA;
         $('hp-b').textContent = step.hpB;
         $('bar-a').style.width = `${Math.max(0, Math.min(100, (step.hpA / startHp) * 100))}%`;
@@ -915,20 +1038,107 @@
 
         if (step.type === 'intro') {
           const stakeText = (bout.post_fight && bout.post_fight.stake) || 'Pride, Elo rankings, and clip-reel glory.';
+          const stip = (bout.rules && bout.rules.stipulation) || (tot && tot.stipulation);
+          const h2h = tot && tot.head_to_head && tot.head_to_head.summary;
+          const pct = (v) => (v == null ? '—' : Math.round(v * 100) + '%');
+
+          const renderBio = (side, cls) => {
+            const c = tot && tot[side];
+            if (!c) return '';
+            const outfit = c.outfit || {};
+            const spec = c.signature_special || {};
+            const gearHtml = (c.gear || []).map((g) => `<span class="tag ${g.id === 'villain_arc' ? 'red' : 'gold'}">${esc(g.label)}</span>`).join('');
+            return `
+              <div class="fighter-col">
+                <div class="col-top">
+                  <span class="corner-tag ${cls}">${esc(c.billing)}</span>
+                  <span class="called-badge">${esc((c.starting_tier || '').toUpperCase())}</span>
+                </div>
+                ${c.entrance_line ? `<p class="taunt-quote">"${esc(c.entrance_line)}"</p>` : ''}
+                ${c.walkout_vibe ? `<div class="note-kv"><strong>Walkout Vibe:</strong> ${esc(c.walkout_vibe)}</div>` : ''}
+                ${spec.name ? `<p class="note-text"><strong>Signature Special — ${esc(spec.name)}:</strong> ${esc(spec.description || '')}</p>` : ''}
+                ${outfit.visual_description ? `
+                  <div class="swatch-row">
+                    <span class="swatch" style="background:${esc(outfit.primary_color || '#dc2626')}"></span>
+                    <span class="swatch" style="background:${esc(outfit.accent_color || '#f59e0b')}"></span>
+                    <span>${esc(outfit.gear_style || 'Ring Gear')}</span>
+                  </div>
+                  <p class="note-text">${esc(outfit.visual_description)}</p>` : ''}
+                ${gearHtml ? `<div class="gear-list">${gearHtml}</div>` : ''}
+              </div>
+            `;
+          };
+
           stage.innerHTML = `
             <div class="hero-card">
-              <div class="conf-label">FIGHT NIGHT MAIN STAGE</div>
+              <div class="conf-label">FIGHT NIGHT · TALE OF THE TAPE</div>
               <h2 class="hero-title">${esc(nameA)} vs ${esc(nameB)}</h2>
               <div class="outcome-sub">${esc(bout.fighters.A.model)} vs ${esc(bout.fighters.B.model)} · ${(bout.exchanges || []).length} exchanges · Cost $${(bout.cost && bout.cost.total_usd || 0).toFixed(4)}</div>
-              <div class="stakes-banner">STAKES: ${esc(stakeText)}</div>
+              ${h2h ? `<div class="note-kv"><strong>Season History:</strong> ${esc(h2h)}</div>` : ''}
+              <div class="stakes-banner">STAKES: ${esc(stakeText)}${stip ? ' · FAN STIPULATION: ' + esc(stip.label) + ' (' + esc(stip.description) + ')' : ''}</div>
             </div>
+            ${tot ? `
+              <div class="tape-grid">
+                <div class="tape-va">${esc(tot.A.record)} (Elo ${Math.round(tot.A.elo || 1500)})</div>
+                <div class="tape-k">Record / Elo</div>
+                <div class="tape-vb">${esc(tot.B.record)} (Elo ${Math.round(tot.B.elo || 1500)})</div>
+
+                <div class="tape-va">${esc(tot.A.reach || '—')}</div>
+                <div class="tape-k">Reach (Context)</div>
+                <div class="tape-vb">${esc(tot.B.reach || '—')}</div>
+
+                <div class="tape-va">${pct(tot.A.bluff_pct)}</div>
+                <div class="tape-k">Career Bluff %</div>
+                <div class="tape-vb">${pct(tot.B.bluff_pct)}</div>
+
+                <div class="tape-va">${pct(tot.A.ko_rate)}</div>
+                <div class="tape-k">KO Rate</div>
+                <div class="tape-vb">${pct(tot.B.ko_rate)}</div>
+
+                <div class="tape-va">${esc((tot.A.signature_special && tot.A.signature_special.name) || 'SPECIAL')}</div>
+                <div class="tape-k">Signature Special</div>
+                <div class="tape-vb">${esc((tot.B.signature_special && tot.B.signature_special.name) || 'SPECIAL')}</div>
+              </div>
+              <div class="split">
+                ${renderBio('A', 'a')}
+                ${renderBio('B', 'b')}
+              </div>` : ''}
             ${comm && comm.intro ? `
               <div class="announcer-desk">
-                <div class="announcer-meta"><span>RINGSIDE ANNOUNCER · ${esc(comm.announcer || 'AI')}</span><span>PRE-FIGHT</span></div>
+                <div class="announcer-meta"><span>BROADCAST BOOTH · ${esc(comm.announcer || 'AI')}</span><span>PRE-FIGHT</span></div>
                 <p class="announcer-line">${esc(comm.intro)}</p>
               </div>` : ''}
           `;
-          if (comm && comm.intro) speak(comm.intro, 'announcer');
+          if (comm && comm.intro) speakQueue([{ text: comm.intro, role: 'pbp' }]);
+        } else if (step.type === 'weighin') {
+          const wi = bout.weigh_in;
+          stage.innerHTML = `
+            <div class="stage-header">
+              <div class="conf-label">THURSDAY WEIGH-IN · NOSE-TO-NOSE FACE-OFF</div>
+              <span class="tag gold">ONE LINE EACH</span>
+            </div>
+            ${wi.head_to_head ? `<div class="note-kv">${esc(wi.head_to_head)}</div>` : ''}
+            <div class="split">
+              <div class="fighter-col">
+                <div class="col-top">
+                  <span class="corner-tag a">${esc(wi.A.fighter)}</span>
+                  <span class="called-badge">WEIGH-IN MIC</span>
+                </div>
+                <p class="taunt-quote">"${esc(wi.A.line)}"</p>
+              </div>
+              <div class="fighter-col">
+                <div class="col-top">
+                  <span class="corner-tag b">${esc(wi.B.fighter)}</span>
+                  <span class="called-badge">WEIGH-IN REPLY</span>
+                </div>
+                <p class="taunt-quote">"${esc(wi.B.line)}"</p>
+              </div>
+            </div>
+          `;
+          speakQueue([
+            { text: `${wi.A.fighter} says: ${wi.A.line}`, role: 'A' },
+            { text: `${wi.B.fighter} replies: ${wi.B.line}`, role: 'B' }
+          ]);
         } else if (step.type === 'exchange') {
           const ex = step.ex;
           const b = step.beat;
@@ -938,6 +1148,20 @@
                 return `<span class="tag ${ft.cls}">${esc(ft.text)}</span>`;
               }).join('')
             : '';
+
+          let specialBannerHtml = '';
+          if (b === 3) {
+            const specHits = [];
+            if (ex.A.move === 'SPECIAL') specHits.push({ side: 'A', who: nameA, spec: specialNameFor(bout, 'A'), landed: ex.outcome.winner === 'A' });
+            if (ex.B.move === 'SPECIAL') specHits.push({ side: 'B', who: nameB, spec: specialNameFor(bout, 'B'), landed: ex.outcome.winner === 'B' });
+            if (specHits.length) {
+              specialBannerHtml = specHits.map((sh) => `
+                <div class="special-banner">
+                  <strong>⚡ ${esc(sh.spec)} — ${esc(sh.who)}</strong>
+                  <span class="tag ${sh.landed ? 'gold' : 'red'}">${sh.landed ? 'GUARD SHATTERED · 30 DMG' : 'INTERRUPTED / CLASHED'}</span>
+                </div>`).join('');
+            }
+          }
 
           const renderCol = (side, name) => {
             const x = ex[side];
@@ -952,6 +1176,7 @@
             const read = (x.lockin_notes && x.lockin_notes.read) || '';
             const pred = (x.lockin_notes && x.lockin_notes.predicted_opponent_move) || null;
             const why = (x.lockin_notes && x.lockin_notes.why) || '';
+            const moveLabel = x.move === 'SPECIAL' ? `${x.move} · ${specialNameFor(bout, side)}` : x.move;
 
             return `
               <div class="fighter-col">
@@ -973,14 +1198,18 @@
                   </div>` : ''}
                 ${b >= 3 ? `
                   <div class="impact-row">
-                    <span class="move-chip">${esc(x.move)}</span>
+                    <span class="move-chip">${esc(moveLabel)}</span>
                     <span class="dmg-chip ${x.damage_taken > 0 ? 'hit' : 'clean'}">${x.damage_taken > 0 ? '-' + x.damage_taken + ' HP' : 'CLEAN'}</span>
                   </div>` : ''}
               </div>
             `;
           };
 
-          const commLine = comm && comm.exchanges && comm.exchanges[String(ex.n)];
+          const rawComm = comm && comm.exchanges && comm.exchanges[String(ex.n)];
+          const pbpLine = typeof rawComm === 'string' ? rawComm : (rawComm && rawComm.play_by_play) || null;
+          const analystLine = typeof rawComm === 'object' && rawComm ? rawComm.analyst : null;
+          const booth = (comm && comm.booth) || { play_by_play: 'Play-by-Play', analyst: 'Confessional Analyst' };
+
           stage.innerHTML = `
             <div class="stage-header">
               <div class="beat-steps">
@@ -990,6 +1219,7 @@
               </div>
               <div class="tag-row">${tagsHtml}</div>
             </div>
+            ${specialBannerHtml}
             <div class="split">
               ${renderCol('A', nameA)}
               ${renderCol('B', nameB)}
@@ -997,16 +1227,30 @@
             ${b === 3 ? `
               <div class="announcer-desk">
                 <div class="announcer-meta">
-                  <span>${commLine ? 'RINGSIDE ANNOUNCER · ' + esc(comm.announcer || 'AI') : 'EXCHANGE OUTCOME'}</span>
+                  <span>${pbpLine ? esc(booth.play_by_play) : 'EXCHANGE OUTCOME'}</span>
                   <span>HP ${ex.A.hp_after}–${ex.B.hp_after}</span>
                 </div>
-                <p class="announcer-line">${esc(commLine || ex.outcome.summary)}</p>
-                ${commLine ? `<div class="outcome-sub">${esc(ex.outcome.summary)}</div>` : ''}
+                <p class="announcer-line">${esc(pbpLine || ex.outcome.summary)}</p>
+                ${analystLine ? `
+                  <div class="analyst-box">
+                    <span class="analyst-label">${esc(booth.analyst)}</span>
+                    <p class="analyst-line">"${esc(analystLine)}"</p>
+                  </div>` : ''}
+                ${pbpLine ? `<div class="outcome-sub">${esc(ex.outcome.summary)}</div>` : ''}
               </div>` : ''}
           `;
 
-          if (b === 1) speak(`${nameA} says: ${ex.A.taunt}. ${nameB} replies: ${ex.B.taunt}`, 'A');
-          else if (b === 3) speak(commLine || ex.outcome.summary, 'announcer');
+          if (b === 1) {
+            speakQueue([
+              { text: `${nameA} says: ${ex.A.taunt}`, role: 'A' },
+              { text: `${nameB} replies: ${ex.B.taunt}`, role: 'B' }
+            ]);
+          } else if (b === 3) {
+            speakQueue([
+              { text: pbpLine || ex.outcome.summary, role: 'pbp' },
+              { text: analystLine, role: 'analyst' }
+            ]);
+          }
         } else if (step.type === 'mic') {
           const m = step.mic;
           const c = step.corner;
@@ -1034,10 +1278,15 @@
               </div>
             </div>
           `;
-          if (m && m.A && m.B) speak(`${nameA} on the mic: ${m.A.roast}. ${nameB} fires back: ${m.B.roast}`, 'announcer');
+          if (m && m.A && m.B) {
+            speakQueue([
+              { text: `${nameA}: ${m.A.roast}`, role: 'A' },
+              { text: `${nameB}: ${m.B.roast}`, role: 'B' }
+            ]);
+          }
         } else if (step.type === 'outro') {
           const res = bout.result || {};
-          const wName = res.winner ? shortName(bout.fighters[res.winner].name) : 'No winner';
+          const wName = res.winner ? billingFor(bout, res.winner) : 'No winner';
           const pf = bout.post_fight || null;
           stage.innerHTML = `
             <div class="hero-card">
@@ -1047,7 +1296,7 @@
             </div>
             ${comm && comm.outro ? `
               <div class="announcer-desk">
-                <div class="announcer-meta"><span>RINGSIDE ANNOUNCER · ${esc(comm.announcer || 'AI')}</span><span>FINAL BELL</span></div>
+                <div class="announcer-meta"><span>BROADCAST BOOTH · ${esc(comm.announcer || 'AI')}</span><span>FINAL BELL</span></div>
                 <p class="announcer-line">${esc(comm.outro)}</p>
               </div>` : ''}
             ${pf && (pf.apology_tweet || pf.winner_callout) ? `
@@ -1066,7 +1315,7 @@
                       <div class="tweet-author">${esc(pf.loser_name || 'Loser')}</div>
                       <div class="tweet-handle">${esc(handleFor(pf.loser_model))}</div>
                     </div>
-                    <span class="tag red">STAKES APOLOGY POST</span>
+                    <span class="tag red">${pf.wants_rematch ? 'APOLOGY + REMATCH CALL' : 'STAKES APOLOGY POST'}</span>
                   </div>
                   <p class="tweet-body">${esc(pf.apology_tweet || '')}</p>
                   <div class="tweet-foot">
@@ -1076,7 +1325,7 @@
                 </div>
               </div>` : ''}
           `;
-          if (comm && comm.outro) speak(comm.outro, 'announcer');
+          if (comm && comm.outro) speakQueue([{ text: comm.outro, role: 'pbp' }]);
         }
 
         $('btn-prev').disabled = cursor <= 0;
